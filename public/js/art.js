@@ -1,12 +1,9 @@
-// kxneki art: vintage Japanese matchbox labels, printed in code. Original drawings, no copied label.
+// kxneki art: each screen is one printed matchbox label.
 //
-// Traits taken from the reference labels (openculture.com 2016/07, graphicarts.princeton.edu 2018/04):
-// 1. Three or four flat inks a label on coloured stock (mustard, blue, green, brick). Never white paper.
-// 2. Colour plates slip against the black key plate, so slivers of bare paper show along one side.
-// 3. Tone is made with coarse dot mesh and cut lines, never with a gradient or a soft shadow.
-// 4. One big plain animal in the middle, on a sun disc, with solid black areas carved by light cuts.
-// 5. Thick border bands filled with a small repeated ornament, and rosettes in the corners.
-// 6. Fat uneven block letters on an arched black band, with upright side panels of Japanese type.
+// Hiroshige prints (public domain, The Met, see public/img/CREDITS.md) fill the top of each label, reduced to its
+// inks. Everything that moves, and the frame, road, panels, cat, gate and ideas, is drawn here in code.
+// House rules: coloured stock and three flat inks a place. Tone comes from dots and cut lines, never a gradient.
+// Lines are heavier on the lower right. Colour plates slip a little against the key plate.
 //
 // Conventions (GAME.md "Drawing and sound contract"):
 // - ctx is already scaled so 1 unit = 1 world unit. x, y are wherever you want the thing on that ctx.
@@ -73,7 +70,6 @@ function blob(cx, cy, rx, ry = rx, seed = 1, j = 0.035, n = 11) {
   for (let i = 0; i < n; i++) { const m = (i + 1) % n; o.quadraticCurveTo(xs[i], ys[i], (xs[i] + xs[m]) / 2, (ys[i] + ys[m]) / 2); }
   o.closePath(); return o;
 }
-function star(cx, cy, R, r, n, rot = -Math.PI / 2) { const p = []; for (let i = 0; i < n * 2; i++) { const a = rot + (i / (n * 2)) * TAU, q = i % 2 ? r : R; p.push(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } return cut(...p); }
 function svg(d) { return new Path2D(d); }
 function join(...ps) { const o = new Path2D(); for (const p of ps) o.addPath(p); return o; }
 
@@ -112,18 +108,10 @@ function mesh(g, color, path, x0, y0, x1, y1, R = 1.2, sp = 3.3) {
   g.fill(); g.restore();
 }
 // flat printed cloud: stacked bars with round ends
-function cloud(x, y, k, seed) { const o = new Path2D(), r = rng(seed); for (let i = 0; i < 3; i++) { const l = (34 + r() * 46) * k, q = x + (r() * 34 - 17) * k; o.roundRect(q - l / 2, y + i * 6.4 * k, l, 7 * k, 3.5 * k); } return o; }
-let SIL = null;
-// die-cut edge in light paper, then the fat key block
-function silhouette(g, path, key = PAL.key, lw = 5, halo = 3.4) {
-  SIL = path;
-  if (halo) { line(g, PAL.light, path, lw + halo * 2); }
-  line(g, key, path, lw); g.fillStyle = PAL.light; g.fill(path);
-}
 
 let PANELS = null, laneKey = '';
-let S = 2, CACHE = new Map(), LABELS = new Map(), TAGS = new Map();
-function clearCaches() { laneKey = ''; if (PANELS) PANELS.clear(); CACHE.clear(); LABELS.clear(); TAGS.clear(); worldKey = -1; }
+let S = 2, CACHE = new Map();
+function clearCaches() { laneKey = ''; if (PANELS) PANELS.clear(); CACHE.clear(); }
 function build(w, h, ax, ay, scale, draw) {
   const c = newCanvas(w * scale, h * scale), g = c.getContext('2d');
   g.setTransform(scale, 0, 0, scale, ax * scale, ay * scale); draw(g);
@@ -133,10 +121,9 @@ function put(ctx, s, x, y, sc = 1) { ctx.drawImage(s.c, x - s.ax * sc, y - s.ay 
 let INKS = 0;
 function sprite(id, w, h, ax, ay, draw) { if (INKS) id = id + 'i' + INKS; let s = CACHE.get(id); if (!s) { s = build(w, h, ax, ay, S, draw); CACHE.set(id, s); } return s; }
 
-let VW = 400, place = 0, light = 1, P = PAL.places.lane;
+let place = 0, light = 1;
 
 // ---------- the world ----------
-let worldKey = -1, ground = null, sky = null, hills = null, frame = null, road = null, roadHalf = -1, HZ = 120;
 const TINTS = (() => {
   const day = [[1, 255, 255, 255], [0.6, 255, 240, 208], [0.3, 252, 200, 152], [0.12, 238, 156, 132], [0, 176, 118, 150]];
   const nite = [[1, 255, 255, 255], [0.5, 232, 220, 240], [0, 150, 140, 200]];
@@ -148,149 +135,17 @@ const TINTS = (() => {
   });
   return [mk(day), mk(nite)];
 })();
-const TILE = 240;
+function setPlace(name) { let i = PLACES.indexOf(name); if (i < 0) i = 0; place = i; }
 
-function buildWorld(w, h, px) {
-  HZ = clamp(h * 0.19, 84, 150);
-  const seed = place + 3;
-  ground = build(w, h, 0, 0, S, (g) => {
-    g.fillStyle = P.paper; g.fillRect(0, 0, w, h);
-    const rays = new Path2D(), R = Math.hypot(w, h) * 1.2, n = 26; // tonal rays, paper on paper
-    for (let i = 0; i < n; i += 2) { const a = (i / n) * Math.PI, b = ((i + 1) / n) * Math.PI; rays.moveTo(px, HZ - 20); rays.lineTo(px + Math.cos(a) * R, HZ - 20 + Math.sin(a) * R); rays.lineTo(px + Math.cos(b) * R, HZ - 20 + Math.sin(b) * R); rays.closePath(); }
-    ink(g, P.tone, rays, 0, 0, 1);
-    const gr = new Path2D(); gr.rect(0, HZ, w, h - HZ); mesh(g, P.mid, gr, 0, HZ + 90, 0, HZ - 10, 1.7, 5); mesh(g, P.mid, gr, 0, h - 150, 0, h + 20, 1.6, 5);
-    const r = rng(seed); g.globalAlpha = 0.16; // fibres in cheap stock
-    for (let i = 0; i < w * h / 900; i++) { g.fillStyle = r() < 0.5 ? P.mid : P.path; g.fillRect(r() * w, r() * h, 0.6 + r() * 3, 0.6); }
-    g.globalAlpha = 1;
-  });
-  const W2 = w + 40;
-  sky = build(w, HZ, 0, 0, S, (g) => {
-    g.fillStyle = P.sky; g.fillRect(0, 0, w, HZ); const r = rng(seed), all = new Path2D(); all.rect(0, 0, w, HZ);
-    mesh(g, P.tone, all, 0, 0, 0, HZ, 1.7, 4.6);
-    if (place === 3) { const st = new Path2D(); for (let i = 0; i < w / 11; i++) st.addPath(star(r() * w, r() * HZ * 0.75, 1.6 + r() * 3, 0.8, 4)); ink(g, P.sun, st, 0, 0); } else for (let i = 0; i < w / 130; i++) { const c = cloud(60 + i * 130 + r() * 30, 16 + r() * HZ * 0.3, 0.9 + r() * 0.3, i + seed); line(g, P.key, c, 2.6); ink(g, place === 0 ? P.paper : P.path, c, 1, 0.8); }
-  });
-  hills = build(w, HZ + 10, 0, 0, S, (g) => {
-    const r = rng(seed + 4), peak = (x, H, b) => { // carved mountain with a jagged pale cap
-      const m = svg(`M${x - b} ${HZ + 4}Q${x - b * 0.35} ${HZ - H * 0.45} ${x - b * 0.13} ${HZ - H}L${x - 2} ${HZ - H + 3}L${x + b * 0.12} ${HZ - H - 1}Q${x + b * 0.36} ${HZ - H * 0.45} ${x + b} ${HZ + 4}Z`);
-      line(g, P.key, m, 3.4); ink(g, P.mid, m); mesh(g, P.key, m, x, HZ, x + b, HZ - 8, 1.5, 4);
-      const c = cut(x - b * 0.13, HZ - H, x - 2, HZ - H + 3, x + b * 0.12, HZ - H - 1, x + b * 0.3, HZ - H * 0.62, x + b * 0.17, HZ - H * 0.7, x + b * 0.1, HZ - H * 0.52, x, HZ - H * 0.7, x - b * 0.1, HZ - H * 0.5, x - b * 0.16, HZ - H * 0.68, x - b * 0.29, HZ - H * 0.62);
-      ink(g, place === 3 ? P.path : PAL.light, c, 0.4, 0.4); line(g, P.key, m, 2.4);
-    };
-    const sx = sunX(w, px), hill = (x, H, b) => { if (Math.abs(x - sx) < b + 34) return; const m = svg(`M${x - b} ${HZ + 4}Q${x - b * 0.5} ${HZ - H} ${x} ${HZ - H}Q${x + b * 0.5} ${HZ - H} ${x + b} ${HZ + 4}Z`), c = new Path2D(); for (let q = -2; q <= 2; q++) { c.moveTo(x + q * b * 0.13, HZ - H * (0.86 - Math.abs(q) * 0.07)); c.lineTo(x + q * b * 0.24, HZ - H * 0.45); } line(g, P.key, m, 3.4); ink(g, P.mid, m); line(g, P.tone, c, 2); mesh(g, P.key, m, x, HZ, x + b, HZ - 8, 1.5, 4); };
-    if (place !== 1) { const main = px - Math.min(px * 0.42, 210); for (let x = main + 150, i = 0; x < w + 120; x += 118, i++) hill(x, HZ * (0.26 + 0.13 * hash(i, 1, 3)), 92); for (let x = main - 160, i = 0; x > -120; x -= 126, i++) hill(x, HZ * (0.27 + 0.14 * hash(i, 2, 3)), 96); peak(main, HZ * (place === 4 ? 0.7 : 0.62), 145); }
-    if (place === 1) {
-      for (let row = 0; row < 2; row++) for (let x = -30 - row * 22; x < w + 20;) { const q = 50 + r() * 30, y = HZ - 34 + row * 20 - r() * 12, p = cut(x - 6, y, x + q * 0.2, y - 17, x + q * 0.8, y - 17, x + q + 6, y, x + q, y + 3, x + q, HZ + 4, x, HZ + 4, x, y + 3), c = new Path2D(); line(g, P.key, p, 3.4); ink(g, row ? P.dark : P.mid, p); for (let k = 0.28; k < 0.8; k += 0.12) { c.moveTo(x + q * k, y - 14); c.lineTo(x + q * (0.5 + (k - 0.5) * 1.5), y - 3); } line(g, row ? P.path : P.key, c, 1.7); g.fillStyle = P.sky; for (let k = 0; k < 3; k++) g.fillRect(x + q * (0.18 + k * 0.25), y + 9, q * 0.13, 6); x += q + 5; }
-    } else { // treetops, or waves in the rain: overlapping round pads with carved arcs
-      const R0 = place === 2 ? 15 : 17, deep = place === 3 ? '#121832' : P.dark, cutc = place === 3 ? P.dark : P.path;
-      for (let row = 0; row < 2; row++) for (let x = (row % 2) * R0 - 8; x < w + R0; x += R0 * 1.75) {
-        const y = HZ - 4 + row * 7 - (place === 2 ? 0 : r() * 8), a = new Path2D(); a.arc(x, y, R0, Math.PI, 0); a.lineTo(x + R0, HZ + 6); a.lineTo(x - R0, HZ + 6); a.closePath();
-        line(g, P.key, a, 3); ink(g, deep, a, 0.8, 0.6); const c = new Path2D(); for (let q = 0.72; q > 0.2; q -= 0.27) { c.moveTo(x - R0 * q, y); c.arc(x, y, R0 * q, Math.PI, place === 2 ? 0 : -0.7); } line(g, cutc, c, 1.5);
-      }
-    }
-    g.fillStyle = P.key; g.fillRect(0, HZ, w, 5); g.fillStyle = P.edge; g.fillRect(0, HZ + 5, w, 4);
-  });
-  frame = build(w, h, 0, 0, S, (g) => border(g, w, h, BW, P));
-}
-const BW = 12;
-// border band: ornament teeth between two rules, rosettes in the corners
-function border(g, w, h, B, Q) {
-  const o = new Path2D(); o.rect(0, 0, w, h); o.rect(B, B, w - B * 2, h - B * 2); g.fillStyle = Q.key; g.fill(o, 'evenodd');
-  const k = B / 12, a = 2.2 * k, z = B - 2.4 * k, teeth = new Path2D(), band = new Path2D();
-  band.rect(a, a, w - a * 2, h - a * 2); band.rect(z, z, w - z * 2, h - z * 2); g.fillStyle = Q.edge; g.fill(band, 'evenodd');
-  const nx = Math.round((w - 2 * B) / (9 * k)), ny = Math.round((h - 2 * B) / (9 * k)), sx = (w - 2 * B) / nx, sy = (h - 2 * B) / ny, m = B / 2, d = 2.9 * k;
-  for (let i = 0; i < nx; i++) { const x = B + (i + 0.5) * sx; for (const y of [m, h - m]) teeth.addPath(cut(x - sx * 0.42, y, x, y - d, x + sx * 0.42, y, x, y + d)); }
-  for (let i = 0; i < ny; i++) { const y = B + (i + 0.5) * sy; for (const x of [m, w - m]) teeth.addPath(cut(x, y - sy * 0.42, x + d, y, x, y + sy * 0.42, x - d, y)); }
-  g.fillStyle = Q === PAL.places.night ? PAL.light : Q.path; g.fill(teeth);
-  for (const [x, y] of [[B, B], [w - B, B], [B, h - B], [w - B, h - B]]) { g.fillStyle = Q.key; g.fill(blob(x, y, 14 * k, 14 * k, 3)); g.fillStyle = Q.sun; g.fill(star(x, y, 12 * k, 7 * k, 8, 0.2)); g.fillStyle = Q.key; g.fill(blob(x, y, 5.4 * k, 5.4 * k, 4)); g.fillStyle = PAL.light; g.fill(blob(x, y, 3 * k, 3 * k, 5)); }
-}
-function buildRoad(half) {
-  const W = half * 2 + 40, m = W / 2;
-  road = build(W, TILE + 2, m, 0, S, (g) => {
-    const wob = (y, o) => Math.sin((y / TILE) * TAU * 2 + o) * 1.6 + Math.sin((y / TILE) * TAU * 5 + o * 2) * 0.9;
-    const strip = (a, b, o1, o2) => { const p = []; for (let y = -12; y <= TILE + 14; y += 6) p.push(a + wob(y, o1), y); for (let y = TILE + 14; y >= -12; y -= 6) p.push(b + wob(y, o2), y); return cut(...p); };
-    g.fillStyle = P.edge; g.fill(strip(-half - 9, half + 9, 1, 2)); g.fillStyle = P.key; g.fill(strip(-half - 4.5, half + 4.5, 1, 2));
-    g.fillStyle = P.path; g.fill(strip(-half, half, 1, 2));
-    g.save(); g.clip(strip(-half, half, 1, 2)); const r = rng(place + 21);
-    const marks = new Path2D();
-    if (place === 4) { for (let y = 0; y < TILE + 24; y += 24) { g.fillStyle = P.paper; g.fillRect(-half, y + 3, half * 2, 6); g.fillStyle = P.key; g.fillRect(-half, y, half * 2, 3); } } else if (place === 1) {
-      for (let y = 0; y < TILE + 30; y += 30) { const o = ((y / 30) % 2) * 15; g.fillStyle = P.tone; g.fillRect(-half, y, half * 2, 2.4); for (let x = -half - 15 + o; x < half; x += 30) g.fillRect(x, y, 2.4, 30); }
-    } else for (let i = 0; i < 22; i++) { const x = (r() * 2 - 1) * half * 0.9, y = 10 + r() * (TILE - 20), s = 2 + r() * 5; marks.addPath(place === 2 ? blob(x, y, s * 2, s * 0.8, i) : cut(x - s, y, x, y - s * 0.5, x + s, y + 0.5, x, y + s * 0.4)); }
-    g.fillStyle = place === 3 ? P.mid : P.tone; g.fill(marks);
-    const tick = new Path2D(); for (let y = 6; y < TILE - 4; y += 11 + r() * 8) for (const q of [-1, 1]) { const l = 5 + r() * 9, x = q * (half + 1) + wob(y, q < 0 ? 1 : 2); tick.addPath(cut(x, y, x - q * l, y + 1.2, x, y + 3.4)); }
-    g.fillStyle = P.key; g.fill(tick); g.restore();
-  });
-  roadHalf = half;
-}
-
-// scenery stays in two quiet inks so the ideas own the loud ones
-const SCENE = {
-  pine(g) {
-    const pad = (x, y, w, n) => { const o = new Path2D(), q = w / n; o.moveTo(x - w / 2, y); for (let i = 0; i < n; i++) { const u = Math.sin(((i + 0.5) / n) * Math.PI), c = x - w / 2 + q * (i + 0.5); o.bezierCurveTo(c - q * 0.75, y - 8 - u * 9, c + q * 0.75, y - 8 - u * 9, c + q / 2, y - (i === n - 1 ? 0 : 5 * u)); } o.quadraticCurveTo(x, y + 5, x - w / 2, y); o.closePath(); return o; };
-    const tr = svg('M-6 7Q-1 -4 -7 -15Q-12 -28 -1 -38Q4 -43 1 -52L7 -52Q10 -42 4 -34Q-3 -26 1 -15Q6 -4 4 7ZM-7 -18L-22 -24L-21 -27L-6 -22ZM1 -27L18 -34L19 -31L3 -22Z'), pads = join(pad(-21, -22, 38, 3), pad(22, -31, 38, 3), pad(-15, -41, 32, 3), pad(5, -52, 40, 4)), c = new Path2D();
-    for (const [x, y, n] of [[-21, -23, 3], [22, -32, 3], [-15, -42, 2], [5, -53, 3]]) for (let i = 0; i < n; i++) { const q = x + (i - (n - 1) / 2) * 10; c.moveTo(q - 3, y - 4); c.lineTo(q, y - 1); c.lineTo(q + 3, y - 4); c.moveTo(q, y - 1); c.lineTo(q, y - 6); }
-    line(g, P.key, join(tr, pads), 3.4); ink(g, P.mid, tr); ink(g, P.dark, pads); line(g, P.path, c, 1.2);
-  },
-  tuft(g) { const a = cut(-17, 0, -20, -13, -11, -5, -8, -22, -1, -6, 5, -18, 7, -5, 18, -12, 15, 0); g.fillStyle = P.key; g.fill(a); g.translate(1.4, 1.5); ink(g, P.dark, a, 0, 0); g.fillStyle = P.key; g.fillRect(-19, 0, 36, 2.4); },
-  post(g) { const a = join(cut(-3, 4, -2, -46, 4, -46, 4, 4), cut(-20, -44, 16, -46, 25, -38, 16, -30, -20, -31)); line(g, P.key, a, 3.6); ink(g, P.path, a); line(g, P.dark, svg('M-13 -40L10 -41M-13 -35L8 -36'), 2.2); },
-  house(g) { const r = cut(-41, -24, -22, -54, -25, -58, 25, -58, 22, -54, 41, -24, 33, -26, 30, -21, -30, -21, -33, -26), b = cut(-28, -26, 28, -26, 28, 0, -28, 0); line(g, P.key, join(r, b), 3.6); ink(g, P.path, b); ink(g, P.dark, r); line(g, P.key, svg('M-14 -20V0M0 -20V0M14 -20V0M-26 -11H26'), 2); line(g, P.path, svg('M-17 -50L-29 -29M-10 -50L-18 -28M-3 -50L-6 -28M4 -50L6 -28M11 -50L18 -28M18 -50L29 -29'), 1.7); g.fillStyle = P.key; g.fillRect(-32, 0, 64, 3); },
-  stall(g) { const b = cut(-32, -24, 32, -24, 32, 0, -32, 0), a = cut(-41, -36, -30, -62, 30, -62, 41, -36, 32, -30, 24, -36, 16, -30, 8, -36, 0, -30, -8, -36, -16, -30, -24, -36, -32, -30); line(g, P.key, svg('M-30 -34V0M30 -34V0'), 4); line(g, P.key, join(a, b), 3.6); ink(g, P.mid, b); mesh(g, P.key, b, 0, -20, 0, 4, 1.3, 3.6); ink(g, P.path, a); g.save(); g.clip(a); ink(g, P.dark, join(cut(-30, -64, -18, -64, -24, -28, -42, -28), cut(-6, -64, 6, -64, 8, -28, -8, -28), cut(18, -64, 30, -64, 42, -28, 24, -28)), 0, 0); g.restore(); const p = new Path2D(); for (let i = 0; i < 5; i++) p.addPath(blob(-22 + i * 11, -27, 5.4, 5, i)); line(g, P.key, p, 3); ink(g, PAL.yellow, p, 0.6, 0.5); },
-  crate(g) { const a = cut(-16, 0, -17, -21, 16, -22, 17, 0); line(g, P.key, a, 3.6); ink(g, P.path, a); line(g, P.dark, svg('M-14 -15L14 -15M-14 -7L14 -7M-13 -1L13 -20'), 2.4); const p = join(blob(-8, -26, 5.5, 5, 1), blob(3, -27, 5.5, 5, 2), blob(11, -25, 4.5, 4.4, 3)); line(g, P.key, p, 3); ink(g, PAL.yellow, p, 0.6, 0.5); },
-  brolly(g) { const a = svg('M-34 -24Q-22 -52 0 -54Q22 -52 34 -24Q25 -30 17 -24Q8 -30 0 -24Q-8 -30 -17 -24Q-25 -30 -34 -24Z'); line(g, P.key, svg('M0 -30L0 2Q0 8 6 6'), 3.4); line(g, P.key, a, 3.6); ink(g, P.dark, a); const c = svg('M-26 -35Q-13 -44 0 -44Q13 -44 26 -35L29 -30Q14 -37 0 -37Q-14 -37 -29 -30Z'); ink(g, P.path, c, 0.4, 0.4); line(g, P.key, svg('M0 -54L0 -27M-5 -53Q-15 -42 -17 -28M5 -53Q15 -42 17 -28'), 1.8); },
-  willow(g) { line(g, P.key, svg('M2 6Q-6 -20 3 -50'), 9); line(g, P.mid, svg('M2 5Q-6 -20 3 -48'), 4); const r = rng(5), a = new Path2D(); for (let i = 0; i < 13; i++) { const x = -34 + i * 5.7; a.moveTo(3, -50); a.quadraticCurveTo(x * 0.8, -66, x, -20 - r() * 20); } line(g, P.key, a, 5.6); line(g, P.dark, a, 3.2); },
-  reed(g) { const h = join(blob(-16, -33, 4, 9, 1), blob(0, -46, 4.2, 10, 2), blob(16, -30, 4, 9, 3)); line(g, P.dark, svg('M-9 0Q-11 -20 -16 -30M-2 0Q-2 -22 0 -40M6 0Q8 -16 15 -26M-4 0Q-16 -10 -26 -12M4 0Q14 -8 24 -8'), 3.2); line(g, P.key, h, 3); ink(g, P.path, h); },
-  toro(g) { const a = join(cut(-15, 2, -11, -6, 11, -6, 15, 2), cut(-5, -6, -4, -26, 4, -26, 5, -6), cut(-12, -25, 12, -25, 10, -41, -10, -41), svg('M-22 -38Q-10 -42 -7 -53L7 -53Q10 -42 22 -38L20 -35L-20 -35Z'), blob(0, -56, 4.4, 4.4, 3)); line(g, P.key, a, 4); ink(g, place === 3 ? '#4a5578' : P.path, a); mesh(g, P.key, a, -6, 0, 16, 0, 1.3, 3.6); g.fillStyle = P.key; g.fillRect(-6.5, -33, 13, 9); g.fillStyle = PAL.yellow; g.fillRect(-4.6, -32, 9.2, 7); },
-  gate(g) { const a = join(cut(-26, 2, -23, -50, -16, -50, -18, 2), cut(26, 2, 23, -50, 16, -50, 18, 2), cut(-31, -41, 31, -41, 31, -34, -31, -34), svg('M-41 -62Q0 -52 41 -62L37 -49Q0 -44 -37 -49Z')); line(g, P.key, a, 4); ink(g, P.dark, a); line(g, P.path, svg('M-33 -56Q0 -49 33 -56'), 1.8); g.fillStyle = P.key; g.fillRect(-28, -2, 11, 5); g.fillRect(17, -2, 11, 5); },
-};
-const SETS = [['pine', 'tuft', 'post', 'house', 'tuft', 'pine'], ['stall', 'crate', 'stall', 'house', 'stall', 'crate'], ['willow', 'reed', 'brolly', 'pine', 'reed', 'willow', 'house', 'reed'], ['pine', 'toro', 'tuft', 'pine', 'house', 'toro'], ['pine', 'toro', 'tuft', 'gate', 'pine', 'tuft']];
-const SCENE_IDS = Object.keys(SCENE);
-
-function snap(v) { return Math.round(v * S) / S; }
-function setPlace(name) { let i = PLACES.indexOf(name); if (i < 0) i = 0; place = i; P = PAL.places[PLACES[i]]; }
-
-function sunX(w, px) { return px + Math.min(w * 0.27, 190); }
-function SUN(g) {
-  const d = place === 3 ? svg('M8 -31Q-26 -34 -31 -2Q-32 30 2 33Q24 33 31 14Q12 22 0 10Q-14 -10 8 -31Z') : blob(0, 0, 32, 32, 8, 0.02, 14);
-  line(g, P.key, d, 3); ink(g, P.sun, d); if (place !== 3) mesh(g, P.key, d, 0, 4, 0, 38, 1.7, 4);
-}
 export function drawWorld(ctx, o) {
   const { w, h, camY = 0, t = 0, pathX = 200, pathHalf = 46 } = o;
   setPlace(o.place); light = clamp(o.light ?? 1, 0, 1);
-  const want = clamp(o.scale || ctx.getTransform().a || ctx.canvas.width / w, 0.5, 6); VW = w;
+  const want = clamp(o.scale || ctx.getTransform().a || ctx.canvas.width / w, 0.5, 6);
   if (Math.abs(want - S) > 0.002) { S = want; clearCaches(); }
-  if (LBL[place]) { laneWorld(ctx, w, h, camY, light, pathX, pathHalf, t); return; }
-  const key = place + Math.round(w * 2) * 8 + Math.round(h * 2) * 65536 + pathX * 1e10;
-  if (key !== worldKey) { worldKey = key; buildWorld(w, h, pathX); roadHalf = -1; }
-  if (roadHalf !== pathHalf) buildRoad(pathHalf);
-  put(ctx, ground, 0, 0);
-  let off = (camY % TILE + TILE) % TILE; // how far the tile has slid down
-  for (let y = h + off - TILE; y > HZ - TILE; y -= TILE) put(ctx, road, snap(pathX), snap(y));
-  const STEP = 86, set = SETS[place], first = Math.floor(camY / STEP) - 1, last = Math.ceil((camY + h) / STEP);
-  for (let i = last; i >= first; i--) for (let side = -1; side <= 1; side += 2) {
-    const room = side < 0 ? pathX : w - pathX, gap = place === 1 ? 52 : 40;
-    for (let col = 0, x = pathHalf + gap; x < room + 30; col++, x += 78) {
-      const r = hash(i, side * 7 + col * 13, place), r2 = hash(i, side * 5 + col, place + 9);
-      if (r2 < (place === 1 && col === 0 ? 0.2 : col === 0 ? 0.56 : 0.44)) continue;
-      const kind = set[(r * set.length) | 0], y = h - (i * STEP + r2 * 50 - camY);
-      if (y < HZ - 4) continue;
-      put(ctx, sprite(1000 + place * 32 + SCENE_IDS.indexOf(kind), 92, 84, 46, 70, SCENE[kind]), snap(pathX + side * (x + (r2 - 0.4) * 40)), snap(y));
-    }
-  }
-  put(ctx, sky, 0, 0);
-  const sunR = Math.min(38, HZ * 0.3), sy = lerp(HZ - 31 + sunR, w < 520 ? Math.min(HZ - 44, sunR + 62) : sunR + 18, light);
-  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, HZ + 1); ctx.clip();
-  put(ctx, sprite(1400 + place, 90, 90, 45, 45, SUN), sunX(w, pathX), sy, sunR / 32); ctx.restore();
-  put(ctx, hills, 0, 0);
-  if (light < 0.98) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = TINTS[place === 3 ? 1 : 0][Math.round(light * 64)]; ctx.fillRect(0, 0, w, h); ctx.globalCompositeOperation = 'source-over'; }
-  if (place === 2) {
-    ctx.strokeStyle = P.key; ctx.lineWidth = 1.1; ctx.beginPath(); const n = Math.min(120, (w * h) / 4000), sp = 420 * calm();
-    for (let i = 0; i < n; i++) { const l = 26 + hash(i, 3, 1) * 40, y = ((hash(i, 1, 1) * (h + 90) + t * sp * (0.8 + hash(i, 5, 2) * 0.4)) % (h + 90)) - 70, x = hash(i, 2, 1) * (w + 60) - y * 0.16; ctx.moveTo(x, y); ctx.lineTo(x - l * 0.16, y + l); }
-    ctx.stroke();
-  }
-  strip(ctx, 0, 0, w, FB); strip(ctx, 0, h - FB, w, FB); strip(ctx, 0, FB, FB, h - 2 * FB); strip(ctx, w - FB, FB, FB, h - 2 * FB);
+  laneWorld(ctx, w, h, camY, light, pathX, pathHalf, t);
 }
-const FB = 28;
-function strip(ctx, x, y, w, h) { const a = Math.round(x * S), b = Math.round(y * S), c = Math.min(frame.c.width - a, Math.ceil(w * S)), d = Math.min(frame.c.height - b, Math.ceil(h * S)); ctx.drawImage(frame.c, a, b, c, d, a / S, b / S, c / S, d / S); }
-// extra, for `night`: everything outside the lantern goes dark. Call after drawWorld and before the ideas, so ideas still show.
+
+// night: two flat rings of dark around the walker's light
 export function drawLantern(ctx, { w, h, x, y, r = 120, t = 0 }) {
   ctx.save(); ctx.beginPath(); const y0 = Math.round(h * LBL[place].hz) + 3; ctx.rect(0, y0, w, h - y0); ctx.clip();
   const k = 1 + Math.sin(t * 5) * 0.012 * calm();
@@ -304,104 +159,16 @@ export function drawLantern(ctx, { w, h, x, y, r = 120, t = 0 }) {
 
 // ---------- the walker ----------
 let wPhase = 0, wLast = 0, wLean = 0, wPush = 0;
-function legSprite() { return sprite(1500, 22, 30, 11, 6, (g) => { const a = cut(-4, -4, 4, -4, 3.4, 12, 7, 17, -4.6, 17, -4, 12); silhouette(g, a, PAL.key, 3.4, 2); ink(g, PAL.light, cut(-4, -2, 4, -2, 3, 9, -3.6, 9), 0, 0, 0); line(g, PAL.key, svg('M-3.6 1L3.6 3M-3.6 5L3.4 7'), 1.4); g.fillStyle = PAL.key; g.fill(cut(-4, 10, 3.4, 10, 7, 17, -4.6, 17)); }); }
-function walkerSprite() { // seen from behind: straw hat, red coat, bundle on the back, stick
-  return sprite(1501, 70, 76, 35, 62, (g) => {
-    const coat = cut(-8, -29, 8, -29, 19, -13, 13, -8, 11, -12, 14, 2, -14, 2, -11, -12, -13, -8, -19, -13), hat = svg('M-21 -33Q-8 -40 -1 -53L2 -53Q9 -40 21 -33Q12 -28 0 -28Q-12 -28 -21 -33Z');
-    line(g, PAL.light, svg('M19 -24L22 12'), 7); line(g, PAL.key, svg('M19 -24L22 12'), 3);
-    silhouette(g, join(coat, hat), PAL.key, 4.4, 3); ink(g, PAL.red, coat, 1.2, 0.8); mesh(g, PAL.key, coat, 0, -12, 16, 2, 1.1, 3); line(g, PAL.key, svg('M-13 -4L13 -4'), 2.6);
-    const b = svg('M-11 -11Q-11 -23 0 -24Q11 -23 11 -11Q6 -4 0 -4Q-6 -4 -11 -11Z'); line(g, PAL.key, b, 4); ink(g, PAL.teal, b, 0.8, 0.6); g.fillStyle = PAL.light; for (const [x, y] of [[-5, -17], [4, -19], [0, -11], [7, -12], [-7, -10]]) g.fill(blob(x, y, 1.5, 1.5, 2));
-    ink(g, PAL.yellow, hat, 1.2, 1); line(g, PAL.key, hat, 2.2); line(g, PAL.key, svg('M0 -51L-12 -33M0 -51L-4 -30M1 -51L5 -30M1 -51L13 -33'), 1.5);
-  });
-}
 export function drawWalker(ctx, { x, y, t = 0, pushing, heldBy, focus = 100, scale = 1 }) {
-  if (LBL[place]) { labelWalker(ctx, x, y, t, pushing, heldBy, focus, scale); return; }
-  const dt = clamp(t - wLast, 0, 0.05); wLast = t;
-  wPush += ((pushing ? 1 : 0) - wPush) * Math.min(1, dt * 12);
-  wPhase += dt * lerp(9, 17, wPush);
-  let pull = 0, hx = 0, hy = 0, held = false;
-  if (heldBy && typeof heldBy === 'object' && 'x' in heldBy) { hx = heldBy.x; hy = heldBy.y; held = true; pull = clamp((hx - x) / 90, -1, 1); } else if (typeof heldBy === 'number') pull = clamp(heldBy, -1, 1);
-  wLean += (pull * 0.42 - wLean) * Math.min(1, dt * 10);
-  const s = Math.sin(wPhase), amp = lerp(3.2, 5.6, wPush), leg = legSprite();
-  if (held && isFinite(hy)) { ctx.strokeStyle = PAL.key; ctx.lineWidth = 2.4; ctx.setLineDash(DASH); ctx.lineDashOffset = -t * 40; ctx.beginPath(); ctx.moveTo(x, y - 14); ctx.quadraticCurveTo((x + hx) / 2, Math.max(y, hy) + 6, hx, hy); ctx.stroke(); ctx.setLineDash(NODASH); }
-  ctx.save(); ctx.translate(x, y);
-  ctx.fillStyle = 'rgba(36,23,21,.28)'; ctx.beginPath(); ctx.ellipse(2, 16, 16, 4.5, 0, 0, TAU); ctx.fill();
-  if (wPush > 0.2) { ctx.strokeStyle = PAL.key; ctx.lineWidth = 2.6; ctx.beginPath(); for (let i = -1; i <= 1; i++) { const l = 9 + ((wPhase * 3 + i * 5) % 9 + 9) % 9; ctx.moveTo(i * 9, 23); ctx.lineTo(i * 9, 23 + l * wPush); } ctx.stroke(); }
-  put(ctx, leg, -5, s * amp); put(ctx, leg, 5, -s * amp);
-  const shiver = focus < 30 ? Math.sin(t * 34) * 0.05 * calm() : 0;
-  ctx.rotate(wLean + shiver + s * 0.035); ctx.scale(1 + wPush * 0.07, 1 - wPush * 0.1 + Math.abs(s) * 0.05); put(ctx, walkerSprite(), 0, 3);
-  ctx.restore();
+  labelWalker(ctx, x, y, t, pushing, heldBy, focus, scale);
 }
-const DASH = [5, 5], NODASH = [];
 
 // ---------- the ideas ----------
-const R0 = 26;
 export function ideaRadius(size) { return size >= 3 ? 27 : size >= 2 ? 22 : 17; }
-const IDEA = {
-  gem(g, a, b) { const o = cut(-25, -8, -14, -22, 14, -22, 25, -8, 0, 25); silhouette(g, o); ink(g, a, o); ink(g, PAL.light, cut(-14, -21, 0, -21, -8, -8, -23, -8), 0.6, 0.6); ink(g, b, cut(9, -8, 24, -8, 1, 23), 0.6, 0.6); line(g, PAL.key, svg('M-25 -8L25 -8M-14 -22L-8 -8L0 24L9 -8L14 -22M-8 -8L0 -22L9 -8'), 2.4); },
-  box(g, a, b) { const o = join(cut(-22, -7, 22, -8, 21, 23, -21, 22), cut(-25, -16, 25, -17, 25, -6, -25, -6)); silhouette(g, o); ink(g, a, o); ink(g, b, cut(-5, -16, 5, -16, 5, 22, -5, 22), 0.6, 0.4); line(g, PAL.key, svg('M-25 -6L25 -6M-5 -16V22M5 -16V22'), 2.4); const bow = svg('M0 -16Q-18 -31 -16 -20Q-14 -15 0 -16Q18 -31 16 -20Q14 -15 0 -16Z'); line(g, PAL.key, bow, 5); ink(g, b, bow, 0.4, 0.4); },
-  bird(g, a, b) { const o = svg('M-27 -9L-15 -14Q-12 -25 0 -22Q9 -20 10 -8L27 -14L20 2Q18 20 0 20Q-16 19 -17 -4Z'); line(g, PAL.key, svg('M-4 18L-6 26M6 18L7 26'), 3); silhouette(g, o); ink(g, a, o); ink(g, PAL.light, svg('M-15 0Q-14 17 0 18Q8 18 12 13Q-2 12 -5 -2Z'), 0.5, 0.5); ink(g, PAL.yellow, cut(-28, -9, -15, -14, -16, -5), 0, 0, 0); const wng = svg('M-3 -4Q12 -10 19 0Q14 12 2 9Q-4 4 -3 -4Z'); ink(g, b, wng); line(g, PAL.key, wng, 2.4); line(g, PAL.key, svg('M-15 -14L-16 -5'), 2.2); g.fillStyle = PAL.key; g.fill(blob(-7, -13, 2.8, 2.8, 2)); },
-  rocket(g, a, b) { const f = cut(-7, 14, 7, 14, 4, 21, 1, 28, -1, 21, -5, 25); silhouette(g, f, PAL.key, 4, 3); ink(g, PAL.yellow, f, 0, 0); const o = join(svg('M0 -29Q13 -16 11 12L-11 12Q-13 -16 0 -29Z'), cut(-10, -1, -22, 13, -21, 20, -9, 12), cut(10, -1, 22, 13, 21, 20, 9, 12)); silhouette(g, o); ink(g, a, o); ink(g, PAL.light, svg('M-10 -4Q-11 4 -10 11L10 11Q11 4 10 -4Z'), 0.4, 0.4); line(g, PAL.key, svg('M-11 -5L11 -5M-11 11L11 11M-10 -1V11M10 -1V11'), 2.2); const p = blob(0, 3, 5.4, 5.4, 3); ink(g, b, p, 0.4, 0.4); line(g, PAL.key, p, 2.4); },
-  fruit(g, a, b) { const o = svg('M0 -11Q-10 -19 -20 -10Q-28 4 -16 18Q-8 26 0 22Q8 26 16 18Q28 4 20 -10Q10 -19 0 -11Z'); silhouette(g, o); ink(g, a, o); line(g, PAL.light, svg('M-15 -5Q-19 4 -13 12'), 4); line(g, PAL.key, svg('M0 -10Q0 -20 5 -26'), 4.4); const l = svg('M4 -17Q14 -31 26 -23Q18 -12 4 -17Z'); silhouette(g, l, PAL.key, 4, 3); ink(g, b === PAL.red ? PAL.teal : b, l); },
-  lantern(g, a, b) { const o = svg('M-10 -19L10 -19Q24 -12 23 1Q23 13 10 20L-10 20Q-23 13 -23 1Q-24 -12 -10 -19Z'), c1 = cut(-11, -26, 11, -26, 11, -18, -11, -18), c2 = cut(-10, 19, 10, 19, 9, 26, -9, 26); silhouette(g, join(o, c1, c2)); ink(g, a, o); ink(g, PAL.key, join(c1, c2), 0, 0, 0); line(g, PAL.key, svg('M-20 -9Q0 -5 20 -9M-23 1Q0 5 23 1M-19 11Q0 15 19 11'), 2.2); ink(g, b, blob(0, 1, 8, 8, 6), 0.5, 0.5); line(g, PAL.key, blob(0, 1, 8, 8, 6), 2.2); },
-  book(g, a, b) { const o = cut(-21, -22, 17, -25, 22, -20, 22, 18, 17, 23, -21, 23); silhouette(g, o); ink(g, PAL.light, o, 0, 0, 0); const c = cut(-21, -22, 16, -25, 16, 17, -21, 21); ink(g, a, c); line(g, PAL.key, c, 2.6); line(g, PAL.key, svg('M18 -20V19M-12 -22V20'), 2); ink(g, b, cut(-5, -15, 10, -16, 10, -2, -5, -1), 0.5, 0.5); line(g, PAL.key, cut(-5, -15, 10, -16, 10, -2, -5, -1), 2.2); line(g, PAL.light, svg('M-4 7L10 6'), 3); },
-  phone(g, a, b) { const base = svg('M-12 -8L12 -8Q15 6 23 12L23 21L-23 21L-23 12Q-15 6 -12 -8Z'), rec = svg('M-27 -8Q-27 -23 0 -23Q27 -23 27 -8L15 -6L13 -13L-13 -13L-15 -6Z'); silhouette(g, join(base, rec)); ink(g, a, base); ink(g, a, rec); line(g, PAL.key, base, 2.4); line(g, PAL.key, rec, 2.4); const d = blob(0, 7, 10, 10, 4); ink(g, PAL.light, d, 0, 0, 0); line(g, PAL.key, d, 2.4); g.fillStyle = PAL.key; for (let i = 0; i < 7; i++) g.fill(blob(Math.cos(i * 0.9) * 6.3, 7 + Math.sin(i * 0.9) * 6.3, 1.5, 1.5, i)); ink(g, b, blob(0, 7, 3, 3, 3), 0, 0, 0); },
-  kite(g, a, b) { const tail = svg('M0 16Q9 20 4 26Q0 30 8 32'); line(g, PAL.light, tail, 10); line(g, PAL.key, tail, 3); const o = cut(0, -29, 21, -8, 0, 18, -21, -8); silhouette(g, o); ink(g, a, o); ink(g, b, join(cut(0, -28, 20, -8, 0, -8), cut(0, -8, 0, 17, -20, -8)), 0.6, 0.6); line(g, PAL.key, svg('M0 -29V18M-21 -8H21'), 2.6); const bow = cut(-4, 22, 4, 26, 11, 21, 12, 29, 4, 26, -3, 31); ink(g, b, bow, 0, 0, 0); line(g, PAL.key, bow, 2); },
-  fish(g, a, b) { const o = join(svg('M-27 1Q-18 -18 2 -17Q14 -15 19 0Q14 17 0 18Q-18 18 -27 1Z'), cut(14, 0, 29, -16, 25, 1, 29, 17)), fin = cut(-8, -15, 4, -25, 10, -14); silhouette(g, join(o, fin)); ink(g, a, o); ink(g, b, join(fin, cut(17, 0, 28, -14, 24, 1, 28, 15)), 0.5, 0.5); line(g, PAL.key, svg('M-11 -14Q-4 1 -11 16M-3 -8Q4 -4 -1 1Q5 5 -2 10M7 -9Q13 -4 8 1Q13 6 7 10'), 2.4); const e = blob(-17, -3, 4, 4, 3); ink(g, PAL.light, e, 0, 0, 0); line(g, PAL.key, e, 2); g.fillStyle = PAL.key; g.fill(blob(-17.5, -3, 1.6, 1.6, 2)); },
-};
-const MARK = [
-  (g) => { line(g, PAL.key, blob(0, 0, 5, 5, 2), 2); g.fillStyle = PAL.key; g.fillRect(-1.9, -1.9, 3.8, 3.8); },
-  (g) => { line(g, PAL.key, svg('M-4 -4L4 4M4 -4L-4 4'), 3.2); },
-  (g) => { g.fillStyle = PAL.key; g.fill(star(0, 0, 6.8, 2.9, 5)); },
-  (g) => { g.fillStyle = PAL.key; g.fill(svg('M0 6Q-9 -1 -5 -5Q-2 -7 0 -3Q2 -7 5 -5Q9 -1 0 6Z')); },
-  (g) => { g.fillStyle = PAL.key; g.fill(cut(-2.4, -6.5, 2.4, -6.5, 1.3, 2, -1.3, 2)); g.fill(blob(0, 5, 1.9, 1.9, 2)); },
-  (g) => { g.fillStyle = PAL.key; g.fill(blob(-3, -2.6, 2.4, 2.4, 1)); g.fill(blob(3, -2.6, 2.4, 2.4, 2)); g.fill(svg('M-6.4 5Q-3 -1 0 4Q3 -1 6.4 5Z')); },
-];
-function ideaSprite(si, ti, mode) { // mode 0 fresh, 1 cold, 2 gold, 3 fresh without the theme stamp
-  return sprite(2000 + si * 100 + ti * 4 + mode, 80, 84, 40, 40, (g) => {
-    const th = PAL.themes[THEMES[ti]], a = mode === 1 ? PAL.grey : mode === 2 ? PAL.gold : th[0], b = mode === 1 ? PAL.greyDark : mode === 2 ? PAL.red : th[1];
-    SIL = null; IDEA[SHAPES[si]](g, a, b); if (SIL) mesh(g, PAL.key, si === 4 ? svg('M0 -11Q-10 -19 -20 -10Q-28 4 -16 18Q-8 26 0 22Q8 26 16 18Q28 4 20 -10Q10 -19 0 -11Z') : SIL, 2, 2, 24, 26, 1.25, 3.2);
-    if (mode === 0) { g.save(); g.translate(20, 19); const s = blob(0, 0, 10, 10, ti + 2, 0.03); silhouette(g, s, PAL.key, 3, 0); MARK[ti](g); g.restore(); }
-  });
-}
 function raysSprite() { return sprite(1510, 140, 140, 70, 70, (g) => { const p = new Path2D(); for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU, d = 0.13; p.addPath(cut(Math.cos(a) * 24, Math.sin(a) * 24, Math.cos(a - d) * 62, Math.sin(a - d) * 62, Math.cos(a + d) * (i % 2 ? 62 : 54), Math.sin(a + d) * 60)); } line(g, PAL.key, p, 4); ink(g, PAL.gold, p); }); }
 
 export function drawIdea(ctx, { x, y, t = 0, shape, size = 2, theme, move, pull = 3, state = 'live', alpha = 1, name, scale = 1 }) {
-  if (LBL[place]) { if (alpha > 0) labelIdea(ctx, x, y, t, shape, size, theme, move, pull, state === 'touch' || state === 'touching' ? 'caught' : state === 'parking' ? 'parked' : state, alpha, scale); return; }
-  let si = SHAPES.indexOf(shape), ti = THEMES.indexOf(theme); if (si < 0) si = 0; if (ti < 0) ti = 4;
-  if (!(alpha > 0)) return;
-  const cold = state === 'cold', gold = state === 'gold', parked = state === 'parked' || state === 'parking', touch = state === 'caught' || state === 'touch' || state === 'touching';
-  const m = calm(), ph = t * 2.6 + si * 1.7 + size;
-  let k = ideaRadius(size) / R0, sx = 1, sy = 1, rot = 0, dy = 0;
-  if (cold) { rot = 0.12; } else if (gold) { const p = 1 + Math.sin(t * 7) * 0.06 * m; sx = sy = p; } else if (parked) { k *= 0.3 + 0.7 * alpha; rot = (1 - alpha) * 5 * m; alpha = 1; } else {
-    dy = Math.sin(ph) * 2.6 * m; const q = Math.sin(ph * 2) * 0.035 * m; sx = 1 + q; sy = 1 - q;
-    if (move === 'zigzag') rot = Math.sin(ph * 1.6) * 0.24 * m; else if (move === 'chase') rot = Math.sin(ph * 2.4) * 0.12 * m; else if (move === 'orbit') rot = Math.sin(ph) * 0.16 * m; else if (move === 'wait') rot = Math.sin(ph * 0.6) * 0.05 * m;
-    if (touch) { const z = Math.sin(t * 26) * 0.13 * m; sx = 1.12 + z; sy = 1.02 - z; }
-  }
-  const pa = ctx.globalAlpha; ctx.globalAlpha = pa * alpha;
-  ctx.save(); ctx.translate(x, y + dy);
-  if (gold) { ctx.rotate(t * 0.7 * m); put(ctx, raysSprite(), 0, 0, k); ctx.rotate(-t * 0.7 * m); } else if (!cold && !parked) { // the harder it pulls, the more marks rush inward
-    const n = 2 + pull, r = R0 * k; ctx.strokeStyle = place === 3 ? PAL.light : PAL.key; ctx.lineWidth = 1.5 + pull * 0.3; ctx.beginPath();
-    for (let i = 0; i < n; i++) { const a = (i / n) * TAU + si, f = 1 - ((t * (0.5 + pull * 0.16) + i * 0.37) % 1), q = r * (1.45 + f * 0.6), c = Math.cos(a), s = Math.sin(a), l = r * 0.3 * f + 2; ctx.moveTo(c * q, s * q); ctx.lineTo(c * (q + l), s * (q + l)); }
-    ctx.stroke();
-  }
-  ctx.rotate(rot); ctx.scale(sx * k, sy * k); put(ctx, ideaSprite(si, ti, cold ? 1 : gold ? 2 : 0), 0, 0);
-  if (move === 'split' && !cold && !gold && !parked) { ctx.strokeStyle = PAL.light; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-3, -30); ctx.lineTo(4, -14); ctx.lineTo(-4, 0); ctx.lineTo(4, 13); ctx.lineTo(-2, 30); ctx.stroke(); ctx.strokeStyle = PAL.key; ctx.lineWidth = 2.6; ctx.stroke(); }
-  ctx.restore();
-  if (name) drawTag(ctx, { x, y: y + dy + ideaRadius(size) + 19, text: name });
-  ctx.globalAlpha = pa;
-}
-// extra: a printed paper slip for idea names and the cat's lines. x, y = centre.
-export function drawTag(ctx, { x, y, text, size = 13, tone = 'paper' }) {
-  if (!text) return; let m = TAGS.get(tone); if (!m) TAGS.set(tone, (m = new Map()));
-  let q = m.get(text); if (!q || q.size !== size) {
-    if (m.size > 60) m.clear();
-    const mg = measurer(); mg.font = `${size}px ${FF}`; const tw = mg.measureText(text).width, W = tw + size * 1.3, H = size * 1.75;
-    q = build(W + 8, H + 8, W / 2 + 4, H / 2 + 4, Math.max(S, 2), (g) => { const a = cut(-W / 2, -H / 2 + 1, W / 2 - 1, -H / 2, W / 2, H / 2 - 1, -W / 2 + 1, H / 2); line(g, PAL.key, a, 3.4); g.fillStyle = tone === 'red' ? PAL.red : tone === 'dark' ? PAL.key : PAL.light; g.fill(a); g.fillStyle = tone === 'paper' ? PAL.key : PAL.light; g.font = `${size}px ${FF}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(text, 0, size * 0.36); });
-    q.size = size; m.set(text, q);
-  }
-  const e = q.w / 2 + BW - 2; if (VW > e * 2) x = clamp(x, e, VW - e);
-  put(ctx, q, x, y);
+  if (alpha > 0) labelIdea(ctx, x, y, t, shape, size, theme, move, pull, state === 'touch' || state === 'touching' ? 'caught' : state === 'parking' ? 'parked' : state, alpha, scale);
 }
 let mctx = null; function measurer() { return mctx || (mctx = newCanvas(4, 4).getContext('2d')); }
 
@@ -507,10 +274,10 @@ export function drawJar(ctx, { x, y, w, h, slots, shake = 0, t = 0 }) {
   for (let i = 0; i < 3; i++) {
     const cx = wide ? cw * (i + 0.5) : cw * 0.5, cy = wide ? top + ch / 2 : top + ch * (i + 0.5), q = slots && slots[i];
     if (!q) { ctx.fillStyle = 'rgba(36,23,21,.22)'; ctx.beginPath(); ctx.arc(cx, cy, Math.min(cw, ch) * 0.13, 0, TAU); ctx.fill(); continue; }
-    const si = Math.max(0, SHAPES.indexOf(q.shape)), ti = Math.max(0, THEMES.indexOf(q.theme)), md = q.state === 'cold' ? 1 : q.state === 'gold' ? 2 : 0;
+    const md = q.state === 'cold' ? 1 : q.state === 'gold' ? 2 : 0;
     const sc = Math.min(cw, ch) / 78, ix = wide ? cx : cx - cw * 0.18, iy = wide ? cy - ch * 0.12 : cy;
     if (md === 2) put(ctx, raysSprite(), ix, iy, sc * 0.8);
-    ctx.globalAlpha = 1; put(ctx, ideaSprite(si, ti, md || 3), ix, iy + Math.sin(t * 2 + i) * 0.8 * calm(), sc);
+    ctx.globalAlpha = 1; put(ctx, objectSprite(q.shape, q.theme, LBL[place], md), ix, iy + Math.sin(t * 2 + i) * 0.8 * calm(), sc);
     if (md === 0) { const d = clamp(Math.ceil(q.days ?? q.left ?? 14), 0, 14), nx = wide ? cx : cx + cw * 0.27, ny = wide ? h - fs * 0.32 : cy + fs * 0.36; ctx.font = jarFont; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; ctx.strokeStyle = PAL.light; ctx.lineWidth = fs * 0.34; ctx.strokeText(NUMS[d], nx, ny); ctx.fillStyle = PAL.key; ctx.fillText(NUMS[d], nx, ny); }
   }
   ctx.restore();
@@ -530,54 +297,7 @@ function paintFx(ctx, { kind, x, y, age = 0 }) {
   ctx.globalAlpha = pa;
 }
 
-// ---------- the finished label ----------
-export function drawLabel(ctx, { w, h, title = '', big = '', small = '', place: pl = 'lane' }) {
-  const T = ctx.getTransform(), sc = clamp(Math.hypot(T.a, T.b) || 1, 1, 4), key = [w, h, title, big, small, pl, sc].join('|');
-  let s = LABELS.get(key);
-  if (!s) { if (LABELS.size > 5) LABELS.clear(); s = build(w, h, 0, 0, sc, (g) => paintLabel(g, w, h, String(title), String(big), String(small), PAL.places[pl] || PAL.places.lane, pl)); LABELS.set(key, s); }
-  put(ctx, s, 0, 0);
-}
-function fitText(g, text, max, from, min = 8) { let f = from; do { g.font = `${f}px ${FF}`; if (g.measureText(text).width <= max) break; f -= 1; } while (f > min); return f; }
-// letters cut one at a time, each a little off true
-function widths(g, text, fs) { g.font = `${fs}px ${FF}`; const w = []; let q = 0; for (let i = 0; i < text.length; i++) { w.push(g.measureText(text.slice(0, i + 1)).width - q); q = g.measureText(text.slice(0, i + 1)).width; } return [w, q]; }
-function cutText(g, text, x, y, fs, fill, key, lw, arc = 0) { // arc: radius of the curve, 0 = straight
-  const [W, L] = widths(g, text, fs), r = rng(text.length + 11), J = []; for (let i = 0; i < W.length; i++) J.push([(r() - 0.5) * 0.045, (r() - 0.5) * fs * 0.035]);
-  g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
-  for (let pass = lw ? 0 : 1; pass < 2; pass++) { let q = -L / 2; for (let i = 0; i < W.length; i++) { const c = q + W[i] / 2; q += W[i]; g.save(); if (arc) { const a = c / arc; g.translate(x + Math.sin(a) * arc, y + arc - Math.cos(a) * arc); g.rotate(a + J[i][0]); } else { g.translate(x + c, y); g.rotate(J[i][0]); } if (pass) { g.fillStyle = fill; g.fillText(text[i], fs * 0.02, J[i][1] + fs * 0.015); } else { g.strokeStyle = key; g.lineWidth = lw; g.strokeText(text[i], 0, J[i][1]); } g.restore(); } }
-}
-// wrap, then narrow until the lines are even, so no word is left alone
-function lines(g, text, max) { const a = wrap(g, text, max); let best = a; for (let m = max * 0.97; m > max * 0.5; m *= 0.97) { const b = wrap(g, text, m); if (b.length > a.length) break; best = b; } return best; }
-function wrap(g, text, max) { const out = []; let l = ''; for (const w of text.split(/\s+/)) { const n = l ? l + ' ' + w : w; if (l && g.measureText(n).width > max) { out.push(l); l = w; } else l = n; } if (l) out.push(l); return out; }
-// upright side panel with Japanese type
-function panel(g, x, y, w, h, text, Q) { const o = cut(x, y, x + w, y + 1, x + w - 0.5, y + h, x + 0.5, y + h - 1); line(g, Q.key, o, w * 0.16); ink(g, PAL.red, o, 0, 0, 0.5); const fs = Math.min(w * 0.74, (h * 0.86) / text.length); g.font = `${fs}px ${FF}`; g.fillStyle = PAL.light; g.textAlign = 'center'; g.textBaseline = 'middle'; const st = (h * 0.92) / text.length; for (let i = 0; i < text.length; i++) g.fillText(text[i], x + w / 2, y + h * 0.04 + st * (i + 0.5)); g.textBaseline = 'alphabetic'; }
 function wholeCat(g, open) { CAT.body(g); g.save(); g.translate(0, -80); CAT.head(g, open); g.restore(); g.save(); g.translate(50, -50); g.rotate(REST); CAT.arm(g); g.translate(0, -64); g.rotate(-0.2); CAT.paw(g); g.restore(); }
-function paintLabel(g, w, h, title, big, small, Q, pl) {
-  const wide = w > h * 1.25, u = Math.min(w, h) / 100, B = 6.4 * u, hold = [P, place]; P = Q; place = Math.max(0, PLACES.indexOf(pl));
-  const pale = PAL.light, full = new Path2D(); full.rect(0, 0, w, h); g.fillStyle = Q.paper; g.fillRect(0, 0, w, h);
-  const cx = wide ? w * 0.74 : w / 2, tx = wide ? w * 0.3 : w / 2, tw = wide ? w * 0.5 : w - 2 * B - 4 * u;
-  // measure the words first, the picture takes what is left
-  const ss = (wide ? 5.6 : 5) * u; g.font = `${ss}px ${FF}`; const ls = small ? lines(g, small, wide ? tw - 2 * u : w - 2 * B - 8 * u) : [], lh = ss * 1.3, foot = ls.length ? ls.length * lh + 4 * u : 0;
-  const bandH = title && !wide ? 21 * u : 0, top = B + bandH, bot = h - B - (wide ? 0 : foot), cy = wide ? h * 0.52 : (top + bot) / 2 + 2 * u, rays = new Path2D(), R = Math.hypot(w, h);
-  for (let i = 0; i < 32; i += 2) { const a = (i / 32) * TAU, b = ((i + 1) / 32) * TAU; rays.addPath(cut(cx, cy, cx + Math.cos(a) * R, cy + Math.sin(a) * R, cx + Math.cos(b) * R, cy + Math.sin(b) * R)); }
-  ink(g, Q.path, rays, 0, 0); mesh(g, Q.mid, full, cx, cy, cx, h * 1.02, 0.95 * u, 2.5 * u); 
-  const bigH = big && !wide ? 22 * u : 0, room = bot - top - bigH * 0.62 - 4 * u, cs = Math.min(room / 186, ((wide ? w * 0.44 : w - 2 * B) * 0.86) / 172), base = wide ? h * 0.5 + 93 * cs : top + 3 * u + 183 * cs;
-  const dy = base - 88 * cs, disc = blob(cx, dy, 92 * cs, 92 * cs, 6, 0.012, 18); line(g, Q.key, disc, 2.2 * u); ink(g, Q.sun, disc, 0.7 * u, 0.6 * u); mesh(g, Q.key, disc, cx, dy + 10 * cs, cx, dy + 104 * cs, 0.72 * u, 1.9 * u);
-  g.save(); g.translate(cx - 5 * cs, base); g.scale(cs, cs); wholeCat(g, false); g.restore();
-  if (!wide) { const pw = 11.5 * u, ph = Math.min(38 * u, room * 0.42), py = top + 5 * u; if (w / 2 - 92 * cs - B > 2 * u || ph > 0) { panel(g, B + 2.4 * u, py, pw, ph, 'まねきねこ', Q); panel(g, w - B - 2.4 * u - pw, bot - pw * 2.2 - 3 * u - bigH, pw, pw * 2.2, '前進', Q); } }
-  if (title && !wide) { // arched black band, like SAFETY MATCHES
-    const A = w * 1.9, d = A - Math.sqrt(A * A - (w * w) / 4), y = B + 1.5 * u, band = new Path2D(); band.moveTo(0, 0); band.lineTo(w, 0); band.lineTo(w, y + bandH + d * 0.4); band.arc(cx, y + bandH - d * 0.6 + A, A, -Math.PI / 2 + Math.asin(w / 2 / A), -Math.PI / 2 - Math.asin(w / 2 / A), true); band.closePath();
-    line(g, Q.key, band, 4.4 * u); line(g, Q.edge, band, 2 * u); g.fillStyle = Q.key; g.fill(band);
-    const f = fitText(g, title, w - 2 * B - 13 * u, 18.5 * u); cutText(g, title, cx, y + bandH - d * 0.6 - (bandH - f * 0.72) / 2 + 1 * u, f, PAL.yellow, 0, 0, A);
-  }
-  if (ls.length && !wide) { g.fillStyle = Q.key; g.fillRect(0, bot, w, h - bot); g.fillStyle = Q.edge; g.fillRect(0, bot + 0.9 * u, w, 0.9 * u); g.font = `${ss}px ${FF}`; g.fillStyle = pale; g.textAlign = 'center'; ls.forEach((l, i) => g.fillText(l, cx, bot + 2.4 * u + lh * (i + 0.86))); }
-  if (big && !wide) { const f = fitText(g, big, w - 2 * B - 8 * u, Math.min(25 * u, h * 0.155)); cutText(g, big, cx, bot - 4.5 * u, f, pale, Q.key, f * 0.3); }
-  if (wide) {
-    let y = h * 0.5 - (big ? 6 * u : 0) - foot * 0.3; if (title) { const f = fitText(g, title, tw - 6 * u, 24 * u), H = f * 1.32, bw = tw, a = cut(tx - bw / 2, y - H + 1.4 * u, tx + bw / 2, y - H, tx + bw / 2 - 1.5 * u, y + 0.6 * u, tx - bw / 2 + 1 * u, y); line(g, Q.key, a, 4 * u); line(g, Q.edge, a, 1.6 * u); g.fillStyle = Q.key; g.fill(a); cutText(g, title, tx, y - f * 0.32, f, PAL.yellow, 0, 0); y += 4 * u; }
-    if (big) { const f = fitText(g, big, tw - 4 * u, 22 * u); y += f * 0.95; cutText(g, big, tx, y, f, pale, Q.key, f * 0.3); y += 4 * u; }
-    if (ls.length) { const a = cut(tx - tw / 2, y + 2 * u, tx + tw / 2, y + 1.4 * u, tx + tw / 2 - u, y + foot + 3 * u, tx - tw / 2 + u, y + foot + 2.4 * u); line(g, Q.key, a, 2.4 * u); g.fillStyle = pale; g.fill(a); g.font = `${ss}px ${FF}`; g.fillStyle = Q.key; g.textAlign = 'center'; ls.forEach((l, i) => g.fillText(l, tx, y + 3.4 * u + lh * (i + 0.86))); }
-  }
-  border(g, w, h, B, Q); [P, place] = hold;
-}
 
 // ====================================================================================================
 // The label: every screen is one printed matchbox label. Three flat inks on coloured stock, one big subject.
@@ -598,7 +318,7 @@ const lbl = (p) => LBL[typeof p === 'number' ? p : PLACES.indexOf(p)] || LBL[0];
 const IMGS = new Map();
 function print(name) { // starts loading on first use; null until it is there
   let q = IMGS.get(name);
-  if (!q && HAS_DOM) { q = { img: new Image(), ok: false }; IMGS.set(name, q); q.img.onload = () => { q.ok = true; worldKey = -1; PANELS.clear(); }; q.img.src = new URL(`../img/${name}.png`, import.meta.url); }
+  if (!q && HAS_DOM) { q = { img: new Image(), ok: false }; IMGS.set(name, q); q.img.onload = () => { q.ok = true; PANELS.clear(); }; q.img.src = new URL(`../img/${name}.png`, import.meta.url); }
   return q && q.ok ? q.img : null;
 }
 export const printsReady = () => Promise.all(LBL.map((l) => { print(l.img); const q = IMGS.get(l.img); return q.ok ? 0 : new Promise((r) => { q.img.addEventListener('load', r); q.img.addEventListener('error', r); }); }));
