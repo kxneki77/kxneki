@@ -22,19 +22,19 @@ Fixed step of 60 updates a second. World width is 400 units, path centre x = 200
 
 | Rule | Value |
 |---|---|
-| Day length | 45 s until sunset. Path length 2,400 units |
+| Day length | 50 s until sunset. Path length 2,400 units |
 | Walking speed | 60 units/s by itself on the path, 40% of that off the path |
 | Path half-width | 46 units on day 1, 2 less each day, never under 28 |
 | Steer | Left/right arrows or A/D, or drag on a phone. 170 units/s sideways |
 | Focus | 0 to 100, starts at 100. Refills 6/s on the path when no idea is touching you |
-| Pull | An idea within 170 units drags you toward it. Force grows with its pull (1 to 5) and with closeness, and is 1.0x at the start of the path, rising to 1.8x near the door (the real problem: the pull is worst just before the hard step) |
-| Caught | While an idea touches you it drains 22 focus/s |
-| K, keep going | Hold. Speed x1.8 and pull halved. Costs 14 focus/s |
+| Pull | An idea within 170 units drags you toward it. Force grows with its pull (1 to 5) and with closeness, and is 1.0x at the start of the path, rising to 1.8x near the door (the real problem: the pull is worst just before the hard step). Each later day adds 10% |
+| Caught | While an idea touches you it holds you to 40% speed (80% while pushing) and drains 34 focus/s |
+| K, keep going | Hold. Speed x1.8 and pull halved. Costs 14 focus/s and stops by itself at 5 focus |
 | X, park it | Puts the nearest idea within 130 units into the jar. 0.5 s between uses |
 | Jar | 3 slots. An idea cools for 14 seconds, shown as "14 days" counting down. With 3 cooling, X does nothing but shake the jar |
 | Cooled | Most go cold (grey, +50 points). Ideas marked `worth` turn gold: focus back to 100 and +300 points |
 | The cat | Waits at the door for the last 20% of the path. Each wave of its paw is a strong pull in a visible rhythm. Push with K between waves. It says the AI's boss lines |
-| Win the day | Touch the door before sunset |
+| Win the day | Touch the door before sunset: +500 points and +10 for each second left |
 | Lose | Focus reaches 0 (you switched to that idea) or sunset (you never got there) |
 | Restart | Under 2 seconds, one key or one tap |
 
@@ -44,7 +44,7 @@ Nothing may be unwinnable: a robot player that steers to the centre, parks what 
 
 1. **Yours**: type what you are avoiding (up to 60 characters). Live AI. Endless days, each built from what caught you the day before.
 2. **Today**: one task and set of ideas for everyone, new at midnight IST. This is the reason to come back tomorrow. Keep a local streak and best.
-3. **My month**: 7 fixed stages with the real dates of Chaital's 7 switches: 27 Sep, 6 Oct, 11 Oct, 12 Oct, 13 Oct, 17 Oct, 23 Oct 2026. The task is always "Talk to a customer". Say on screen: the dates are real, the ideas are made up by AI. **Never name a venture, client or partner anywhere in this repo.**
+3. **My month**: 7 fixed stages with the real dates of Chaital's 7 switches: 27 Sep, 6 Oct, 11 Oct, 12 Oct, 13 Oct, 17 Oct, 23 Oct 2026. The task is always "Talk to a customer". The text speaks as Chaital, in the first person ("I switched"). Say on screen: the dates are real, the ideas are made up by AI. **Never name a venture, client or partner anywhere in this repo.**
 
 Places (chosen by the AI, one effect each):
 
@@ -58,7 +58,7 @@ Places (chosen by the AI, one effect each):
 
 ## The first 10 seconds
 
-A judge must see the AI change play within 10 seconds of starting. Within 2 seconds of a day starting, the first AI-made idea, named for the player's own task, is on screen and pulling. A small tag always shows `live AI` with the model name, or `saved AI` when it came from the library. Never show a saved set as live.
+A judge must see the AI change play within 10 seconds of starting. Within 2 seconds of a day starting, the first AI-made idea, named for the player's own task, is on screen and pulling. A small tag always shows `live AI` with the model name, or `saved AI` when it came from the library, or `built-in set` when a person wrote it. Never show a saved set as live, or a hand-written one as AI.
 
 ## AI contract
 
