@@ -196,9 +196,9 @@ const CAT = {
     if (open) { const mo = svg('M-15 -14Q0 -9 15 -14Q13 3 0 3Q-13 3 -15 -14Z'); g.fillStyle = PAL.red; g.fill(mo); line(g, PAL.key, mo, 3.6); g.fillStyle = PAL.light; g.fill(cut(-10, -12, -5, -11, -8, -6)); g.fill(cut(10, -12, 5, -11, 8, -6)); } else line(g, PAL.key, svg('M0 -17Q-2 -8 -14 -11M0 -17Q2 -8 14 -11'), 3.6);
     line(g, PAL.key, svg('M-34 -22L-62 -28M-34 -16L-62 -15M-33 -10L-58 -3M34 -22L62 -28M34 -16L62 -15M33 -10L58 -3'), 2.2); strokes(g, PAL.red, [[-40, -10, -35, -5, 0, 1.6], [-35, -11, -30, -5, 0, 1.6], [31, -5, 36, -11, 0, 1.6], [36, -5, 41, -10, 0, 1.6]]);
   },
-  arm(g) { // shoulder at 0,0, no halo at the root so it grows out of the body
-    const a = svg('M-16 12Q-17 -30 -12 -66L13 -66Q18 -28 17 10Q2 22 -16 12Z'), up = svg('M-15 -14Q-15 -40 -12 -66L13 -66Q17 -40 17 -14Z'); bold(g, a, 3.4); g.fillStyle = PAL.light; g.fill(a);
-    ink(g, PAL.red, svg('M-14 -40Q2 -45 16 -38L17 -18Q0 -25 -16 -19Z')); strokes(g, PAL.key, [[13, -60, 14, -46, 1], [9, -58, 10, -48, 1], [14, -16, 12, 2, 1], [9, -14, 8, -2, 1], [-10, -10, -9, 2, -1], [-9, -58, -10, -48, -1]], 1.5); g.fillStyle = PAL.light; g.beginPath(); g.ellipse(-4, 14, 13, 8, -0.1, 0, TAU); g.fill();
+  arm(g) { // shoulder at 0,0: a full round haunch, outlined all the way
+    const a = svg('M-12 -66Q-13 -40 -18 -16Q-23 4 -14 15Q-2 26 12 18Q24 8 20 -14Q15 -40 13 -66Z'); bold(g, a, 3.4); g.fillStyle = PAL.light; g.fill(a);
+    ink(g, PAL.red, svg('M-14 -40Q2 -45 16 -38L17 -18Q0 -25 -16 -19Z')); strokes(g, PAL.key, [[13, -60, 14, -46, 1], [9, -58, 10, -48, 1], [16, -12, 13, 9, 3, 1.9], [11, -10, 8, 8, 2], [-9, -58, -10, -48, -1]], 1.5);
   },
   paw(g) { const p = svg('M-15 8Q-26 -8 -21 -26Q-13 -39 0 -37Q14 -39 21 -26Q26 -8 14 8Q0 14 -15 8Z'); bold(g, p, 3.4); ink(g, PAL.light, p, 0, 0, 0); const q = join(blob(0, -9, 10, 7.6, 2), blob(-12, -23, 4.2, 5, 3), blob(0, -28, 4.2, 5, 4), blob(12, -23, 4.2, 5, 5)); ink(g, PAL.red, q, 0.7, 0.5); line(g, PAL.key, q, 1.6); },
   back(g) { const p = svg('M-15 8Q-28 -8 -23 -28Q-14 -41 0 -39Q15 -41 23 -28Q28 -8 14 8Q0 14 -15 8Z'); bold(g, p, 3.4); ink(g, PAL.light, p, 0, 0, 0); strokes(g, PAL.key, [[18, -26, 17, -8, 2], [12, -24, 12, -10, 2], [-17, -20, -14, -6, -2]], 1.5); line(g, PAL.key, svg('M-8 -36L-7 -22M8 -36L7 -22'), 4); },
@@ -245,7 +245,7 @@ function paintDoor(ctx, { x, y, t = 0, label = '', open = 0 }) {
     for (const y of [-100, -26]) { g.fillStyle = PAL.key; g.fill(svg(`M0 ${y - 7}L66 ${y - 6}Q74 ${y - 9} 80 ${y}Q74 ${y + 9} 66 ${y + 6}L0 ${y + 7}Z`)); g.fillStyle = PAL.light; for (let i = 0; i < 4; i++) g.fill(blob(9 + i * 17, y, 2.3, 2.3, i)); }
     g.strokeStyle = PAL.key; g.lineWidth = 8; g.beginPath(); g.arc(69, -56, 8, 0, TAU); g.stroke(); g.strokeStyle = PAL.light; g.lineWidth = 2.6; g.beginPath(); g.arc(69, -56, 8, 0, TAU); g.stroke(); g.fillStyle = PAL.key; g.fill(blob(69, -65, 5, 5, 2));
   });
-  if (place === 1 || place === 3) put(ctx, sprite(1542, 210, 196, 105, 180, (g) => { g.fillStyle = PAL.light; g.fill(svg('M-77 12L-71 -127L-91 -134Q-97 -155 -88 -171Q0 -156 90 -171Q98 -155 92 -134L73 -127L82 12Z')); }), x, y); // clear stock behind it where the print is busy
+  put(ctx, sprite(1542, 210, 196, 105, 180, (g) => { g.fillStyle = PAL.light; g.fill(svg('M-77 12L-71 -127L-91 -134Q-97 -155 -88 -171Q0 -156 90 -171Q98 -155 92 -134L73 -127L82 12Z')); }), x, y); // clear stock behind it, so it stands out from the print and from the great sun
   put(ctx, back, x, y);
   if (o < 0.98) { ctx.save(); ctx.translate(x - 41, y - 1); ctx.transform(1 - o * 0.88, o * 0.1, 0, 1, 0, 0); put(ctx, leaf, 0, 0); ctx.restore(); }
   if (label + INKS !== doorLabel || doorS !== S || !doorSign) {
