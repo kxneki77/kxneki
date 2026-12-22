@@ -2310,111 +2310,6 @@
     "pull": 5
    }
   },
-  "yours:email professor:4": {
-   "source": "saved",
-   "model": "gpt-oss-120b",
-   "ok": true,
-   "door": "EMAIL MY PROFESSOR",
-   "read": "You started a mentorship blog and never emailed my professor, cat mascot included.",
-   "place": "night",
-   "ideas": [
-    {
-     "name": "Record a vlog",
-     "pitch": "My audience will love this behind-the-scenes.",
-     "theme": "fame",
-     "move": "sneak",
-     "pull": 1,
-     "size": 1,
-     "shape": "phone",
-     "worth": false,
-     "at": 0.06,
-     "side": "left"
-    },
-    {
-     "name": "Compose poetic email draft",
-     "pitch": "A poetic note sounds classy and effortless.",
-     "theme": "comfort",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "lantern",
-     "worth": false,
-     "at": 0.14,
-     "side": "left"
-    },
-    {
-     "name": "Create meme about grading",
-     "pitch": "It'll go viral among the grad students.",
-     "theme": "fame",
-     "move": "split",
-     "pull": 2,
-     "size": 2,
-     "shape": "fruit",
-     "worth": false,
-     "at": 0.27,
-     "side": "right"
-    },
-    {
-     "name": "Polish my résumé",
-     "pitch": "A sleek CV will get professor's attention.",
-     "theme": "tools",
-     "move": "orbit",
-     "pull": 1,
-     "size": 1,
-     "shape": "box",
-     "worth": false,
-     "at": 0.41,
-     "side": "left"
-    },
-    {
-     "name": "Design a flashy slide deck",
-     "pitch": "Showcase my ideas with glittering animations.",
-     "theme": "fame",
-     "move": "zigzag",
-     "pull": 2,
-     "size": 2,
-     "shape": "rocket",
-     "worth": false,
-     "at": 0.5,
-     "side": "right"
-    },
-    {
-     "name": "Write one sentence",
-     "pitch": "Just type a brief subject line now.",
-     "theme": "tools",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "gem",
-     "worth": true,
-     "at": 0.63,
-     "side": "left"
-    },
-    {
-     "name": "Film a short teaser video",
-     "pitch": "A teaser will wow the professor instantly.",
-     "theme": "newness",
-     "move": "zigzag",
-     "pull": 2,
-     "size": 2,
-     "shape": "kite",
-     "worth": false,
-     "at": 0.74,
-     "side": "left"
-    }
-   ],
-   "boss": {
-    "name": "Launch personal podcast",
-    "pitch": "Your voice will echo across academia.",
-    "lines": [
-     "Sit. The professor's inbox never sleeps.",
-     "One more look. I will not tell.",
-     "Please. I warmed the chair."
-    ],
-    "rhythm": "steady",
-    "pull": 4
-   }
-  },
   "yours:email professor:2": {
    "source": "saved",
    "model": "qwen3.8-27b",
@@ -2518,6 +2413,111 @@
     ],
     "rhythm": "steady",
     "pull": 4
+   }
+  },
+  "yours:email professor:4": {
+   "source": "saved",
+   "model": "qwen3.8-27b",
+   "ok": true,
+   "door": "EMAIL MY PROFESSOR",
+   "read": "You started a mentorship blog and never sent the email.",
+   "place": "night",
+   "ideas": [
+    {
+     "name": "Post a study tip",
+     "pitch": "Followers love a quick life hack from you.",
+     "theme": "fame",
+     "move": "sneak",
+     "pull": 2,
+     "size": 2,
+     "shape": "box",
+     "worth": false,
+     "at": 0.06,
+     "side": "left"
+    },
+    {
+     "name": "Write a TED talk",
+     "pitch": "The email is just the teaser.",
+     "theme": "fame",
+     "move": "zigzag",
+     "pull": 4,
+     "size": 3,
+     "shape": "book",
+     "worth": false,
+     "at": 0.14,
+     "side": "left"
+    },
+    {
+     "name": "Type hello only",
+     "pitch": "Just the greeting. The rest can wait.",
+     "theme": "comfort",
+     "move": "wait",
+     "pull": 1,
+     "size": 1,
+     "shape": "fish",
+     "worth": true,
+     "at": 0.22,
+     "side": "right"
+    },
+    {
+     "name": "Build a feedback app",
+     "pitch": "A simple form beats a clumsy email.",
+     "theme": "tools",
+     "move": "orbit",
+     "pull": 1,
+     "size": 1,
+     "shape": "rocket",
+     "worth": false,
+     "at": 0.41,
+     "side": "left"
+    },
+    {
+     "name": "Pitch a keynote talk",
+     "pitch": "Professors love new ideas, right?",
+     "theme": "fame",
+     "move": "zigzag",
+     "pull": 3,
+     "size": 2,
+     "shape": "fruit",
+     "worth": false,
+     "at": 0.5,
+     "side": "right"
+    },
+    {
+     "name": "Design a mentorship badge",
+     "pitch": "Future students will wear my face.",
+     "theme": "fame",
+     "move": "zigzag",
+     "pull": 3,
+     "size": 2,
+     "shape": "kite",
+     "worth": false,
+     "at": 0.63,
+     "side": "left"
+    },
+    {
+     "name": "Ask for a referral",
+     "pitch": "Their name on yours opens doors.",
+     "theme": "people",
+     "move": "chase",
+     "pull": 2,
+     "size": 2,
+     "shape": "bird",
+     "worth": false,
+     "at": 0.74,
+     "side": "left"
+    }
+   ],
+   "boss": {
+    "name": "Publish the lecture",
+    "pitch": "The department will finally notice your brilliance.",
+    "lines": [
+     "Lecture hall is full of eyes.",
+     "Your draft is already stale.",
+     "I will be the applause."
+    ],
+    "rhythm": "steady",
+    "pull": 5
    }
   }
  }
