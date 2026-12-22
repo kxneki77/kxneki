@@ -119,7 +119,8 @@ function tick() {
   for (const e of s.events) {
     view.onEvent(e, s);
     if (SOUND_FOR[e.type]) sound.play(SOUND_FOR[e.type]);
-    if (e.type === 'caught' || e.type === 'park') hold = 0.055;
+    if (e.type === 'caught') hold = 0.08;
+    if (e.type === 'park') hold = 0.04;
     if (e.type === 'park' || e.type === 'split') learn('x');
   }
   s.events.length = 0;
@@ -172,15 +173,15 @@ function teach(dt) {
     const near = target(s), off = s.x - 200;
     if (!learned.steer && (held.left || held.right || held.drag) && Math.abs(off) < 30) { teachClock += dt; if (teachClock > 0.25) learn('steer'); }
     if ((!learned.x || (s.touching && !s.usedX)) && s.time > 1.3 && near && s.jar.length < 3) {
-      prompt = { key: 'X', text: t ? 'Tap X to park it' : 'Press X to park it' }; pad = 'x';
+      prompt = { key: 'X', text: 'Park it' }; pad = 'x';
       teachClock += dt; want = teachClock < 6 ? 0.12 : 0.6;
     } else if (learned.x && !learned.k && (s.y > 420 || Math.abs(s.px) > 40)) {
-      prompt = { key: 'K', text: 'Hold to keep going' }; pad = 'k';
+      prompt = { key: 'K', text: 'Hold to push' }; pad = 'k';
       if (s.pushing) { teachClock += dt; if (teachClock > 0.7) learn('k'); } else want = 0.3;
     } else if (!learned.steer && Math.abs(s.px) > 12 && Math.abs(off) > 8) {
       prompt = { key: t ? '' : off > 0 ? '←' : '→', text: t ? 'Drag to steer back' : 'Steer back' };
     } else if (!learned.cat && s.boss.on) {
-      prompt = { key: 'K', text: 'Push when the paw is up' }; pad = 'k';
+      prompt = { key: 'K', text: 'Go while the paw is up' }; pad = 'k';
       teachClock += dt; if (teachClock > 5) learn('cat');
     }
   }
@@ -239,9 +240,9 @@ function play(set, day) {
   if (!frozen) letGo();
   acc = 0; slow = 1; hold = 0; teachClock = 0; strideMark = 0; parkNow = false;
   view.reset(G.sim);
-  const [name, effect] = PLACES[set.place];
-  const title = G.mode === 'month' ? `${STAGES[day - 1]} 2026` : G.mode === 'today' ? 'Today' : `Day ${day}`;
-  view.banner = { title: `${title}: ${set.door}`, text: effect ? `${name}. ${effect}.` : set.read };
+  const [, effect] = PLACES[set.place];
+  view.banner = { title: set.door, text: effect ? `${effect}.` : '' };
+  view.day = day; view.days = G.days; view.score = G.score;
   render();
   if (frozen) paint(0);
 }
@@ -464,7 +465,7 @@ function endCard() {
 
 /* ---------- page buttons and start-up ---------- */
 $('btn-menu').addEventListener('click', () => { sound.play('tap'); showTitle(); });
-const showSound = () => { $('btn-sound').textContent = muted ? 'Sound off' : 'Sound on'; sound.setMuted(muted); };
+const showSound = () => { $('btn-sound').setAttribute('aria-pressed', String(!muted)); sound.setMuted(muted); };
 $('btn-sound').addEventListener('click', () => { muted = !muted; store.set('muted', muted); showSound(); sound.play('tap'); });
 addEventListener('resize', () => { view.resize(); if (frozen) paint(0); });
 

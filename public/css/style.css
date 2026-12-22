@@ -17,14 +17,17 @@ button { cursor: pointer; border: 0; border-radius: 3px; }
 button:focus-visible, input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
 .tag { position: fixed; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 4; padding: 3px 9px; border-radius: 2px; background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 600; pointer-events: none; max-width: 60vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.corner { position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 6; display: flex; gap: 6px; }
-.small { background: var(--paper); border: 2px solid var(--ink); padding: 6px 12px; font-size: 13px; font-weight: 600; min-height: 34px; }
-.small:hover { background: var(--plain); }
-/* on a phone these sit between the two big buttons, out of the way of both thumbs */
-body.touch.playing .corner { left: 132px; right: 132px; bottom: calc(40px + env(safe-area-inset-bottom)); flex-direction: column; gap: 5px; align-items: center; }
-body.touch.playing .tag { left: 50%; transform: translateX(-50%); bottom: calc(8px + env(safe-area-inset-bottom)); }
+/* menu and sound: two small ink signs in the corner of the picture */
+.corner { position: fixed; z-index: 6; display: flex; gap: 0; right: 18px; top: calc(var(--play-y) + 10px); }
+.wide .corner { top: auto; right: calc(100vw - var(--play-x) - var(--play-w) + 14px); bottom: calc(18px + 10px); }
+.small { width: 36px; height: 36px; padding: 8px; background: #f1dba3; border-radius: 0; }
+.small svg { display: block; width: 20px; height: 20px; fill: #1b2638; }
+.small:hover svg { fill: var(--red); }
+.small .off, .small[aria-pressed="false"] .on { display: none; }
+.small[aria-pressed="false"] .off { display: inline; }
+body.playing .tag { display: none; }
 
-.pad { position: fixed; z-index: 5; bottom: calc(22px + env(safe-area-inset-bottom)); width: 104px; height: 104px; border-radius: 50%; background: var(--paper); border: 4px solid var(--ink); display: grid; place-content: center; line-height: 1.05; touch-action: none; }
+.pad { position: fixed; z-index: 5; bottom: calc(22px + env(safe-area-inset-bottom)); width: 92px; height: 92px; border-radius: 50%; background: var(--paper); border: 4px solid var(--ink); display: grid; place-content: center; line-height: 1.05; touch-action: none; }
 .pad b { font: 400 36px/1 var(--show); }
 .pad span { font-size: 13px; font-weight: 600; }
 #pad-x { left: 18px; }

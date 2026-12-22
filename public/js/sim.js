@@ -2,13 +2,13 @@
 // same inputs always give the same run. Units: world width 400, y grows forward.
 export const DT = 1 / 60;
 export const RULES = {
-  length: 2400, centre: 200, dayTime: 50, walk: 60, offPath: 0.4, steer: 170,
-  half: 46, halfStep: 2, halfMin: 28,
-  focus: 100, refill: 6, drain: 34, drainFirst: 8, stuck: 0.4,
-  pullRange: 170, pullForce: 26, pullCap: 150, rampTo: 1.8, dayGrowth: 0.1,
-  kSpeed: 1.8, kPull: 0.5, kCost: 14, kFloor: 5,
+  length: 1900, centre: 200, dayTime: 50, walk: 46, offPath: 0.4, steer: 170,
+  half: 112, halfStep: 4, halfMin: 84,
+  focus: 100, refill: 6, drain: 25, drainDay: 2, drainMax: 39, drainFirst: 8, gentle: 4, stuck: 0.4,
+  pullRange: 170, pullForce: 26, pullCap: 150, rampTo: 1.8, dayGrowth: 0.04,
+  kSpeed: 1.8, kPull: 0.5, kCost: 17, kFloor: 5,
   parkRange: 130, parkEvery: 0.5, jar: 3, cool: 14,
-  bossFrom: 0.8, playerR: 10,
+  bossFrom: 0.8, catReach: 50, playerR: 10,
   cold: 50, gold: 300, win: 500, perSecond: 10,
 };
 const R = RULES;
@@ -41,7 +41,7 @@ export function createDay({ set, day = 1 }) {
     total: R.dayTime + (stairs ? 5 : 0), time: 0,
     walk: R.walk * (stairs ? 0.9 : 1),
     x: R.centre, y: 0, vx: 0, vy: 0, px: 0, py: 0, // px,py: how hard you are being dragged
-    focus: R.focus, onPath: true, usedX: false, pushing: false, winded: false, touching: null,
+    focus: R.focus, onPath: true, usedX: false, held: 0, pushing: false, winded: false, touching: null,
     ideas: [], jar: [], parkWait: 0, score: 0, over: null, by: null,
     boss: { ...set.boss, on: false, x: R.centre, y: R.length - 40, side: 1, spot: 0, beat: 0, wave: 0, tell: 0, line: '', t: 0 },
     stats: { cold: 0, gold: 0, parked: 0 },
@@ -57,7 +57,7 @@ export function createDay({ set, day = 1 }) {
   }
   set.ideas.forEach((idea, i) => {
     s.ideas.push(makeIdea(idea, {
-      id: i, x: R.centre + sides[i] * (Math.max(half, 44) + 28 + rand() * 34), y: ys[i], dir: sides[i], phase: rand() * 6.28,
+      id: i, x: R.centre + sides[i] * (66 + rand() * 40), y: ys[i], dir: sides[i], phase: rand() * 6.28,
     }));
   });
   s.nextId = s.ideas.length;
@@ -94,12 +94,12 @@ function moveIdea(s, i) {
   if (i.move === 'chase' || i.move === 'sneak') {
     let v = passed > 120 ? 0 : 26 + i.pull * 3;
     if (i.move === 'sneak') { i.reveal = Math.min(1, i.reveal + DT * 4); if (i.awake < 1) v = 85; }
-    const step = Math.min(v * DT, Math.max(0, d - 6));
+    const step = Math.min(v * DT, Math.max(0, d - i.r - 4));
     i.x += (dx / d) * step; i.y += (dy / d) * step;
   } else if (i.move === 'orbit') {
     if (i.awake < 8 || i.touching) {
       i.ang += 1.5 * i.dir * DT;
-      i.rad = Math.max(32, i.rad - 14 * DT);
+      i.rad = Math.max(i.r + 6, i.rad - 14 * DT);
       i.x += (s.x + Math.cos(i.ang) * i.rad - i.x) * 0.14;
       i.y += (s.y + Math.sin(i.ang) * i.rad - i.y) * 0.14;
     } else { i.x += i.dir * 90 * DT; if (Math.abs(i.x - 200) > 320) i.state = 'gone'; }
@@ -123,8 +123,8 @@ function pulls(s) {
     if (d < R.pullRange) {
       i.seen = true;
       const f = R.pullForce * i.pull * (0.25 + 0.75 * (1 - d / R.pullRange)) * ramp * (0.35 + 0.65 * i.reveal);
-      // the force fades out over the last few units so you rest against it instead of shaking
-      const near = Math.min(1, d / 14);
+      // the force fades out at arm's length, so you are held beside it and can still see it
+      const near = clamp((d - i.r) / 14, 0, 1);
       i.force = f;
       fx += (dx / d) * f * near; fy += (dy / d) * f * near;
     }
@@ -151,7 +151,7 @@ function stepBoss(s) {
   if (spot > b.spot) {
     b.spot = spot;
     b.side = spot % 2 ? -1 : 1;
-    b.x = R.centre + b.side * (s.half + 46);
+    b.x = R.centre + b.side * (s.half - 14);
     b.y = s.length * R.bossFrom + (zone / 3) * (spot + 1) - 20;
     b.line = b.lines[spot];
     b.t = -0.7;
@@ -250,16 +250,22 @@ function step(s, input) {
   s.vx += (want - s.vx) * Math.min(1, grip * DT);
   s.x = clamp(s.x + (s.vx + dragX) * DT, 22, 378);
 
+  // under the paw the cat itself has hold of you
+  const inPaw = !touch && b.on && !!b.wave && Math.abs(s.x - b.x) < R.catReach, drain = Math.min(R.drainMax, R.drain + R.drainDay * (s.day - 1));
+  b.holds = inPaw;
   let v = s.walk * (s.onPath ? 1 : R.offPath) * (push ? R.kSpeed : 1);
   if (touch) v *= push ? 0.8 : R.stuck; // it has hold of you
   if (b.on && b.wave) v *= push ? 0.75 : 0.45;
   s.vy = Math.max(v * 0.35, v + dragY);
   s.y = Math.min(s.length, s.y + s.vy * DT);
 
-  // on day 1 an idea is gentle until you have used X once
-  if (touch) s.focus -= (s.day === 1 && !s.usedX ? R.drainFirst : R.drain) * DT;
+  // on day 1 an idea is gentle for its first seconds, until you have used X once
+  if (touch) {
+    s.held += DT;
+    s.focus -= (s.day === 1 && !s.usedX && s.held < R.gentle ? R.drainFirst : drain) * DT;
+  } else if (inPaw) s.focus -= drain * DT;
   if (push) s.focus = Math.max(Math.min(s.focus, R.kFloor), s.focus - R.kCost * DT);
-  else if (!touch && s.onPath && !(b.on && b.wave)) s.focus += R.refill * DT;
+  else if (!touch && !inPaw && s.onPath && !(b.on && b.wave)) s.focus += R.refill * DT;
   s.focus = clamp(s.focus, 0, R.focus);
 
   for (let n = s.jar.length - 1; n >= 0; n--) {
@@ -268,7 +274,7 @@ function step(s, input) {
   }
   for (const i of s.ideas) if (live(i) && i.y < s.y - 260) i.state = 'gone';
 
-  if (s.focus <= 0 && touch) { s.over = 'switched'; s.by = touch; s.events.push({ type: 'lose' }); }
+  if (s.focus <= 0 && (touch || inPaw)) { s.over = 'switched'; s.by = touch || { name: b.name }; s.events.push({ type: 'lose' }); }
   else if (s.y >= s.length && Math.abs(s.x - R.centre) < 40) {
     s.over = 'won';
     s.score += R.win + Math.floor(s.total - s.time) * R.perSecond;

@@ -1,66 +1,100 @@
-// Turns the state of a day into a picture. Owns the camera, shake, labels and the bars; art.js draws the things.
+// Turns the state of a day into a picture. Owns the layout, the camera, weight and words; art.js draws the things.
 import * as art from './art.js';
 import { target } from './sim.js';
 
 const C = art.PAL;
 const SHOW = `"${art.FONT}", "Arial Black", Impact, sans-serif`;
 const TEXT = '"Avenir Next", "Segoe UI", system-ui, sans-serif';
-const HORIZON = 0.68; // how far down the screen the walker stands
-const FX = { caught: 'caught', free: 'hit', park: 'park', split: 'park', cold: 'cold', gold: 'gold', push: 'push', win: 'win', lose: 'lose' };
+const FX = { caught: 'caught', free: 'hit', park: 'park', split: 'park', cold: 'cold', gold: 'gold', push: 'push', lose: 'lose' };
+const CAT = 0.95; // the cat is the star
+const ease = (k) => 1 - (1 - k) ** 3;
+const unit = (k) => Math.max(0, Math.min(1, k));
 
 export function createView(canvas) {
   const c = canvas.getContext('2d');
-  const v = { w: 0, h: 0, S: 1, cam: 0, t: 0, touch: false, stride: 0, banner: null, prompt: null };
+  const v = { w: 0, h: 0, S: 1, cam: 0, t: 0, touch: false, stride: 0, banner: null, prompt: null, day: 1, days: 0, score: 0 };
   let dpr = 1;
 
+  // The whole screen is one printed label. Wide: a panel, the path, a panel. Tall: a strip above the path.
   v.resize = () => {
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    v.w = Math.max(200, window.innerWidth); v.h = Math.max(200, window.innerHeight);
-    canvas.width = Math.round(v.w * dpr); canvas.height = Math.round(v.h * dpr);
-    v.S = Math.min(v.w / 400, v.h / 660);
+    const w = v.w = Math.max(200, window.innerWidth), h = v.h = Math.max(200, window.innerHeight);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    v.wide = w > h * 1.25;
+    if (v.wide) {
+      const m = Math.round(Math.max(10, Math.min(20, h * 0.022))), side = Math.round((w * 0.355) / 2 - m);
+      v.left = { x: m, y: m, w: side, h: h - 2 * m };
+      v.play = { x: m + side, y: m, w: w - 2 * (m + side), h: h - 2 * m };
+      v.right = { x: w - m - side, y: m, w: side, h: h - 2 * m };
+      v.top = null;
+      v.S = Math.min(v.play.w / 350, v.play.h / 280); v.horizon = 0.77;
+    } else {
+      const m = Math.round(Math.max(8, w * 0.014)), strip = Math.round(Math.max(96, Math.min(170, h * 0.15)));
+      v.left = v.right = null;
+      v.top = { x: m, y: m, w: w - 2 * m, h: strip };
+      v.play = { x: m, y: m + strip, w: w - 2 * m, h: h - 2 * m - strip };
+      v.S = Math.min(v.play.w / 285, v.play.h / 380); v.horizon = 0.68;
+    }
+    const root = document.documentElement.style;
+    for (const k of ['x', 'y', 'w', 'h']) root.setProperty(`--play-${k}`, `${v.play[k]}px`);
+    document.body.classList.toggle('wide', v.wide);
   };
   v.resize();
-  const sx = (x) => v.w / 2 + (x - 200) * v.S;
-  const sy = (y) => v.h * HORIZON - (y - v.cam) * v.S;
+  // Where a point of the path lands in the picture, in units inside the play rectangle, and how big things are there.
+  // From the walker down it is a plain map. Ahead, the road runs to a horizon and everything on it shrinks.
+  const FAR = 240;
+  let hz = 0;
+  v.see = (x, y) => {
+    const W = v.play.w / v.S, H = v.play.h / v.S, d = y - v.cam, wy = H * v.horizon;
+    if (!hz || d <= 0) return { x: W / 2 + (x - 200) * (hz ? 1 - 0.5 * d / (wy - H * hz) * 0.74 : 1), y: wy - d, z: 1 };
+    const run = wy - H * hz, k = d / (run + d * (1 - run / FAR)), z = 1 - 0.74 * Math.min(1, k);
+    return { x: W / 2 + (x - 200) * z + Math.sin(Math.min(1, k) * Math.PI) * k * v.half * 0.13, y: wy - run * k, z };
+  };
+  const at = (x, y) => { const p = v.see(x, y); return { x: v.play.x + p.x * v.S, y: v.play.y + p.y * v.S, z: p.z }; };
 
-  v.reset = (s) => Object.assign(v, { cam: s.y, fx: [], words: [], shake: 0, jarShake: 0, flash: 0, flashColor: '#fff', open: 0, stride: 0, bubble: null, prompt: null, flying: null, toast: null, blocks: [] });
+  v.reset = (s) => Object.assign(v, { cam: s.y, fx: [], words: [], shake: 0, jarShake: 0, flash: 0, flashColor: '#fff', open: 0, stride: 0, bubble: null, prompt: null, flying: null, grab: null, drawer: 0, drawerFor: 0, shown: 0, focus: 100, blocks: [] });
   v.reset({ y: 0 });
 
   const fx = (kind, x, y) => { v.fx = v.fx.slice(-20); v.fx.push({ kind, x, y, age: 0 }); };
-  const word = (x, y, text, tone, big) => { v.words = v.words.slice(-3); v.words.push({ x, y, text, tone, big, age: 0 }); };
+  const word = (x, y, text, tone = 'paper') => { v.words = [{ x, y, text, tone, age: 0 }]; };
 
   v.onEvent = (e, s) => {
     const i = e.idea;
-    if (FX[e.type]) fx(FX[e.type], ...(e.type === 'win' ? [200, s.length] : i && e.type !== 'cold' && e.type !== 'gold' && e.type !== 'free' ? [i.x, i.y] : [s.x, s.y]));
-    if (e.type === 'caught') { v.shake = 9; word(s.x, s.y + 70, 'Caught!', 'red', true); }
-    if (e.type === 'park') { v.shake = 4; word(i.x, i.y + 20, 'Parked for 14 days'); v.flying = { x: sx(i.x), y: sy(i.y), slot: e.slot, idea: i, age: 0 }; }
-    if (e.type === 'split') { v.shake = 5; word(i.x, i.y + 30, 'It became two!', 'red', true); }
-    if (e.type === 'full') { v.jarShake = 1; word(s.x, s.y + 70, 'The jar is full', 'red', true); }
-    if (e.type === 'nothing') word(s.x, s.y + 66, e.boss ? 'The cat won\'t fit' : 'Nothing close enough');
-    if (e.type === 'cold') v.toast = { text: 'Cold +50', tone: 'paper', age: 0 };
-    if (e.type === 'gold') { v.flash = 0.5; v.flashColor = C.gold; v.toast = { text: 'Gold +300', tone: 'dark', age: 0 }; }
+    if (FX[e.type]) fx(FX[e.type], ...(i && e.type !== 'cold' && e.type !== 'gold' && e.type !== 'free' ? [i.x, i.y] : [s.x, s.y]));
+    if (e.type === 'caught') { v.shake = 7; v.grab = { x: i.x, y: i.y, age: 0 }; }
+    if (e.type === 'free') v.grab = null;
+    if (e.type === 'park') { v.shake = 3; const p = at(i.x, i.y); v.flying = { x: p.x, y: p.y, z: p.z, slot: e.slot, idea: i, age: 0 }; v.drawerFor = 0.62; }
+    if (e.type === 'split') { v.shake = 5; word(i.x, i.y + 30, 'Now two'); }
+    if (e.type === 'full') { v.jarShake = 1; word(s.x, s.y + 56, 'Drawer full', 'red'); }
+    if (e.type === 'cold') v.drawerFor = 0.35;
+    if (e.type === 'gold') { v.drawerFor = 0.7; v.flash = 0.35; v.flashColor = C.gold; word(s.x, s.y + 56, 'Still good', 'dark'); }
     if (e.type === 'tell') fx('wave', s.boss.x, s.boss.y);
-    if (e.type === 'wave') v.shake = 6;
-    if (e.type === 'line') { v.bubble = { text: e.text, age: 0 }; fx('hit', s.boss.x, s.boss.y); }
-    if (e.type === 'win') { v.flash = 0.7; v.flashColor = C.light; }
-    if (e.type === 'lose') { v.shake = 14; v.flash = 0.4; v.flashColor = C.red; }
+    if (e.type === 'wave') v.shake = 5;
+    if (e.type === 'line') v.bubble = { text: e.text, age: 0 };
+    if (e.type === 'lose') { v.shake = 10; v.flash = 0.3; v.flashColor = C.red; }
   };
 
   v.advance = (s, dt, slow) => {
     v.t += dt;
     v.cam += (s.y - v.cam) * Math.min(1, dt * 10);
     v.stride += s.over ? 0 : s.vy * dt * slow;
-    v.shake = Math.max(0, v.shake - dt * 26);
+    v.shake = Math.max(0, v.shake - dt * 30);
     v.jarShake = Math.max(0, v.jarShake - dt * 2.5);
     v.flash = Math.max(0, v.flash - dt * 1.6);
-    if (s.over === 'won') v.open = Math.min(1, v.open + dt * 2.4);
+    v.focus += (s.focus - v.focus) * Math.min(1, dt * 14);
+    if (s.over === 'won') v.open = Math.min(1, v.open + dt * 1.7);
     if (s.pushing && !s.over && (v.dust = (v.dust || 0) + dt) > 0.14) { v.dust = 0; fx('push', s.x, s.y - 14); }
     for (const list of [v.fx, v.words]) for (const o of list) o.age += dt;
     v.fx = v.fx.filter((f) => f.age < 0.9);
-    v.words = v.words.filter((w) => w.age < 1.5);
-    if (v.bubble) v.bubble.age += dt;
-    if (v.toast && (v.toast.age += dt) > 1.6) v.toast = null;
-    if (v.flying && (v.flying.age += dt * 2.6) > 1) v.flying = null;
+    v.words = v.words.filter((w) => w.age < 1.1);
+    if (v.bubble && (v.bubble.age += dt) > 2.6) v.bubble = null;
+    if (v.grab && (v.grab.age += dt) > 0.6) v.grab = null;
+    // the drawer runs out, takes the thing, and shuts hard
+    if (v.flying && (v.flying.age += dt / 0.42) >= 1) { v.flying = null; v.jarShake = 0.35; }
+    v.drawerFor = Math.max(0, v.drawerFor - dt);
+    const want = v.drawerFor > 0 || v.flying ? 1 : 0;
+    if (want) v.drawer = Math.min(1, v.drawer + dt / 0.13);
+    else if (v.drawer > 0) { v.drawer = Math.max(0, v.drawer - dt / 0.08); if (!v.drawer) v.jarShake = Math.max(v.jarShake, 0.5); }
   };
 
   // Move a box by the shortest way that clears every block (walker, cat, bars), staying on screen.
@@ -71,7 +105,7 @@ export function createView(canvas) {
     const xs = [x], ys = [y];
     for (const b of v.blocks) { xs.push(b.l - w / 2 - 2, b.r + w / 2 + 2); ys.push(b.t - h / 2 - 2, b.b + h / 2 + 2); }
     for (const px of xs) for (const py of ys) {
-      if (px < w / 2 + 14 || px > v.w - w / 2 - 14 || py < h / 2 + 8 || py > v.h - h / 2 - 8 || hit(px, py)) continue;
+      if (px < v.play.x + w / 2 + 10 || px > v.play.x + v.play.w - w / 2 - 10 || py < v.play.y + h / 2 + 8 || py > v.play.y + v.play.h - h / 2 - 8 || hit(px, py)) continue;
       const d = Math.abs(px - x) + Math.abs(py - y);
       if (d < bd) { bd = d; best = [px, py]; }
     }
@@ -82,7 +116,7 @@ export function createView(canvas) {
   function slip(text, x, y, { size = 14, font = SHOW, weight = 400, tone = 'paper', max = 230, alpha = 1, above = false, fixed = false } = {}) {
     c.save(); c.globalAlpha = alpha;
     c.font = `${weight} ${size}px ${font}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-    max = Math.min(max, v.w - 44);
+    max = Math.min(max, v.play.w - 44);
     const lines = []; let line = '';
     for (const wd of String(text).split(' ')) {
       const next = line ? `${line} ${wd}` : wd;
@@ -91,7 +125,7 @@ export function createView(canvas) {
     lines.push(line);
     const w = Math.max(...lines.map((l) => c.measureText(l).width)) + 18, lh = size * 1.28, h = lines.length * lh + 9;
     if (above) y -= h / 2;
-    x = Math.max(w / 2 + 14, Math.min(v.w - w / 2 - 14, x));
+    x = Math.max(v.play.x + w / 2 + 10, Math.min(v.play.x + v.play.w - w / 2 - 10, x));
     if (!fixed) [x, y] = clear(x, y, w, h);
     c.fillStyle = tone === 'red' ? C.red : tone === 'dark' ? C.key : C.light;
     c.strokeStyle = C.key; c.lineWidth = 2;
@@ -103,82 +137,141 @@ export function createView(canvas) {
     return { x, y, h };
   }
 
+  // The walker, stretched towards whatever has just caught hold, then snapped back.
+  function walker(s, x, y, rope) {
+    const g = v.grab, a = g ? g.age : 1;
+    let k = 0, turn = 0;
+    if (g) {
+      k = a < 0.08 ? ease(a / 0.08) * 0.3 : Math.exp(-(a - 0.08) * 11) * Math.cos((a - 0.08) * 30) * 0.3;
+      turn = Math.atan2(g.x - s.x, g.y - s.y);
+      if (Math.abs(turn) > Math.PI / 2) turn -= Math.sign(turn) * Math.PI;
+    }
+    c.save(); c.translate(x, y); c.rotate(turn); c.scale(1 - k * 0.45, 1 + k); c.rotate(-turn); c.translate(-x, -y);
+    art.drawWalker(c, { x, y, t: v.t, pushing: s.pushing, heldBy: rope, focus: s.focus });
+    c.restore();
+  }
+
+  // Light falling out of the open door, flat ink, straight edges.
+  function doorLight(x, y, open) {
+    if (open <= 0) return;
+    const k = ease(open);
+    c.save(); c.fillStyle = C.light; c.globalAlpha = 0.9;
+    c.beginPath(); c.moveTo(x - 38 * k, y); c.lineTo(x + 38 * k, y); c.lineTo(x + 112 * k, y + 190 * k); c.lineTo(x - 112 * k, y + 190 * k); c.closePath(); c.fill();
+    c.restore();
+  }
+
   v.draw = (s, { hud = true, labels = true } = {}) => {
-    const { w, h, S, t } = v, night = s.place === 'night', b = s.boss;
-    const W = w / S, H = h / S, camY = v.cam - H * (1 - HORIZON), light = Math.max(0, 1 - s.time / s.total);
-    // world position -> canvas world units, y down
-    const X = (x) => W / 2 + x - 200, Y = (y) => H - (y - camY);
+    const { w, h, S, t, play } = v, night = s.place === 'night', b = s.boss;
+    const W = play.w / S, H = play.h / S, camY = v.cam - H * (1 - v.horizon), light = Math.max(0, 1 - s.time / s.total);
+    hz = art.horizonOf ? art.horizonOf(s.place) || 0 : art.drawFrame && s.place === 'lane' ? 0.4 : 0; v.half = s.half;
+    const put = (x, y, paint) => { const p = v.see(x, y); c.save(); c.translate(p.x, p.y); c.scale(p.z, p.z); paint(); c.restore(); };
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.save();
+    c.beginPath(); c.rect(play.x, play.y, play.w, play.h); c.clip();
+    c.translate(play.x, play.y);
     if (v.shake > 0) c.translate(Math.sin(t * 71) * v.shake * 0.5, Math.cos(t * 83) * v.shake * 0.5);
     c.scale(S, S);
-    art.drawWorld(c, { w: W, h: H, camY, t, place: s.place, progress: s.y / s.length, light, pathX: W / 2, pathHalf: s.half });
-    const nearEnd = s.length < camY + H * 0.86;
-    // while the real sign is still above the screen, the door's name hangs at the top instead
-    const [px, py, pw] = panel(), pinY = px + pw < w / 2 - 110 * S ? 44 : py + 70 + 26;
-    const signTop = sy(s.length + 14) - 212 * S, pinned = b.on && !s.over && signTop < (hud ? pinY - 22 : 0);
-    if (nearEnd) art.drawDoor(c, { x: X(200), y: Y(s.length + 14), t, label: pinned ? '' : s.set.door, open: v.open });
-    if (night) art.drawLantern(c, { w: W, h: H, x: X(s.x), y: Y(s.y), r: 150, t });
+    art.drawWorld(c, { w: W, h: H, camY, t, scale: dpr * S, place: s.place, progress: s.y / s.length, light, pathX: W / 2, pathHalf: s.half });
+    const ahead = hz ? FAR : H * v.horizon + 20, nearEnd = s.length < v.cam + ahead;
+    // while the real sign is not in full view, the door's name hangs at the top instead
+    const gate = at(200, s.length + 14), signTop = gate.y - 212 * S * gate.z, pinY = play.y + 34;
+    const pinned = hud && b.on && !s.over && (signTop < play.y + 6 || gate.z < 0.6);
+    if (nearEnd) put(200, s.length + 14, () => {
+      art.drawDoor(c, { x: 0, y: 0, t, label: pinned ? '' : s.set.door, open: v.open });
+      doorLight(0, 0, v.open);
+    });
+    const me = v.see(s.x, s.y);
+    if (night) art.drawLantern(c, { w: W, h: H, x: me.x, y: me.y, r: 130, t });
 
-    const tgt = target(s), top = camY + H * 0.84;
-    const shown = s.ideas.filter((i) => (i.state === 'waiting' || i.state === 'awake') && i.y < top && i.y > camY - 40);
-    if (b.on || nearEnd) {
-      const seat = b.on ? b.x : 200 + s.half + 60;
-      art.drawCat(c, { x: X(seat), y: Y(b.y - 40), t, paw: b.on ? (b.wave ? 1 : b.tell) : 0, waving: b.on && (b.wave > 0 || b.tell > 0), scale: 0.72 });
-    }
+    const tgt = target(s), sight = hz ? FAR - 6 : H * (v.horizon - 0.17);
+    const shown = s.ideas.filter((i) => (i.state === 'waiting' || i.state === 'awake') && i.y < v.cam + sight && i.y > v.cam - H * 0.4).sort((p, q) => q.y - p.y);
     let puller = null;
     for (const i of shown) if (i.force > 12 && (!puller || i.force > puller.force)) puller = i;
-    const rope = s.over ? null : b.on && b.wave ? { x: X(b.x), y: Y(b.y) } : puller ? { x: X(puller.x), y: Y(puller.y) } : null;
-    for (const i of shown) {
+    const hold = s.over ? null : b.on && b.wave ? v.see(b.x, b.y) : puller ? v.see(puller.x, puller.y) : null;
+    const rope = hold && { x: hold.x, y: hold.y };
+    const cat = () => b.on && put(b.x, b.y - 40, () => art.drawCat(c, { x: 0, y: 0, t, paw: b.wave ? 1 : b.tell, waving: b.wave > 0 || b.tell > 0, scale: CAT }));
+    const idea = (i) => put(i.x, i.y, () => {
       if (i === tgt && s.jar.length < 3 && !s.over) {
-        c.strokeStyle = night ? C.light : C.key; c.lineWidth = 2.5; c.setLineDash([7, 6]); c.lineDashOffset = -t * 20;
-        c.beginPath(); c.arc(X(i.x), Y(i.y), i.r + 13, 0, 6.29); c.stroke(); c.setLineDash([]);
+        c.strokeStyle = night ? C.light : art.PAL.places[s.place].key; c.lineWidth = 2; c.setLineDash([7, 6]);
+        c.beginPath(); c.arc(0, 0, i.r + 11, 0, 6.29); c.stroke(); c.setLineDash([]);
       }
-      art.drawIdea(c, { x: X(i.x), y: Y(i.y), t: t + i.phase, shape: i.shape, size: i.size, theme: i.theme, move: i.move, pull: i.pull, state: i.touching ? 'caught' : 'live', alpha: 0.25 + 0.75 * i.reveal });
-    }
-    if (!(s.over === 'won' && v.open > 0.7)) art.drawWalker(c, { x: X(s.x), y: Y(s.y - 15), t, pushing: s.pushing, heldBy: rope, focus: s.focus });
-    for (const f of v.fx) art.drawFx(c, { kind: f.kind, x: X(f.x), y: Y(f.y), age: f.age });
+      art.drawIdea(c, { x: 0, y: 0, t: t + i.phase, shape: i.shape, size: i.size, theme: i.theme, move: i.move, pull: i.pull, state: i.touching ? 'caught' : 'live', alpha: 0.25 + 0.75 * i.reveal });
+    });
+    // far to near
+    for (const i of shown) if (i.y >= s.y) idea(i);
+    if (b.y - 40 >= s.y - 15) cat();
+    if (!(s.over === 'won' && v.open > 0.85)) walker(s, me.x, me.y + 15, rope);
+    if (b.y - 40 < s.y - 15) cat();
+    for (const i of shown) if (i.y < s.y) idea(i);
+    for (const f of v.fx) put(f.x, f.y, () => art.drawFx(c, { kind: f.kind, x: 0, y: 0, age: f.age }));
+    if (v.flash > 0) { c.globalAlpha = v.flash; c.fillStyle = v.flashColor; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
     c.restore();
-    if (v.flash > 0) { c.globalAlpha = v.flash; c.fillStyle = v.flashColor; c.fillRect(0, 0, w, h); c.globalAlpha = 1; }
 
     if (labels) {
-      const edge = h * 0.19 + 12;
-      const wx = sx(s.x), wy = sy(s.y), catUp = b.on || nearEnd;
-      v.blocks = [{ l: wx - 24 * S, r: wx + 24 * S, t: wy - 38 * S, b: wy + 34 * S }];
-      if (hud) v.blocks.push({ l: px, r: px + pw, t: 0, b: py + 70 });
-      if (catUp) { const kx = sx(b.on ? b.x : 200 + s.half + 60), ky = sy(b.y - 40); v.blocks.push({ l: kx - 62 * S, r: kx + 96 * S, t: ky - 128 * S, b: ky + 6 * S }); }
-      if (pinned) {
-        const p = slip(s.set.door, w / 2, pinY, { size: 20, max: 300, fixed: true });
-        v.blocks.push({ l: p.x - 120, r: p.x + 120, t: p.y - p.h / 2, b: p.y + p.h / 2 });
-      } else if (b.on) v.blocks.push({ l: sx(200) - 92 * S, r: sx(200) + 92 * S, t: signTop, b: signTop + 80 * S });
+      const { x: wx, y: wy } = at(s.x, s.y), size = v.wide ? 18 : 15;
+      v.blocks = [{ l: wx - 24 * S, r: wx + 24 * S, t: wy - 40 * S, b: wy + 34 * S }];
+      if (b.on) { const { x: kx, y: ky, z } = at(b.x, b.y - 40), k = CAT / 0.72 * z; v.blocks.push({ l: kx - 62 * S * k, r: kx + 96 * S * k, t: ky - 128 * S * k, b: ky + 6 * S }); }
+      if (pinned) slip(s.set.door, play.x + play.w / 2, pinY, { size: size + 4, max: 340, fixed: true });
+      else if (b.on) v.blocks.push({ l: gate.x - 92 * S * gate.z, r: gate.x + 92 * S * gate.z, t: signTop, b: signTop + 80 * S * gate.z });
       // most important first: each text moves off the ones before it
-      if (v.banner && !s.over && s.time < 4) {
-        const { h: bh } = slip(v.banner.title, w / 2, edge + 14, { size: 19, tone: 'dark', max: 320 });
-        if (v.banner.text) slip(v.banner.text, w / 2, edge + 14 - bh / 2 + bh + 24, { size: 15, font: TEXT, weight: 600, max: 330 });
+      if (v.banner && !s.over && s.time < 3.2) {
+        const { y: by, h: bh } = slip(v.banner.title, play.x + play.w / 2, play.y + play.h * 0.27, { size: size + 8, tone: 'dark', max: 420 });
+        if (v.banner.text) slip(v.banner.text, play.x + play.w / 2, by + bh / 2 + 20, { size, font: TEXT, weight: 600, max: 340 });
       }
-      if (v.prompt && !s.over) prompt(v.prompt, sx(s.x), sy(s.y));
-      for (const i of shown) {
-        const y = sy(i.y) - (i.r + 12) * S - 10;
-        if (i.reveal < 0.5 || y < edge || (night && Math.hypot(i.x - s.x, i.y - s.y) > 210)) continue;
-        const at = slip(i.name, sx(i.x), y, { size: 14, tone: i.touching ? 'red' : 'paper' });
-        if (i === tgt && i.pitch && !s.over) slip(i.pitch, at.x, at.y - at.h / 2 - 1, { size: 13, font: TEXT, weight: 600, max: 190, above: true });
-      }
-      if (b.on && v.bubble && !s.over) slip(v.bubble.text, sx(b.x), sy(b.y - 40) - 122 * S, { size: 15, max: 180, above: true });
-      for (const q of v.words) slip(q.text, sx(q.x), sy(q.y) - q.age * 34, { size: q.big ? 17 : 14, tone: q.tone, max: 280, alpha: Math.min(1, (1.5 - q.age) * 3) });
+      if (v.prompt && !s.over) prompt(v.prompt, wx, wy);
+      // only the two nearest ideas carry their names
+      const near = shown.filter((i) => i.reveal > 0.5 && at(i.x, i.y).z > 0.4 && !(night && Math.hypot(i.x - s.x, i.y - s.y) > 190))
+        .sort((p, q) => Math.hypot(p.x - s.x, p.y - s.y) - Math.hypot(q.x - s.x, q.y - s.y)).slice(0, 2);
+      if (!s.over) for (const i of near) { const p = at(i.x, i.y); slip(i.name, p.x, p.y - (i.r + 10) * S * p.z - 12, { size, tone: i.touching ? 'red' : 'paper' }); }
+      if (b.on && v.bubble && !s.over) { const p = at(b.x, b.y - 40); slip(v.bubble.text, p.x, p.y - 122 * S * p.z * (CAT / 0.72), { size, max: 230, above: true }); }
+      for (const q of v.words) slip(q.text, at(q.x, q.y).x, at(q.x, q.y).y, { size, tone: q.tone, max: 280, alpha: Math.min(1, (1.1 - q.age) * 6) });
     }
-    if (hud) bars(s);
-    if (hud && v.toast) {
-      // right under the jar, moving down if the door's name, the cat or the walker is there
-      const [px, py, pw] = panel(), q = v.toast;
-      slip(q.text, px + pw - 58, py + 88, { size: 15, tone: q.tone, alpha: Math.max(0, Math.min(1, (1.6 - q.age) * 4)) });
-    }
-    if (v.flying) {
-      const f = v.flying, e = f.age * f.age, [jx, jy, jw] = jarBox();
-      c.save(); c.scale(S, S);
-      art.drawIdea(c, { ...f.idea, name: null, x: (f.x + (jx + jw * (f.slot + 0.5) / 3 - f.x) * e) / S, y: (f.y + (jy + 28 - f.y) * e) / S, t, state: 'live', alpha: 1 - e * 0.4, size: e > 0.5 ? 1 : f.idea.size });
+    label(s, light, hud);
+    if (hud && v.flying) {
+      const f = v.flying, k = f.age, to = v.slots[f.slot] || v.slots[0];
+      // up and over, then straight down into the drawer
+      const px = f.x + (to.x - f.x) * ease(k), py = f.y + (to.y - f.y) * k * k - Math.sin(k * Math.PI) * 70, z = S * (f.z + (0.65 - f.z) * k);
+      c.save(); c.translate(px, py); c.scale(z, z);
+      art.drawIdea(c, { ...f.idea, name: null, x: 0, y: 0, t, state: 'live', alpha: 1 });
       c.restore();
     }
   };
+
+  // The frame and the panels around the picture.
+  v.slots = [{ x: 0, y: 0 }];
+  function label(s, light, hud) {
+    const { w, h, play, left, right, top, t } = v, place = s.place;
+    if (art.drawFrame) art.drawFrame(c, { w, h, play, left, right, top, place, t });
+    else {
+      c.fillStyle = C.key; c.beginPath(); c.rect(0, 0, w, h); c.rect(play.x, play.y, play.w, play.h); c.fill('evenodd');
+      c.strokeStyle = C.light; c.lineWidth = 3; c.strokeRect(5, 5, w - 10, h - 10); c.strokeRect(play.x, play.y, play.w, play.h);
+    }
+    const jar = [0, 1, 2].map((n) => (s.jar[n] && !(v.flying && v.flying.slot === n) ? { shape: s.jar[n].shape, theme: s.jar[n].theme, days: s.jar[n].left, state: 'cooling' } : null));
+    const info = { place, day: v.day, days: v.days, light, secondsLeft: Math.max(0, s.total - s.time), focus: v.focus, score: v.score + s.score, jar, drawerOpen: ease(v.drawer), shake: v.jarShake, t, idle: !hud };
+    for (const [side, r] of [['left', left], ['right', right], ['top', top]]) {
+      if (!r) continue;
+      const got = (art.drawPanel || plainPanel)(c, { side, ...r, ...info });
+      if (got && got.slots) v.slots = got.slots;
+    }
+  }
+  function plainPanel(g, { side, x, y, w, h, day, light, focus, score, jar, drawerOpen, t }) {
+    g.fillStyle = C.red; g.fillRect(x, y, w, h);
+    g.fillStyle = C.light; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const bar = (bx, by, bw, bh) => { g.fillStyle = C.key; g.fillRect(bx, by, bw, bh); g.fillStyle = C.light; g.fillRect(bx + 3, by + 3, (bw - 6) * unit(focus / 100), bh - 6); };
+    const sun = (cx, cy, r) => { g.fillStyle = C.yellow; g.beginPath(); g.arc(cx, cy - r + 2 * r * (1 - light), r * 0.6, 0, 6.29); g.fill(); };
+    if (side === 'left') { sun(x + w / 2, y + h * 0.35, w * 0.3); g.fillStyle = C.light; g.font = `${w * 0.18}px ${SHOW}`; g.fillText(`Day ${day}`, x + w / 2, y + h * 0.8); return null; }
+    if (side === 'right') {
+      bar(x + w * 0.12, y + h * 0.12, w * 0.76, 26);
+      g.fillStyle = C.light; g.font = `${w * 0.14}px ${SHOW}`; g.fillText(String(score), x + w / 2, y + h * 0.24);
+      const jh = h * 0.45, jy = y + h * 0.34 + drawerOpen * 20;
+      art.drawJar(g, { x: x + w * 0.24, y: jy, w: w * 0.52, h: jh, slots: jar, t });
+      return { slots: [0, 1, 2].map((n) => ({ x: x + w / 2, y: jy + jh * (n + 0.5) / 3 })) };
+    }
+    sun(x + 44, y + h / 2, h * 0.25); bar(x + 90, y + h * 0.5, w * 0.24, 20);
+    g.fillStyle = C.light; g.textAlign = 'left'; g.font = `20px ${SHOW}`; g.fillText(`Day ${day}`, x + 90, y + h * 0.28);
+    const jx = x + w * 0.54, jw = w * 0.33; art.drawJar(g, { x: jx, y: y + h * 0.25 + drawerOpen * 10, w: jw, h: h * 0.5, slots: jar, t });
+    return { slots: [0, 1, 2].map((n) => ({ x: jx + jw * (n + 0.5) / 3, y: y + h / 2 })) };
+  }
 
   // The cat on the title screen, on its own small canvas. Wide: with room for the rays when it opens its eyes.
   v.drawTitleCat = (el, dt) => {
@@ -196,44 +289,23 @@ export function createView(canvas) {
     art.drawCat(g, { x: left + (cw / k - uw) / 2, y: ch / k - 7, t: v.t, paw, waving: big && beat < 2, scale: 1 });
   };
 
-  // Focus, the sun against your progress, and the jar. Left on wide screens, so the sun in the sky stays visible.
-  const panel = () => { const wide = Math.min(v.w - 20, 470); return [v.w > 760 ? 18 : (v.w - wide) / 2, v.w > 760 ? 18 : 10, wide]; };
-  const jarBox = () => { const [x, y, wide] = panel(); return [x + wide - 124, y + 7, 116]; };
-  function bars(s) {
-    const { t } = v, [x, y, wide] = panel(), bx = x + 64, bar = wide - 64 - 138;
-    const box = (px, py, bw, bh, fill) => { c.fillStyle = fill; c.fillRect(px, py, bw, bh); };
-    const dot = (px, r, fill) => { c.fillStyle = fill; c.strokeStyle = C.key; c.lineWidth = 2; c.beginPath(); c.arc(px, y + 49, r, 0, 6.29); c.fill(); c.stroke(); };
-    c.fillStyle = C.light; c.strokeStyle = C.key; c.lineWidth = 3;
-    c.beginPath(); c.rect(x, y, wide, 68); c.fill(); c.stroke();
-    c.fillStyle = C.key; c.font = `13px ${SHOW}`; c.textBaseline = 'middle'; c.textAlign = 'left';
-    c.fillText('Focus', x + 10, y + 21); c.fillText('Day', x + 10, y + 50);
-    const f = Math.max(0, s.focus / 100), sun = Math.min(1, s.time / s.total), walked = s.y / s.length;
-    box(bx - 2, y + 12, bar + 4, 18, C.key); box(bx, y + 14, bar, 14, '#cdb98a');
-    box(bx, y + 14, bar * f, 14, s.focus < 30 && Math.sin(t * 14) > 0 ? C.yellow : C.red);
-    box(bx, y + 46, bar, 6, C.key); box(bx, y + 47.5, bar * walked, 3, C.light);
-    dot(bx + bar * sun, 9, sun > 0.8 ? C.red : C.yellow); dot(bx + bar * walked, 6, C.teal);
-    const [jx, jy, jw] = jarBox();
-    art.drawJar(c, { x: jx, y: jy, w: jw, h: 55, slots: [0, 1, 2].map((n) => (s.jar[n] ? { shape: s.jar[n].shape, theme: s.jar[n].theme, days: s.jar[n].left, state: 'cooling' } : null)), shake: v.jarShake, t });
-  }
-
   // Teaching prompt under the walker: a key and what it does.
   function prompt(p, x, y) {
-    let by = Math.min(y + 58, v.h - 32);
-    const pulse = 1 + Math.sin(v.t * 9) * 0.07;
+    let by = y + 38 * v.S + 20;
     c.save();
-    c.font = `18px ${SHOW}`;
-    const kw = p.key ? 44 : 0, w = c.measureText(p.text).width + kw + 28;
-    x = Math.max(w / 2 + 12, Math.min(v.w - w / 2 - 12, x));
+    c.font = `20px ${SHOW}`;
+    const kw = p.key ? 44 : 0, w = c.measureText(p.text).width + kw + 28, { play } = v;
+    x = Math.max(play.x + w / 2 + 12, Math.min(play.x + play.w - w / 2 - 12, x));
+    by = Math.min(by, play.y + play.h - 36);
     [x, by] = clear(x, by, w, 48);
     v.blocks.push({ l: x - w / 2, r: x + w / 2, t: by - 24, b: by + 24 });
-    c.fillStyle = C.key; c.strokeStyle = C.light; c.lineWidth = 2;
-    c.beginPath(); c.rect(x - w / 2, by - 24, w, 48); c.fill(); c.stroke();
+    c.fillStyle = C.key; c.fillRect(x - w / 2, by - 24, w, 48);
     c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = C.light;
     c.fillText(p.text, x - w / 2 + kw + 14, by + 1);
     if (p.key) {
-      c.translate(x - w / 2 + 28, by); c.scale(pulse, pulse);
-      c.fillStyle = C.yellow; c.fillRect(-16, -16, 32, 32);
-      c.fillStyle = C.key; c.textAlign = 'center'; c.fillText(p.key, 0, 1);
+      const down = v.t % 0.9 < 0.2 ? 3 : 0; // the key goes down, as yours should
+      c.fillStyle = C.yellow; c.fillRect(x - w / 2 + 12, by - 16 + down, 32, 32 - down);
+      c.fillStyle = C.key; c.textAlign = 'center'; c.fillText(p.key, x - w / 2 + 28, by + 1 + down);
     }
     c.restore();
   }
