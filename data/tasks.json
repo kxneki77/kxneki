@@ -1,0 +1,32 @@
+{
+  "common": [
+    { "task": "Email my professor", "words": ["email", "mail", "reply", "message", "text", "inbox", "teacher", "write to"] },
+    { "task": "Study for my exam", "words": ["study", "exam", "revise", "test", "learn", "homework", "chapter", "math", "read"] },
+    { "task": "Write my essay", "words": ["write", "essay", "thesis", "report", "blog", "book", "paper", "assignment", "draft", "novel"] },
+    { "task": "Go to the gym", "words": ["gym", "run", "exercise", "workout", "walk", "yoga", "swim", "weight", "diet"] },
+    { "task": "Clean my room", "words": ["clean", "room", "laundry", "dishes", "tidy", "kitchen", "wash", "garage", "pack", "cook"] },
+    { "task": "Apply for a job", "words": ["apply", "job", "resume", "cv", "internship", "interview", "career", "application", "portfolio", "linkedin"] },
+    { "task": "Do my taxes", "words": ["tax", "bill", "budget", "bank", "money", "invoice", "pay", "file", "insurance", "form"] },
+    { "task": "Call the dentist", "words": ["call", "dentist", "doctor", "phone", "appointment", "book", "clinic", "hospital"] },
+    { "task": "Finish my side project", "words": ["finish", "project", "app", "code", "build", "launch", "ship", "website", "game", "bug", "startup"] },
+    { "task": "Make my first sale", "words": ["sale", "sell", "customer", "client", "pitch", "cold", "business", "shop", "price"] },
+    { "task": "Have the honest conversation", "words": ["talk", "conversation", "apologise", "apologize", "sorry", "tell", "break", "ask", "parents", "friend", "boss", "say"] },
+    { "task": "Start the thing I keep putting off", "words": [] }
+  ],
+  "daily": [
+    "Reply to that one message",
+    "Book the dentist",
+    "Open the bank statement",
+    "Write the first page",
+    "Ask for a raise",
+    "Clear out the wardrobe",
+    "Phone your grandmother",
+    "Go for a run",
+    "Cancel the free trial",
+    "Say sorry first",
+    "Sort out the tax folder",
+    "Ask someone out for coffee",
+    "Show your work to a stranger",
+    "Go to bed on time"
+  ]
+}

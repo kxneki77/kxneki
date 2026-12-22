@@ -1,0 +1,111 @@
+{
+ "about": "PLACEHOLDER for shape only, not AI output.",
+ "placeholder": true,
+ "sets": {
+  "placeholder": {
+   "source": "saved",
+   "model": "placeholder",
+   "ok": true,
+   "door": "THE HARD THING",
+   "read": "Let us see what pulls you off the path.",
+   "place": "lane",
+   "ideas": [
+    {
+     "name": "Ask one more friend",
+     "pitch": "A sixth opinion could settle it?",
+     "theme": "people",
+     "move": "chase",
+     "pull": 2,
+     "size": 2,
+     "shape": "phone",
+     "worth": false,
+     "at": 0.08,
+     "side": "right"
+    },
+    {
+     "name": "A better to-do list",
+     "pitch": "Plan the plan before the doing?",
+     "theme": "tools",
+     "move": "orbit",
+     "pull": 2,
+     "size": 2,
+     "shape": "book",
+     "worth": true,
+     "at": 0.2,
+     "side": "right"
+    },
+    {
+     "name": "Announce it publicly",
+     "pitch": "Tell everyone it is nearly done?",
+     "theme": "fame",
+     "move": "split",
+     "pull": 2,
+     "size": 2,
+     "shape": "bird",
+     "worth": false,
+     "at": 0.3,
+     "side": "right"
+    },
+    {
+     "name": "Tidy the desk first",
+     "pitch": "A clear desk is a clear mind, right?",
+     "theme": "comfort",
+     "move": "wait",
+     "pull": 2,
+     "size": 2,
+     "shape": "box",
+     "worth": false,
+     "at": 0.39,
+     "side": "left"
+    },
+    {
+     "name": "Watch how experts do it",
+     "pitch": "Just one video, then start?",
+     "theme": "newness",
+     "move": "zigzag",
+     "pull": 2,
+     "size": 2,
+     "shape": "kite",
+     "worth": false,
+     "at": 0.49,
+     "side": "left"
+    },
+    {
+     "name": "One quick snack",
+     "pitch": "Nobody does this hungry.",
+     "theme": "comfort",
+     "move": "sneak",
+     "pull": 2,
+     "size": 2,
+     "shape": "fruit",
+     "worth": false,
+     "at": 0.59,
+     "side": "left"
+    },
+    {
+     "name": "Price the perfect kit",
+     "pitch": "Compare eleven of them first?",
+     "theme": "money",
+     "move": "orbit",
+     "pull": 2,
+     "size": 2,
+     "shape": "gem",
+     "worth": false,
+     "at": 0.69,
+     "side": "left"
+    }
+   ],
+   "boss": {
+    "name": "The better idea",
+    "pitch": "Drop this and start something new?",
+    "lines": [
+     "Come and see this instead",
+     "The door will still be there",
+     "Just five minutes?"
+    ],
+    "rhythm": "double",
+    "pull": 3
+   }
+  }
+ }
+}
