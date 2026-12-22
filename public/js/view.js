@@ -360,12 +360,13 @@ export function createView(canvas) {
   function prompt(p) {
     c.save();
     c.font = `20px ${SHOW}`;
-    const kw = p.key ? 44 : 0, w = c.measureText(p.text).width + kw + 28, { play } = v, x = play.x + play.w / 2, by = play.y + play.h - 34;
+    const pads = !document.getElementById('pads').hidden; // the thumb buttons already show the key
+    const kw = p.key && !pads ? 44 : 0, w = c.measureText(p.text).width + kw + 28, { play } = v, x = play.x + play.w / 2, by = play.y + play.h - (pads && play.w < w + 212 ? 146 : 34);
     v.blocks.push({ l: x - w / 2, r: x + w / 2, t: by - 24, b: by + 24 });
     c.fillStyle = C.key; c.fillRect(x - w / 2, by - 24, w, 48);
     c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = C.light;
     c.fillText(p.text, x - w / 2 + kw + 14, by + 1);
-    if (p.key) {
+    if (kw) {
       const down = v.t % 0.9 < 0.2 ? 3 : 0; // the key goes down, as yours should
       c.fillStyle = C.yellow; c.fillRect(x - w / 2 + 12, by - 16 + down, 32, 32 - down);
       c.fillStyle = C.key; c.textAlign = 'center'; c.fillText(p.key, x - w / 2 + 28, by + 1 + down);
