@@ -76,6 +76,12 @@ await test('text is cleaned and cut at a word', () => {
   assert.ok(fit('x'.repeat(100), 26).length === 26);
   assert.equal(cleanText('कृपया लिखें'), 'कृपया लिखें');
 });
+await test('a long pitch ends at a full clause', () => {
+  const pitch = (value) => { const raw = reply(); raw.ideas[0].pitch = value; return repairSet(raw, {}).set.ideas[0].pitch; };
+  assert.equal(pitch('Program a chatbot to generate vows, then admire its style?'), 'Program a chatbot to generate vows?');
+  assert.equal(pitch('Nobody grades a first draft. Write it badly by noon today.'), 'Nobody grades a first draft.');
+  assert.equal(pitch('Log every ache since 2019 before calling?'), 'Log every ache since 2019 before calling?');
+});
 await test('JSON is found inside fences, thinking and trailing commas', () => {
   assert.deepEqual(parseJson('<think>{no}</think>```json\n{"a":[1,2,],}\n```'), { a: [1, 2] });
   for (const bad of ['', 'sorry', '{"a":', '[1]', null, 5]) assert.equal(parseJson(bad), null);
