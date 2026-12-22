@@ -108,7 +108,7 @@ export function createView(canvas) {
       const live = v.held.idea === holder;
       v.held.k = unit(v.held.k + (live ? dt / 0.12 : -dt / 0.15));
       if (!live && !v.held.k) v.held = null;
-      else { const edge = v.play.w / v.S / 2 - ARM - 30, off = s.x - 200; if (off * v.held.side > edge) v.held.side = -v.held.side; }
+      else { const edge = v.play.w / v.S / 2 - ARM - 42, off = s.x - 200; if (off * v.held.side > edge) v.held.side = -v.held.side; }
     }
     v.focus += (s.focus - v.focus) * Math.min(1, dt * 14);
     if (s.over === 'won') v.open = Math.min(1, v.open + dt * 1.7);
@@ -138,29 +138,38 @@ export function createView(canvas) {
       const d = Math.abs(px - x) + Math.abs(py - y);
       if (d < bd) { bd = d; best = [px, py]; }
     }
-    return best || [x, y];
+    return best || [x, y, true];
   }
 
   // A paper slip in screen pixels, wrapped, inside the canvas, never over a block. Returns { x, y, h }.
-  function slip(text, x, y, { size = 14, font = SHOW, weight = 400, tone = 'paper', max = 230, alpha = 1, above = false, fixed = false } = {}) {
+  // It can carry a small line above the words (head) and smaller words under them (sub).
+  function slip(text, x, y, { size = 14, tone = 'paper', max = 230, alpha = 1, above = false, fixed = false, head = '', sub = '', polite = false } = {}) {
     c.save(); c.globalAlpha = alpha;
-    c.font = `${weight} ${size}px ${font}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
     max = Math.min(max, v.play.w - 44);
-    const lines = []; let line = '';
-    for (const wd of String(text).split(' ')) {
-      const next = line ? `${line} ${wd}` : wd;
-      if (line && c.measureText(next).width > max) { lines.push(line); line = wd; } else line = next;
+    const lines = []; let w = 0, h = 9;
+    const small = `600 ${v.wide ? 16 : 14}px ${TEXT}`;
+    for (const [words, font, lh] of [[head, small, size * 1.15], [text, `400 ${size}px ${SHOW}`, size * 1.28], [sub, small, size * 1.15]]) {
+      if (!words) continue;
+      c.font = font;
+      const add = (l) => { w = Math.max(w, c.measureText(l).width + 18); lines.push({ l, font, y: h - 4 + lh / 2 }); h += lh; };
+      let line = '';
+      for (const wd of String(words).split(' ')) {
+        const next = line ? `${line} ${wd}` : wd;
+        if (line && c.measureText(next).width > max) { add(line); line = wd; } else line = next;
+      }
+      add(line);
     }
-    lines.push(line);
-    const w = Math.max(...lines.map((l) => c.measureText(l).width)) + 18, lh = size * 1.28, h = lines.length * lh + 9;
     if (above) y -= h / 2;
     x = Math.max(v.play.x + w / 2 + 10, Math.min(v.play.x + v.play.w - w / 2 - 10, x));
-    if (!fixed) [x, y] = clear(x, y, w, h);
+    let full = false;
+    if (!fixed) [x, y, full] = clear(x, y, w, h);
+    if (polite && full) { c.restore(); return null; } // no room: better nothing than a muddle
     c.fillStyle = tone === 'red' ? C.red : tone === 'dark' ? C.key : C.light;
     c.strokeStyle = C.key; c.lineWidth = 2;
     c.beginPath(); c.rect(x - w / 2, y - h / 2, w, h); c.fill(); c.stroke();
     c.fillStyle = tone === 'paper' ? C.key : C.light;
-    lines.forEach((l, i) => c.fillText(l, x, y - h / 2 + 5 + lh * (i + 0.5)));
+    for (const o of lines) { c.font = o.font; c.fillText(o.l, x, y - h / 2 + o.y); }
     c.restore();
     v.blocks.push({ l: x - w / 2, r: x + w / 2, t: y - h / 2, b: y + h / 2 }); // later text keeps off this one
     return { x, y, h };
@@ -282,11 +291,13 @@ export function createView(canvas) {
       // most important first: each text moves off the ones before it
       if (v.banner && v.banner.text && !s.over && s.time < 3.2) slip(v.banner.text, play.x + play.w / 2, play.y + play.h * 0.12, { size, max: 340 });
       if (v.prompt && !s.over) prompt(v.prompt);
+      if (v.bet && !s.over && s.time < 3.5) slip(v.bet.text, play.x + play.w / 2, play.y + play.h * (v.wide ? 0.11 : 0.155), { size, max: 430, head: v.bet.head });
       // only the two nearest ideas carry their names
       const near = shown.filter((i) => i.reveal > 0.5 && at(i.x, i.y).z > 0.4 && !(night && Math.hypot(i.x - s.x, i.y - s.y) > 190))
         .sort((p, q) => Math.hypot(p.x - s.x, p.y - s.y) - Math.hypot(q.x - s.x, q.y - s.y)).slice(0, 2);
-      if (!s.over) for (const i of near) { const p = v.held && v.held.idea === i && v.held.at ? v.held.at : at(i.x, i.y); slip(i.name, p.x, p.y - (i.r + 10) * S * p.z - 12, { size, tone: i.touching ? 'red' : 'paper' }); }
+      if (!s.over) for (const i of near) { const p = v.held && v.held.idea === i && v.held.at ? v.held.at : at(i.x, i.y); slip(i.name, p.x, p.y - (i.r + 10) * S * p.z - 12, { size, max: i.touching ? 260 : 230, tone: i.touching ? 'red' : 'paper', sub: i.touching ? i.pitch : '' }); }
       if (b.on && v.bubble && !s.over) { const p = at(b.x, b.y - 40); slip(v.bubble.text, p.x, p.y - 122 * S * p.z * (CAT / 0.72), { size, max: 230, above: true }); }
+      else if (b.holds && b.pitch && !s.over) { const p = at(b.x, b.y - 40); slip(b.name, p.x, p.y - 122 * S * p.z * (CAT / 0.72), { size, max: 260, tone: 'red', sub: b.pitch, above: true, polite: true }); }
       for (const q of v.words) slip(q.text, at(q.x, q.y).x, at(q.x, q.y).y, { size, tone: q.tone, max: 280, alpha: Math.min(1, (1.1 - q.age) * 6) });
     }
     if (v.menu) return frameOnly(s.place);

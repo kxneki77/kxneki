@@ -247,6 +247,7 @@ function play(set, day) {
   view.reset(G.sim);
   const [, effect] = PLACES[set.place];
   view.banner = { title: set.door, text: effect ? `${effect}.` : '' };
+  view.bet = bet(set, day);
   view.day = day; view.days = G.days; view.score = G.score;
   render();
   if (frozen) paint(0);
@@ -290,7 +291,11 @@ function endDay() {
       G.next = next;
     } else {
       store.set('best', Math.max(store.get('best', 0), G.days));
-      ask('yours', G.task, 1, history, NEXT_WAIT).then((set) => { if (set && ticket === G.ticket && set.source === 'live') { set.place = 'lane'; G.retry = set; } });
+      ask('yours', G.task, 1, history, NEXT_WAIT).then((set) => { 
+        if (!set || ticket !== G.ticket || set.source !== 'live') return;
+        set.place = 'lane'; set.after = history.caught.length > 0; G.retry = set;
+        if (G.screen === 'end') showChanged();
+      });
     }
   }
   if (G.mode === 'today') {
@@ -327,8 +332,14 @@ function card(...kids) { $('screen').replaceChildren(el('section', 'card', el('d
 
 // a set written by hand, or by nobody we can name, is never called AI
 const madeByAI = (set) => !!set && !['', 'none', 'handwritten', 'placeholder'].includes(set.model);
+const STOCK = ['', BUILT_IN.read, 'Let us see what pulls you off the path.'];
+// the cat's guess about how you will dodge the task, or, after a loss, what it saw you do
+function bet(set, day) {
+  if (day !== 1 || !['yours', 'today'].includes(G.mode) || !madeByAI(set) || STOCK.includes(set.read)) return null;
+  return { head: set.after ? 'The cat remembers' : 'The cat\'s bet', text: set.read };
+}
 // saved sets get their verdict from code, and so does a live set that came without one
-const readByAI = (set) => madeByAI(set) && set.source === 'live' && set.read !== 'Let us see what pulls you off the path.';
+const readByAI = (set) => madeByAI(set) && set.source === 'live' && !STOCK.includes(set.read);
 
 function chrome() {
   const tag = $('tag'), on = (G.screen === 'play' || G.screen === 'end') && G.set;
@@ -401,7 +412,30 @@ function monthCard() {
 function readBlock() {
   return el('p', 'read', el('small', '', 'One moment'), el('span', '', 'The cat is thinking about you…'));
 }
+/* ---------- what the cat keeps on you: counted from the day just walked, never guessed ---------- */
+const THEME = { money: 'making money', tools: 'new tools', fame: 'applause', comfort: 'the cosy way out', newness: 'shiny new things', people: 'asking someone' };
+// the same sum the AI is given (tally in lib/prompt.js)
+function most(items, weight) {
+  const sums = {};
+  for (const i of items) if (THEME[i.theme]) sums[i.theme] = (sums[i.theme] || 0) + weight(i);
+  return Object.keys(sums).sort((a, b) => sums[b] - sums[a] || a.localeCompare(b))[0];
+}
+const fallsFor = () => most(G.sim.history().caught, (i) => i.ms + 300);
+function fileBlock() {
+  const { caught, ignored } = G.sim.history(), fall = fallsFor();
+  const past = most(ignored.filter((i) => !caught.some((k) => k.theme === i.theme)), () => 1);
+  const row = (name, what) => el('p', '', el('span', '', name), ' ', el('b', '', what));
+  const next = row(`So on day ${G.day + 1},`, `3 of 7 ideas are about ${THEME[fall] || ''}`);
+  next.id = 'next-count'; next.style.visibility = 'hidden'; // its room is kept, so the button stays put
+  return el('div', 'file', row('You fall for', THEME[fall] || 'nothing, today'), past ? row('You walk past', THEME[past]) : null, fall ? next : null);
+}
+// only a road built from what caught you counts as changed
+function showChanged() { const p = $('changed'); if (p && G.retry?.after) p.style.visibility = ''; }
+
 function showRead(set) {
+  const fall = fallsFor(), n = set.ideas.filter((i) => i.theme === fall).length, row = $('next-count');
+  if (row && madeByAI(set) && set.source === 'live' && n > 1) { row.lastChild.textContent = `${n} of ${set.ideas.length} ideas are about ${THEME[fall]}`; row.style.visibility = ''; }
+
   const box = document.querySelector('.read span');
   if (box) { box.textContent = set.read; box.previousSibling.textContent = readByAI(set) ? 'What the cat learned' : 'What happened'; }
   const b = document.querySelector('.card .big');
@@ -445,7 +479,7 @@ function endCard() {
 
   if (G.mode === 'yours' && won) {
     primary = nextDay;
-    card(el('h2', 'huge', `Day ${G.day} done`), readBlock(), points(G.score, `points, ${parked}`), button('big', `Walk day ${G.day + 1}`, nextDay));
+    card(el('h2', 'huge', `Day ${G.day} done`), readBlock(), fileBlock(), points(G.score, `points, ${parked}`), button('big', `Walk day ${G.day + 1}`, nextDay));
     if (G.next.set) showRead(G.next.set);
     return;
   }
@@ -470,7 +504,9 @@ function endCard() {
     return;
   }
   const beat = G.days > REAL ? 'You beat my real number.' : G.days === REAL ? 'Exactly my real number.' : `My real number is ${REAL}.`;
-  card(el('h2', '', lostLine), el('p', 'read', `You lasted ${plural(G.days, 'day')}. ${beat}`), daysChart(), button('big', 'Start again', again), extras);
+  const changed = el('p', 'soft changed', 'The cat has changed the road for you.');
+  changed.id = 'changed'; changed.style.visibility = G.retry?.after ? '' : 'hidden';
+  card(el('h2', '', lostLine), el('p', 'read', `You lasted ${plural(G.days, 'day')}. ${beat}`), daysChart(), changed, button('big', 'Start again', again), extras);
 }
 
 /* ---------- page buttons and start-up ---------- */
