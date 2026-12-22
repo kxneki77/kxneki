@@ -5,7 +5,7 @@ import { buildMessages, learn } from '../lib/prompt.js';
 import { calmSet, quickCheck } from '../lib/safety.js';
 import { istDate, makeDay, makeToday, secondsToMidnight } from '../lib/day.js';
 import { doorFor, normalTask, savedSet, TASKS } from '../lib/library.js';
-import { cleanText, doorFromTask, findProblems, fit, MOVES, parseJson, readRequest, neutral, unfit, repairSet, SHAPES, THEMES } from '../lib/validate.js';
+import { cleanText, doorFromTask, findProblems, fit, MOVES, parseJson, readRequest, neutral, yours, unfit, repairSet, SHAPES, THEMES } from '../lib/validate.js';
 
 const awake = setInterval(() => {}, 1000); // Abort timers alone do not keep Node running.
 let failed = 0, passed = 0;
@@ -115,6 +115,22 @@ await test('nobody gets a guessed gender, and nothing trails off', () => {
   const { set, good } = repairSet(raw, { task: 'email my professor' }); valid(set);
   assert.equal(good, 4); assert.equal(set.read, 'You asked their secretary.'); assert.equal(set.boss.lines[0], 'Sit. Their office is shut.');
   assert.ok(!/\b(he|she|his|her)\b|\.\.\.|shop about/i.test(JSON.stringify(set)));
+});
+await test('a player who won is never told they did not do it, and the cat says your', async () => {
+  const task = 'Email my professor', caught = [{ name: 'Find a good word', theme: 'tools', move: 'orbit', ms: 900 }];
+  const day2 = async (read, history) => {
+    let sent = '';
+    const { set } = await makeDay(ask(task, { day: 2, history }), { cache: memory(), visitor: `w${read}`, ask: asker(async (url, init) => { sent = String(init.body); return answer(url, reply({ read, help: { ...reply().ideas[0], name: 'Write one line' } })); }) });
+    valid(set); assert.equal(set.source, 'live'); return { read: set.read, sent };
+  };
+  const denied = 'You hunted a good word and never emailed my professor.';
+  const won = await day2(denied, { caught, parked: [], ignored: [], lost: false });
+  assert.equal(won.read, '"Find a good word" nearly had you. You did it anyway. Annoying.'); assert.match(won.sent, /They WON yesterday/);
+  const lost = await day2(denied, { caught, parked: [], ignored: [], lost: true });
+  assert.equal(lost.read, 'You hunted a good word and never emailed your professor.'); assert.match(lost.sent, /They LOST yesterday/);
+  assert.equal((await day2('You forgot the email.', { caught: [], parked: [{ name: 'Gold pen', theme: 'money', move: 'wait' }], ignored: [], lost: false })).read, 'You parked "Gold pen" and walked on. Annoying.');
+  assert.equal((await day2('A good word nearly had you. You emailed anyway.', { caught, lost: false })).read, 'A good word nearly had you. You emailed anyway.');
+  assert.equal(yours('My chair is warm. My professor is not.', task), 'My chair is warm. Your professor is not.');
 });
 await test('the useful idea is written apart and hides among the detours', async () => {
   const raw = reply(); raw.help = { ...raw.ideas[0], name: 'Write one line', pitch: 'Then press send.' };
