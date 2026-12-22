@@ -320,12 +320,15 @@ function showLoading() { G.screen = 'loading'; render(); }
 
 function card(...kids) { $('screen').replaceChildren(el('section', 'card', ...kids)); shownAt = performance.now(); }
 
+// a set written by hand, or by nobody we can name, is never called AI
+const madeByAI = (set) => !!set && !['', 'none', 'handwritten', 'placeholder'].includes(set.model);
+// saved sets get their verdict from code, and so does a live set that came without one
+const readByAI = (set) => madeByAI(set) && set.source === 'live' && set.read !== 'Let us see what pulls you off the path.';
+
 function chrome() {
   const tag = $('tag'), on = (G.screen === 'play' || G.screen === 'end') && G.set;
   tag.hidden = !on;
-  // a set written by hand is never called AI
-  const byHand = ['handwritten', 'placeholder'].includes(G.set?.model);
-  if (on) tag.textContent = byHand ? 'built-in set' : G.set.source === 'live' ? `live AI${G.set.model ? ` · ${G.set.model}` : ''}` : 'saved AI';
+  if (on) tag.textContent = !madeByAI(G.set) ? 'built-in set' : G.set.source === 'live' ? `live AI${G.set.model ? ` · ${G.set.model}` : ''}` : 'saved AI';
   $('btn-menu').hidden = G.screen === 'title';
   $('pads').hidden = !(playing() && view.touch);
   document.body.classList.toggle('playing', playing());
@@ -375,7 +378,7 @@ function monthCard() {
   card(
     el('h2', '', 'My real month'),
     el('p', '', 'I had to talk to a customer. Seven times in 28 days, a new idea won instead.'),
-    el('p', 'soft', 'The dates are real. The ideas are made up by AI.'),
+    el('p', 'soft', 'The dates are real.'),
     el('div', 'stages', ...STAGES.map((d, i) => {
       const n = i + 1, ok = done.includes(n);
       const b = button(`plain${ok ? ' done' : ''}`, '', () => go(n));
@@ -441,7 +444,7 @@ function endCard() {
     card(
       el('h2', '', won ? (last ? 'You finished the month I could not.' : 'You kept walking.') : lostLine),
       el('p', '', won ? `On ${STAGES[G.day - 1]} 2026, a new idea beat me. It did not beat you.` : `Same as me on ${STAGES[G.day - 1]}. ${why}`),
-      el('p', 'soft', 'The date is real. The ideas are made up by AI.'),
+      el('p', 'soft', madeByAI(G.set) ? 'The date is real. The ideas are made up by AI.' : 'The date is real.'),
       button('big', won ? (last ? 'Now walk your own' : `Go to ${STAGES[G.day]}`) : 'Try this day again', primary), extras);
     return;
   }
