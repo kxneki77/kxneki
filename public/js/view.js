@@ -7,6 +7,7 @@ const SHOW = `"${art.FONT}", "Arial Black", Impact, sans-serif`;
 const TEXT = '"Avenir Next", "Segoe UI", system-ui, sans-serif';
 const FX = { push: 'push' }; // nothing is ever printed over the walker
 const CAT = 0.95; // the cat is the star
+const ARM = 84; // how far out a held idea hangs
 const ease = (k) => 1 - (1 - k) ** 3;
 const unit = (k) => Math.max(0, Math.min(1, k));
 
@@ -71,7 +72,7 @@ export function createView(canvas) {
   };
   const at = (x, y) => { const p = v.see(x, y); return { x: v.play.x + p.x * v.S, y: v.play.y + p.y * v.S, z: p.z }; };
 
-  v.reset = (s) => Object.assign(v, { cam: s.y, fx: [], words: [], shake: 0, jarShake: 0, flash: 0, flashColor: '#fff', open: 0, stride: 0, bubble: null, prompt: null, flying: null, grab: null, drawer: 0, drawerFor: 0, shown: 0, focus: 100, blocks: [] });
+  v.reset = (s) => Object.assign(v, { cam: s.y, fx: [], words: [], shake: 0, jarShake: 0, flash: 0, flashColor: '#fff', open: 0, stride: 0, bubble: null, prompt: null, flying: null, grab: null, held: null, drawer: 0, drawerFor: 0, shown: 0, focus: 100, blocks: [] });
   v.reset({ y: 0 });
 
   const fx = (kind, x, y) => { v.fx = v.fx.slice(-20); v.fx.push({ kind, x, y, age: 0 }); };
@@ -82,7 +83,7 @@ export function createView(canvas) {
     if (FX[e.type]) fx(FX[e.type], ...(i && e.type !== 'cold' && e.type !== 'gold' && e.type !== 'free' ? [i.x, i.y] : [s.x, s.y]));
     if (e.type === 'caught') { v.shake = 7; v.grab = { x: i.x, y: i.y, age: 0 }; }
     if (e.type === 'free') v.grab = null;
-    if (e.type === 'park') { v.shake = 3; const p = at(i.x, i.y); v.flying = { x: p.x, y: p.y, z: p.z, slot: e.slot, idea: i, age: 0 }; v.drawerFor = 0.62; }
+    if (e.type === 'park') { v.shake = 3; const p = v.held && v.held.idea === i && v.held.at ? v.held.at : at(i.x, i.y); v.held = null; v.flying = { x: p.x, y: p.y, z: p.z, slot: e.slot, idea: i, age: 0 }; v.drawerFor = 0.62; }
     if (e.type === 'split') { v.shake = 5; word(i.x, i.y + 30, 'Now two'); }
     if (e.type === 'full') { v.jarShake = 1; word(s.x, s.y + 56, 'Drawer full', 'red'); }
     if (e.type === 'cold') v.drawerFor = 0.35;
@@ -100,6 +101,15 @@ export function createView(canvas) {
     v.shake = Math.max(0, v.shake - dt * 30);
     v.jarShake = Math.max(0, v.jarShake - dt * 2.5);
     v.flash = Math.max(0, v.flash - dt * 1.6);
+    // whatever has hold of you comes round to the end of your arm, on the side it came from
+    const holder = s.over ? null : s.touching;
+    if (holder && (!v.held || v.held.idea !== holder)) v.held = { idea: holder, k: 0, side: Math.sign(holder.x - s.x) || 1 };
+    if (v.held) {
+      const live = v.held.idea === holder;
+      v.held.k = unit(v.held.k + (live ? dt / 0.12 : -dt / 0.15));
+      if (!live && !v.held.k) v.held = null;
+      else { const edge = v.play.w / v.S / 2 - ARM - 30, off = s.x - 200; if (off * v.held.side > edge) v.held.side = -v.held.side; }
+    }
     v.focus += (s.focus - v.focus) * Math.min(1, dt * 14);
     if (s.over === 'won') v.open = Math.min(1, v.open + dt * 1.7);
     if (s.pushing && !s.over && (v.dust = (v.dust || 0) + dt) > 0.14) { v.dust = 0; fx('push', s.x, s.y - 14); }
@@ -157,7 +167,7 @@ export function createView(canvas) {
   }
 
   // The walker, stretched towards whatever has just caught hold, then snapped back.
-  function walker(s, x, y, rope) {
+  function walker(s, x, y, rope, caught) {
     const g = v.grab, a = g ? g.age : 1;
     let k = 0, turn = 0;
     if (g) {
@@ -166,7 +176,17 @@ export function createView(canvas) {
       if (Math.abs(turn) > Math.PI / 2) turn -= Math.sign(turn) * Math.PI;
     }
     c.save(); c.translate(x, y); c.rotate(turn); c.scale(1 - k * 0.45, 1 + k); c.rotate(-turn); c.translate(-x, -y);
-    art.drawWalker(c, { x, y, t: v.t, pushing: s.pushing, heldBy: rope, focus: s.focus });
+    art.drawWalker(c, { x, y, t: v.t, pushing: s.pushing, heldBy: rope, caught, focus: s.focus });
+    c.restore();
+  }
+
+  // A key to press, going down every so often.
+  function keycap(x, y, key, size) {
+    const down = v.t % 0.6 < 0.15 ? size * 0.1 : 0;
+    c.save(); c.translate(x, y + down);
+    c.fillStyle = C.key; c.fillRect(-size / 2 - 2, -size / 2 - 2, size + 4, size + 6 - down);
+    c.fillStyle = C.gold; c.fillRect(-size / 2, -size / 2, size, size);
+    c.fillStyle = C.key; c.font = `${size * 0.72}px ${SHOW}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(key, 0, size * 0.04);
     c.restore();
   }
 
@@ -179,12 +199,21 @@ export function createView(canvas) {
     c.restore();
   }
 
+  // Every picture starts from bare paper and a clean pen. If one ever stops half way, its clip, alpha
+  // and colours must not leak into the next, or a flash piles up into a solid sheet.
+  function fresh() {
+    if (c.reset) c.reset();
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    c.fillStyle = C.light; c.fillRect(0, 0, v.w, v.h);
+  }
+
   v.draw = (s, { hud = true, labels = true } = {}) => {
     const { w, h, S, t, play } = v, night = s.place === 'night', b = s.boss;
     const W = play.w / S, H = play.h / S, camY = v.cam - H * (1 - v.horizon), light = Math.max(0, 1 - s.time / s.total);
     hz = art.horizonOf ? art.horizonOf(s.place) || 0 : art.drawFrame && s.place === 'lane' ? 0.4 : 0; v.half = s.half;
     const put = (x, y, paint) => { const p = v.see(x, y); c.save(); c.translate(p.x, p.y); c.scale(p.z, p.z); paint(); c.restore(); };
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fresh();
     c.save();
     c.beginPath(); c.rect(play.x, play.y, play.w, play.h); c.clip();
     c.translate(play.x, play.y);
@@ -212,7 +241,13 @@ export function createView(canvas) {
     let puller = null;
     for (const i of shown) if (i.force > 12 && (!puller || i.force > puller.force)) puller = i;
     const hold = s.over ? null : b.on && b.wave ? v.see(b.x, b.y) : puller ? v.see(puller.x, puller.y) : null;
-    const rope = hold && { x: hold.x, y: hold.y };
+    const pawed = b.on && b.wave, h2 = !pawed && v.held, big = h2 ? 1 + 0.4 * ease(h2.k) : 1;
+    // where the held idea is drawn: level with the hand, clear of the coat
+    const from = h2 && v.see(h2.idea.x, h2.idea.y), k2 = h2 ? ease(h2.k) : 0;
+    const hand = h2 && { x: from.x + (me.x + h2.side * ARM - from.x) * k2, y: from.y + (me.y - 4 - from.y) * k2, z: from.z + (1 - from.z) * k2 };
+    if (hand) h2.at = { x: play.x + hand.x * S, y: play.y + hand.y * S, z: big };
+    const rope = hand ? { x: hand.x, y: hand.y } : hold && { x: hold.x, y: hold.y };
+    const caught = pawed || hand ? 1 : 0.2;
     const cat = () => b.on && put(b.x, b.y - 40, () => art.drawCat(c, { x: 0, y: 0, t, paw: b.wave ? 1 : b.tell, waving: b.wave > 0 || b.tell > 0, scale: CAT }));
     const idea = (i) => put(i.x, i.y, () => {
       if (i === tgt && s.jar.length < 3 && !s.over) {
@@ -222,27 +257,34 @@ export function createView(canvas) {
       art.drawIdea(c, { x: 0, y: 0, t: t + i.phase, shape: i.shape, size: i.size, theme: i.theme, move: i.move, pull: i.pull, state: i.touching ? 'caught' : 'live', alpha: 0.25 + 0.75 * i.reveal });
     });
     // far to near
-    for (const i of shown) if (i.y >= s.y) idea(i);
+    for (const i of shown) if (i.y >= s.y && !(h2 && h2.idea === i)) idea(i);
     cat();
-    for (const i of shown) if (i.y < s.y) idea(i);
+    for (const i of shown) if (i.y < s.y && !(h2 && h2.idea === i)) idea(i);
     for (const f of v.fx) put(f.x, f.y, () => art.drawFx(c, { kind: f.kind, x: 0, y: 0, age: f.age }));
-    if (!(s.over === 'won' && v.open > 0.85)) walker(s, me.x, me.y + 15, rope); // last, so nothing covers it
+    if (!(s.over === 'won' && v.open > 0.85)) walker(s, me.x, me.y + 15, rope, caught); // last, so nothing covers it
+    if (hand) { // and the thing that has hold of you after it, in full
+      const i = h2.idea; c.save(); c.translate(hand.x, hand.y); c.scale(hand.z * big, hand.z * big);
+      art.drawIdea(c, { x: 0, y: 0, t: t + i.phase, shape: i.shape, size: Math.max(2, i.size), theme: i.theme, move: i.move, pull: i.pull, state: 'caught', alpha: 1 });
+      c.restore();
+      if (s.day < 3 && s.jar.length < 3 && s.touching === i) keycap(hand.x + h2.side * 24, hand.y + 30, 'X', 26);
+    }
     if (v.flash > 0) { c.globalAlpha = v.flash; c.fillStyle = v.flashColor; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
     c.restore();
 
     if (labels) {
       const { x: wx, y: wy } = at(s.x, s.y), size = v.wide ? 18 : 15;
       v.blocks = [{ l: wx - 24 * S, r: wx + 24 * S, t: wy - 40 * S, b: wy + 34 * S }];
+      if (hand) v.blocks.push({ l: h2.at.x - 38 * S, r: h2.at.x + 38 * S, t: h2.at.y - 36 * S, b: h2.at.y + 46 * S });
       if (b.on) { const { x: kx, y: ky, z } = at(b.x, b.y - 40), k = CAT / 0.72 * z; v.blocks.push({ l: kx - 62 * S * k, r: kx + 96 * S * k, t: ky - 128 * S * k, b: ky + 6 * S }); }
       if (pinned) slip(s.set.door, play.x + play.w / 2, pinY, { size: size + 4, max: 340, fixed: true });
       else v.blocks.push({ l: gateX - 92 * S * gate.z, r: gateX + 92 * S * gate.z, t: signTop, b: signTop + 80 * S * gate.z });
       // most important first: each text moves off the ones before it
       if (v.banner && v.banner.text && !s.over && s.time < 3.2) slip(v.banner.text, play.x + play.w / 2, play.y + play.h * 0.12, { size, max: 340 });
-      if (v.prompt && !s.over) prompt(v.prompt, wx, wy);
+      if (v.prompt && !s.over) prompt(v.prompt);
       // only the two nearest ideas carry their names
       const near = shown.filter((i) => i.reveal > 0.5 && at(i.x, i.y).z > 0.4 && !(night && Math.hypot(i.x - s.x, i.y - s.y) > 190))
         .sort((p, q) => Math.hypot(p.x - s.x, p.y - s.y) - Math.hypot(q.x - s.x, q.y - s.y)).slice(0, 2);
-      if (!s.over) for (const i of near) { const p = at(i.x, i.y); slip(i.name, p.x, p.y - (i.r + 10) * S * p.z - 12, { size, tone: i.touching ? 'red' : 'paper' }); }
+      if (!s.over) for (const i of near) { const p = v.held && v.held.idea === i && v.held.at ? v.held.at : at(i.x, i.y); slip(i.name, p.x, p.y - (i.r + 10) * S * p.z - 12, { size, tone: i.touching ? 'red' : 'paper' }); }
       if (b.on && v.bubble && !s.over) { const p = at(b.x, b.y - 40); slip(v.bubble.text, p.x, p.y - 122 * S * p.z * (CAT / 0.72), { size, max: 230, above: true }); }
       for (const q of v.words) slip(q.text, at(q.x, q.y).x, at(q.x, q.y).y, { size, tone: q.tone, max: 280, alpha: Math.min(1, (1.1 - q.age) * 6) });
     }
@@ -270,7 +312,7 @@ export function createView(canvas) {
       c.strokeStyle = C.light; c.lineWidth = 3; c.strokeRect(5, 5, w - 10, h - 10); c.strokeRect(play.x, play.y, play.w, play.h);
     }
     const jar = [0, 1, 2].map((n) => (s.jar[n] && !(v.flying && v.flying.slot === n) ? { shape: s.jar[n].shape, theme: s.jar[n].theme, days: s.jar[n].left, state: 'cooling' } : null));
-    const info = { place, day: v.day, days: v.days, light, secondsLeft: Math.max(0, s.total - s.time), focus: v.focus, score: v.score + s.score, jar, drawerOpen: ease(v.drawer), shake: v.jarShake, t, idle: !hud };
+    const info = { place, day: v.day, days: v.days, light, secondsLeft: Math.max(0, s.total - s.time), focus: v.focus, score: v.score + s.score, jar, drawerOpen: ease(v.drawer), shake: v.jarShake, draining: !s.over && (!!s.touching || !!s.boss.holds), t, idle: !hud };
     for (const [side, r] of [['left', left], ['right', right], ['top', top]]) {
       if (!r) continue;
       const got = (art.drawPanel || plainPanel)(c, { side, ...r, ...info });
@@ -300,7 +342,7 @@ export function createView(canvas) {
   v.drawMenu = () => {
     const { play, S, t } = v, W = play.w / S, H = play.h / S, beat = t % 4.2;
     const paw = beat < 2 ? (1 - Math.cos(beat * Math.PI * 2)) / 2 : 0, z = Math.min(H * 0.8 / 170, W * 0.8 / 190);
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fresh();
     c.save(); c.beginPath(); c.rect(play.x, play.y, play.w, play.h); c.clip(); c.translate(play.x, play.y); c.scale(S, S);
     art.drawWorld(c, { w: W, h: H, camY: 0, t, scale: dpr * S, place: 'lane', progress: 0, light: 1, pathX: W / 2, pathHalf: 112 });
     c.translate(W / 2 - 14 * z, H * 0.985); c.scale(z, z);
@@ -314,17 +356,11 @@ export function createView(canvas) {
     else { c.fillStyle = C.red; c.beginPath(); c.rect(0, 0, w, h); c.rect(play.x, play.y, play.w, play.h); c.fill('evenodd'); }
   }
 
-  // Teaching prompt under the walker: a key and what it does.
-  function prompt(p, x, y) {
-    let by = y + 44 * v.S + 24;
+  // Teaching prompt at the foot of the picture: a key and what it does.
+  function prompt(p) {
     c.save();
     c.font = `20px ${SHOW}`;
-    const kw = p.key ? 44 : 0, w = c.measureText(p.text).width + kw + 28, { play } = v;
-    // on a sideways phone the thumb buttons fill the bottom corners: stay between them
-    const low = v.touch && v.wide, edge = low ? 116 : 12;
-    x = Math.max(play.x + w / 2 + edge, Math.min(play.x + play.w - w / 2 - edge, x));
-    by = Math.min(by, play.y + play.h - 30);
-    if (low) by = play.y + play.h - 30; else [x, by] = clear(x, by, w, 46);
+    const kw = p.key ? 44 : 0, w = c.measureText(p.text).width + kw + 28, { play } = v, x = play.x + play.w / 2, by = play.y + play.h - 34;
     v.blocks.push({ l: x - w / 2, r: x + w / 2, t: by - 24, b: by + 24 });
     c.fillStyle = C.key; c.fillRect(x - w / 2, by - 24, w, 48);
     c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = C.light;
