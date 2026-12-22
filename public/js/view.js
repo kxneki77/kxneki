@@ -280,7 +280,7 @@ export function createView(canvas) {
     v.blocks.push({ l: Math.min(x, cx - st / 2) - 4, r: Math.max(x + w, cx + st / 2) + 4, t: y - 4, b: y + Math.max(h, st) + 4 });
   }
   function stamp(x, y, size, m, k) {
-    c.save(); c.translate(x, y); c.rotate(-0.1 - k * 0.12); c.scale(1 + k * k * 0.75, 1 + k * k * 0.75);
+    c.save(); c.translate(x, y); c.rotate(-0.1 - k * 0.12); c.scale(1 + k * k * 0.25, 1 + k * k * 0.25); // small enough to stay off the score
     c.fillStyle = C.key; c.fillRect(-size / 2 - 3, -size / 2 - 3, size + 6, size + 6);
     c.fillStyle = m >= 5 ? C.gold : m > 1 ? C.red : C.light; c.fillRect(-size / 2, -size / 2, size, size);
     c.fillStyle = m > 1 && m < 5 ? C.light : C.key; c.font = `${size * 0.5}px ${SHOW}`; c.fillText(`x${m}`, 0, size * 0.03);
@@ -302,7 +302,7 @@ export function createView(canvas) {
     for (const p of v.pops) {
       const quiet = p.tone === 'quiet', k = unit(p.age / 0.45), jump = calm.matches ? 24 : ease(k) * (quiet ? 26 : p.tone === 'red' ? 48 : 78), z = quiet || calm.matches ? 1 : 1 + 0.5 * (1 - unit(p.age / 0.16));
       c.font = `${p.size}px ${SHOW}`;
-      const half = c.measureText(p.text).width / 2 + 10, { play } = v, x = Math.max(play.x + half, Math.min(play.x + play.w - half, p.x));
+      const half = (c.measureText(p.text).width / 2 + p.size * 0.15) * z + 10, { play } = v, x = Math.max(play.x + half, Math.min(play.x + play.w - half, p.x));
       c.save(); c.globalAlpha = unit(((quiet ? 0.8 : 1.15) - p.age) * 5); c.translate(x, p.y - jump - (quiet ? 14 : 20)); c.scale(z, z);
       c.strokeStyle = C.key; c.lineWidth = p.size * 0.3; c.strokeText(p.text, 0, 0);
       c.fillStyle = quiet ? C.light : p.tone === 'red' ? C.light : C.gold; c.fillText(p.text, 0, 0);
@@ -406,15 +406,15 @@ export function createView(canvas) {
       if (!document.getElementById('pads').hidden) for (const l of [play.x, play.x + play.w - 112]) v.blocks.push({ l, r: l + 112, t: v.h - 122, b: v.h }); // under the thumbs
       if (pinned) slip(s.set.door, play.x + play.w / 2, pinY, { size: size + 4, max: 340, fixed: true });
       else v.blocks.push({ l: gateX - 92 * S * gate.z, r: gateX + 92 * S * gate.z, t: signTop, b: signTop + 80 * S * gate.z });
-      const goal = v.goal && !s.over && !v.prompt && s.time < 2.5, banner = v.banner && v.banner.text && !s.over && s.time < 3.2, bet = v.betOn = !!(v.bet && v.betFor > 0 && !goal && !banner && !v.prompt && !s.over);
+      const goal = v.goal && !s.over && !v.prompt && s.time < 2.5, banner = v.banner && v.banner.text && !s.over && s.time < 3.2, bet = v.betOn = !!(v.bet && v.betFor > 0 && !goal && !banner && !v.prompt && !s.over && (v.wide || play.h >= 620 || !v.pops.length));
       // a short phone has one row above the door: the opening line has it until the first park
-      const short = !v.wide && play.h < 620, opening = short && (goal || bet || v.prompt) && !s.score, foot = short && !opening, line = play.y + (v.wide ? play.h * 0.11 : short ? 84 : play.h * (goal ? 0.19 : 0.215));
+      const short = !v.wide && play.h < 620, lesson = v.prompt && v.prompt.keys[0] !== 'K', opening = short && (goal || lesson || bet), foot = short && !opening, line = play.y + (v.wide ? play.h * 0.11 : short ? 84 : play.h * (goal ? 0.19 : 0.215));
       if (hud && !v.menu && !opening) scoreboard(s);
       // most important first: each text moves off the ones before it
       if (banner) slip(v.banner.text, play.x + play.w / 2, play.y + play.h * 0.12, { size, max: 340 });
-      if (v.prompt && !s.over) prompt(v.prompt, v.wide ? 0 : foot ? play.y + play.h - 139 : line);
+      if (v.prompt && !s.over) prompt(v.prompt, v.wide ? 0 : foot ? play.y + 72 : line, foot);
       if (goal && (!short || opening)) slip(v.goal, play.x + play.w / 2, line, { size: v.wide ? 32 : 24, max: v.wide ? 310 : 240 });
-      else if (bet) slip(v.bet.text, play.x + play.w / 2, foot ? play.y + play.h - 150 : line, { size: v.wide ? 18 : 14, max: v.wide ? 400 : 430, head: v.bet.head });
+      else if (bet) slip(v.bet.text, play.x + play.w / 2, line, { size: v.wide ? 18 : 14, max: v.wide ? 400 : 430, head: v.bet.head });
       // only the two nearest ideas carry their names
       const near = shown.filter((i) => i.reveal > 0.5 && (i.touching || i.y > s.y - 20) && at(i.x, i.y).z > 0.4 && !(night && Math.hypot(i.x - s.x, i.y - s.y) > 190))
         .sort((p, q) => Math.hypot(p.x - s.x, p.y - s.y) - Math.hypot(q.x - s.x, q.y - s.y)).slice(0, 2);
@@ -497,12 +497,13 @@ export function createView(canvas) {
   }
 
   // Teaching prompt: the keys and what they do. At the foot of a wide picture, above the road on a tall one.
-  function prompt(p, up) {
+  // Beside the score on a short phone, where there is no other room (aside).
+  function prompt(p, up, aside) {
     c.save();
-    const pads = !document.getElementById('pads').hidden, size = v.wide ? 24 : v.play.w < 420 && p.text.length > 16 ? 17 : 20;
-    c.font = `${size}px ${SHOW}`;
+    const pads = !document.getElementById('pads').hidden, fit = aside ? 142 : v.play.w - 60; let size = v.wide ? 24 : v.play.w < 420 && p.text.length > 16 ? 17 : 20;
+    do c.font = `${size}px ${SHOW}`; while (c.measureText(p.text).width > fit && --size > 12);
     // the thumb buttons already show the key
-    const keys = pads ? [] : p.keys, kw = keys.length ? 8 + keys.length * 37 : 0, w = c.measureText(p.text).width + kw + 28, { play } = v, x = play.x + play.w / 2, by = up || play.y + play.h - (pads && play.w < w + 212 ? 139 : 34);
+    const keys = pads ? [] : p.keys, kw = keys.length ? 8 + keys.length * 37 : 0, w = c.measureText(p.text).width + kw + 28, { play } = v, x = aside ? play.x + play.w - 10 - w / 2 : play.x + play.w / 2, by = up || play.y + play.h - (pads && play.w < w + 212 ? 139 : 34);
     v.blocks.push({ l: x - w / 2, r: x + w / 2, t: by - 24, b: by + 24 });
     c.fillStyle = C.key; c.fillRect(x - w / 2, by - 24, w, 48);
     c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = C.light;

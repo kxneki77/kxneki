@@ -145,6 +145,6 @@ h2 { font: 400 32px/1.12 var(--show); text-wrap: balance; overflow-wrap: anywher
   .chips { gap: 0 14px; } .chips button { font-size: 14px; }
   .soft { font-size: 14px; } .stages button { min-height: 40px; padding: 6px 0; font-size: 16px; }
 }
-@media (max-width: 480px) and (max-height: 740px) { .ended .in:has(.far) { gap: 7px; } .far b { font-size: calc(var(--form-w) * .18); } .in:has(.far) .big { min-height: 48px; } .in:has(.far) .plain { min-height: 42px; } .menu .chips { display: none; } .ended .in:has(.file) { gap: 6px; } .ended .in:has(.file) .read { font-size: 16px; min-height: calc(16px * 1.22 * 4 + 22px); } .file { font-size: 13.5px; } }
+@media (max-width: 480px) and (max-height: 740px) { .ended h2.huge { font-size: calc(var(--form-w) * .115); } .ended .in:not(:has(.far)):not(:has(.file)) { gap: 9px; } .ended .in:has(.far) { gap: 7px; } .far b { font-size: calc(var(--form-w) * .18); } .in:has(.far) .big { min-height: 48px; } .in:has(.far) .plain { min-height: 42px; } .menu .chips { display: none; } .ended .in:has(.file) { gap: 6px; } .ended .in:has(.file) .read { font-size: 16px; min-height: calc(16px * 1.22 * 4 + 22px); } .file { font-size: 13.5px; } }
 @media (max-height: 480px) { .menu .chips { display: none; } .menu .in { padding: 10px 22px; gap: 8px; } h1 { font-size: 60px; } h1 small { display: none; } .menu .big { min-height: 48px; } .ended .in { gap: 10px; } }
 @media (prefers-reduced-motion: reduce) { .card { animation: none; } }

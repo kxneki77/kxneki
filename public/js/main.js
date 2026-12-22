@@ -192,7 +192,7 @@ function teach(dt) {
       G.steerFor -= dt; want = slowed('steer', 0.6);
       prompt = { keys: ['left', 'right'], text: view.touch ? 'Drag to steer onto the stones' : 'Steer onto the stones' };
     } else if (!learned.flame && s.focus < 45) {
-      prompt = { keys: [], text: 'When the flame dies, so does the day' };
+      prompt = { keys: [], text: 'If the flame dies, you stop' };
       if ((teachClock += dt) > 2.6) learn('flame');
     } else if (learned.x && !learned.k && !s.touching && !near && !s.boss.holds && !(view.bet && view.betFor > 0)) {
       // only on a clear stretch: never a second order while something has hold of you
@@ -310,7 +310,7 @@ function endDay() {
       next.promise = ask('yours', G.task, day, history, NEXT_WAIT).then((set) => {
         next.set = set || savedDay('yours', G.task, day);
         // without the AI, say only what really happened
-        if (!set) next.set.read = history.caught[0] ? `“${history.caught[0].name}” held you for ${(history.caught[0].ms / 1000).toFixed(1)} seconds.` : 'Nothing caught you. The cat is annoyed.';
+        if (!set) next.set.read = history.caught[0] ? (history.caught[0].ms < 1000 ? `“${history.caught[0].name}” only brushed you. The cat is annoyed.` : `“${history.caught[0].name}” held you for ${seconds(history.caught[0].ms / 1000)}.`) : 'Nothing caught you. The cat is annoyed.';
         if (ticket === G.ticket && G.screen === 'end') showRead(next.set);
         return next.set;
       });
@@ -450,6 +450,7 @@ function most(items, weight) {
   return Object.keys(sums).sort((a, b) => sums[b] - sums[a] || a.localeCompare(b))[0];
 }
 // a brush is not a fall, and neither is the honest small step
+const honest = () => !!G.sim.by?.worth; // the small honest step is the task itself, so it is never blamed
 const good = (name) => G.sim.ideas.some((i) => i.name === name && i.worth);
 const fallsFor = () => most(G.sim.history().caught.filter((i) => i.ms >= 1000 && !good(i.name)), (i) => i.ms + 300);
 function fileBlock() {
@@ -458,7 +459,7 @@ function fileBlock() {
   const row = (name, what) => el('p', '', el('span', '', name), ' ', el('b', '', what));
   const next = row(`So on day ${G.day + 1},`, `3 of 7 ideas are about ${THEME[fall] || ''}`);
   next.id = 'next-count'; next.style.visibility = 'hidden'; // its room is kept, so the button stays put
-  return el('div', 'file', row('You fall for', THEME[fall] || 'nothing, today'), past ? row('You walk past', THEME[past]) : null, fall ? next : null);
+  return el('div', 'file', fall ? row('You fall for', THEME[fall]) : null, past ? row('You walk past', THEME[past]) : null, fall ? next : null);
 }
 // only a road built from what caught you counts as changed
 function showChanged() { const p = $('changed'); if (p && G.retry?.after) p.style.visibility = ''; }
@@ -475,7 +476,7 @@ function showRead(set) {
 
 function shareText() {
   const s = G.sim, won = s.over === 'won', url = location.origin;
-  const thing = s.by && s.over === 'switched' ? ` I started “${s.by.name}” instead.` : '';
+  const thing = s.by && s.over === 'switched' && !honest() ? ` I started “${s.by.name}” instead.` : '';
   if (G.mode === 'today') return `kxneki, ${G.set.date || today()}: ${won ? `I reached the door with ${s.score} points.` : `I did not reach the door.${thing}`} Streak: ${plural(streakNow(), 'day')}. ${url}`;
   if (G.mode === 'month') return `kxneki, ${STAGES[G.day - 1]}: ${won ? 'a new idea won on the real day. This time I kept walking.' : `same as the real day.${thing}`} ${url}`;
   return `I lasted ${plural(G.days, 'day')} on “${lower(G.task)}”.${won ? '' : thing} ${num(G.score)} points. ${url}`;
@@ -508,7 +509,7 @@ function lesson(s) {
   if (s.over === 'sunset') {
     if (s.y >= s.length) return 'You were beside the door, not at it. Steer to the middle.';
     // an idea is named only if it is what really cost the time
-    if (s.held > 3 && s.held >= G.off) return s.by && s.by.touchMs > 3000 ? `“${s.by.name}” held you for ${seconds(s.by.touchMs / 1000)}. Park it with X.` : `Ideas held you for ${seconds(s.held)}. Park them with X.`;
+    if (s.held > 3 && s.held >= G.off) return s.by && s.by.touchMs > 3000 && !honest() ? `“${s.by.name}” held you for ${seconds(s.by.touchMs / 1000)}. Park it with X.` : `Ideas held you for ${seconds(s.held)}. Park them with X.`;
     if (G.off > 2) return `You were off the path for ${seconds(G.off)}. It is slower there.`;
     if (G.pushed < 0.5) return 'Hold K to go faster.';
     return 'Park ideas in a row to go faster.';
@@ -528,11 +529,12 @@ function nearness(s) {
   return [String(n), ` step${n === 1 ? '' : 's'} from the door`];
 }
 function endCard() {
-  const s = G.sim, won = s.over === 'won', by = s.over === 'switched' && s.by && s.by.name;
+  const s = G.sim, won = s.over === 'won', by = s.over === 'switched' && !honest() && s.by && s.by.name;
+  const end = s.over === 'switched' ? 'Your flame went out.' : 'The sun went down first.';
   const extras = el('div', 'row', button('plain', 'Share', copyShare), G.mode === 'month' ? button('plain', 'All days', () => { G.screen = 'month'; render(); }) : button('plain', 'Menu', showTitle));
   const task = yours(lower(G.task));
-  const lostLine = by ? `You didn't ${task}. You started “${by}”.` : `You didn't ${task}. The sun went down first.`;
-  const lostToday = G.set.task ? lostLine : `The door stayed shut. ${by ? `You started “${by}”.` : 'The sun went down first.'}`;
+  const lostLine = by ? `You didn't ${task}. You started “${by}”.` : `You didn't ${task}. ${end}`;
+  const lostToday = G.set.task ? lostLine : `The door stayed shut. ${by ? `You started “${by}”.` : end}`;
   const why = lesson(s);
   const points = (n, note) => el('p', 'points', el('b', '', String(n)), el('span', '', note));
 
@@ -548,6 +550,7 @@ function endCard() {
     card(
       el('h2', won ? 'huge' : '', won ? (last ? 'All seven days' : 'You kept walking') : lostLine),
       el('p', 'read', won ? `On ${STAGES[G.day - 1]} 2026, a new idea beat me. It did not beat you.` : `Same as me on ${STAGES[G.day - 1]}. ${why}`),
+      points(num(s.score), 'points'),
       el('p', 'soft', madeByAI(G.set) ? 'The date is real. The ideas are made up by AI.' : 'The date is real.'),
       button('big', won ? (last ? 'Now walk your own' : `Go to ${STAGES[G.day]}`) : 'Try this day again', primary), extras);
     return;
@@ -557,12 +560,14 @@ function endCard() {
     const t = store.get('today', {});
     card(
       el('h2', won ? 'huge' : '', won ? 'Today is done' : lostToday),
-      points(num(s.score), `points, best today ${num(t.top)}`),
+      points(num(s.score), t.top > s.score ? `points. Best today ${num(t.top)}` : 'points, your best today'),
       el('p', 'read', `${plural(t.streak, 'day')} in a row`, el('small', '', 'A new door opens at midnight, India time.')),
       button('big', 'Walk it again', again), extras);
     return;
   }
-  const short = G.top - G.score, best = !G.top ? '' : short < 0 ? '. New best' : short ? `. ${num(short)} short of your best` : '. Level with your best';
+  const short = G.top - G.score, near = short <= Math.max(500, G.top * 0.2);
+  // a best far out of reach is a wall, so then the card points at the run itself
+  const best = G.top && short < 0 ? '. New best' : G.top && !short ? '. Level with your best' : G.top && near ? `. ${num(short)} short of your best` : s.bestStreak > 1 ? `. ${s.bestStreak} in a row` : '';
   const [far, rest] = nearness(s);
   const changed = el('p', 'soft changed', 'The cat has changed the road for you.');
   changed.id = 'changed'; changed.style.visibility = G.retry?.after ? '' : 'hidden';
