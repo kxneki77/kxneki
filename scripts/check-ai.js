@@ -121,6 +121,15 @@ for (const [name, first] of Object.entries({
     valid(out.set); assert.equal(out.set.source, 'live'); assert.equal(out.set.model, PROVIDERS[1].label); assert.equal(calls, 2);
   });
 }
+await test('a reply Groq rejected is repaired instead of thrown away', async () => {
+  const rejected = (text) => http({ error: { code: 'json_validate_failed', failed_generation: text } }, 400);
+  const nearly = reply(); nearly.ideas[3].move = 'hover'; delete nearly.boss.rhythm;
+  let calls = 0;
+  const out = await makeDay(ask(), { cache: memory(), visitor: 'rejected', ask: asker(async () => { calls++; return rejected(JSON.stringify(nearly)); }) });
+  valid(out.set); assert.equal(calls, 1); assert.equal(out.set.model, PROVIDERS[0].label); assert.equal(out.attempts[0].outcome, 'repaired');
+  const cut = await askProviders(msgs, take, { env: ENV, rest: new Map(), fetch: async () => rejected('{"door": "EM') });
+  assert.equal(cut.result, null);
+});
 await test('after a 429 the model rests, so the next player does not wait for it', async () => {
   const rest = new Map(); const urls = [];
   const doFetch = async (url, init) => { const { model } = JSON.parse(init.body); urls.push(model); return model.includes(PROVIDERS[0].label) ? http({}, 429, { 'retry-after': '30' }) : openai(reply()); };
