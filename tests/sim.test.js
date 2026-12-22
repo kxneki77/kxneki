@@ -38,3 +38,39 @@ test('the jar never holds more than three', () => {
   const s = createDay({ set: BUILT_IN, day: 1 });
   for (let i = 0; i < 60 / DT && !s.over; i++) { s.step({ ...robot(s), x: i % 2 === 0 }); assert.ok(s.jar.length <= 3); }
 });
+
+// Momentum: clean parks in a row pay more and make you faster, until something gets hold of you.
+const calm = clean({ ...BUILT_IN, ideas: BUILT_IN.ideas.map((i) => ({ ...i, move: 'wait' })) });
+test('each clean park adds to the streak, the multiplier and the points, and a close one pays double', () => {
+  const s = createDay({ set: calm, day: 1 }), parks = [];
+  for (const [n, gap] of [[0, 60], [1, 10], [2, 60]]) {
+    const i = s.ideas[n];
+    Object.assign(s, { x: i.x, y: i.y - i.r - 10 - gap, parkWait: 0 });
+    s.step({ steer: 0, k: false, x: true });
+    parks.push(...s.events.filter((e) => e.type === 'park')); s.events.length = 0;
+  }
+  assert.deepEqual(parks.map((e) => [e.mult, e.close, e.points]), [[2, false, 200], [3, true, 600], [4, false, 400]]);
+});
+test('being held ends the streak, a brush does not', () => {
+  const s = createDay({ set: calm, day: 1 }), i = s.ideas[0];
+  s.streak = 3; s.mult = 4;
+  Object.assign(s, { x: i.x, y: i.y });
+  for (let n = 0; n < 0.2 / DT; n++) { s.x = i.x; s.y = i.y; s.step(idle()); }
+  assert.equal(s.streak, 3);
+  for (let n = 0; n < 0.2 / DT; n++) { s.x = i.x; s.y = i.y; s.step(idle()); }
+  assert.deepEqual([s.streak, s.mult], [0, 1]);
+  assert.equal(s.events.filter((e) => e.type === 'slip').length, 1);
+});
+test('small steps score once each and stay on the path', () => {
+  const s = createDay({ set: calm, day: 5 });
+  assert.ok(s.steps.length > 15);
+  assert.ok(s.steps.every((p) => Math.abs(p.x - 200) < s.half));
+  let n = 0;
+  for (let i = 0; i < 60 / DT && !s.over; i++) { s.step(robot(s)); n += s.events.filter((e) => e.type === 'step').length; s.events.length = 0; }
+  assert.equal(n, s.steps.filter((p) => p.got).length);
+  assert.equal(n, s.stats.steps);
+});
+test('a streak makes the walk faster', () => {
+  const pace = (mult) => { const s = createDay({ set: calm, day: 1 }); s.ideas.length = 0; s.mult = mult; for (let i = 0; i < 120; i++) s.step(idle()); return s.y; };
+  assert.ok(pace(5) > pace(1) * 1.2);
+});

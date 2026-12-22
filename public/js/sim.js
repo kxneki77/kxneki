@@ -2,15 +2,20 @@
 // same inputs always give the same run. Units: world width 400, y grows forward.
 export const DT = 1 / 60;
 export const RULES = {
-  length: 1900, centre: 200, dayTime: 50, walk: 46, offPath: 0.4, steer: 170,
+  length: 1900, centre: 200, dayTime: 36, walk: 58, offPath: 0.4, steer: 170,
+  daySlip: 2, dayMin: 27,
   half: 112, halfStep: 4, halfMin: 84,
-  focus: 100, refill: 6, drain: 32, drainDay: 2, drainMax: 35, drainOne: 20, drainFirst: 8, gentle: 10, stuck: 0.4,
+  focus: 100, refill: 8, drain: 32, drainDay: 2, drainMax: 35, drainOne: 20, drainFirst: 8, gentle: 10, stuck: 0.4,
   pullRange: 170, pullForce: 26, pullCap: 150, rampTo: 1.8, dayGrowth: 0.08,
   kSpeed: 1.8, kPull: 0.5, kCost: 17, kFloor: 5,
-  parkRange: 130, parkEvery: 0.5, jar: 3, cool: 14,
-  bossFrom: 0.8, catReach: 50, catDrain: 9, catDay: 24, playerR: 10,
-  pullDay: 2.1, pullStep: 0.4, catDayOne: 3.4, catStep: 0.2, catLate: 31, catEase: 0.5,
+  parkRange: 130, parkEvery: 0.5, jar: 3, cool: 14, coolRate: 1.6,
+  bossFrom: 0.8, catReach: 50, catDrain: 9, catDay: 14, playerR: 10,
+  pullDay: 2.1, pullStep: 0.8, catDayOne: 3.4, catStep: 0.2, catLate: 27, catEase: 0.5,
   cold: 50, gold: 300, win: 500, perSecond: 10,
+  // momentum: each clean park in a row makes you faster and every point worth more, until something gets hold of you
+  parked: 100, close: 2, closeGap: 24, passed: 25, multMax: 5, stride: 0.08, slipMs: 250,
+  // small steps: a trail of stones that runs close to the ideas, worth a little each
+  stepGap: 58, stepReach: 24, stepPoint: 10, stepFocus: 0.6, stepLean: 58,
 };
 const R = RULES;
 
@@ -39,13 +44,13 @@ export function createDay({ set, day = 1 }) {
   const half = Math.max(R.halfMin, R.half - R.halfStep * (day - 1));
   const s = {
     set, day, place: set.place, length: R.length, half,
-    total: R.dayTime + (stairs ? 5 : 0), time: 0,
+    total: Math.max(R.dayMin, R.dayTime - R.daySlip * (day - 1)) + (stairs ? 5 : 0), time: 0,
     walk: R.walk * (stairs ? 0.97 : 1),
     x: R.centre, y: 0, vx: 0, vy: 0, px: 0, py: 0, // px,py: how hard you are being dragged
     focus: R.focus, onPath: true, usedX: false, held: 0, pushing: false, winded: false, touching: null,
-    ideas: [], jar: [], parkWait: 0, score: 0, over: null, by: null,
+    ideas: [], jar: [], parkWait: 0, score: 0, streak: 0, bestStreak: 0, mult: 1, over: null, by: null,
     boss: { ...set.boss, on: false, x: R.centre, y: R.length - 40, side: 1, spot: 0, beat: 0, wave: 0, tell: 0, line: '', t: 0 },
-    stats: { cold: 0, gold: 0, parked: 0 },
+    stats: { cold: 0, gold: 0, parked: 0, close: 0, steps: 0 },
     events: [],
   };
   const ys = set.ideas.map((i) => i.at * R.length);
@@ -67,11 +72,23 @@ export function createDay({ set, day = 1 }) {
   const mean = s.ideas.reduce((a, i) => a + i.pull, 0) / s.ideas.length, base = R.pullDay + R.pullStep * Math.min(6, day - 1);
   for (const i of s.ideas) i.grip = base + clamp(i.pull - mean, -1.5, 1.5) * 0.6;
   s.boss.grip = R.catDayOne + R.catStep * Math.min(6, day - 1) - (day > 2 ? R.catEase : 0) + clamp(set.boss.pull - 4, -1, 1) * 0.2;
+  s.steps = layTrail(s, rand);
   s.nextId = s.ideas.length;
   s.step = (input) => step(s, input);
   s.settle = () => { while (s.jar.length) openJar(s, 0); };
   s.history = () => history(s);
   return s;
+}
+
+// the trail swings towards every idea, just out of its reach, and back to the middle for the cat
+function layTrail(s, rand) {
+  const steps = [], wide = s.half - 26, swing = rand() * 6.28;
+  for (let y = 150; y < R.length * (R.bossFrom - 0.02); y += R.stepGap) {
+    let x = Math.sin(y / 170 + swing) * 26;
+    for (const i of s.ideas) x += Math.sign(i.homeX - R.centre) * R.stepLean * Math.max(0, 1 - Math.abs(i.homeY - y) / 105);
+    steps.push({ x: R.centre + clamp(x, -wide, wide), y, got: false });
+  }
+  return steps;
 }
 
 function makeIdea(src, at) {
@@ -139,11 +156,20 @@ function pulls(s) {
       i.touching = true;
       i.touchMs += DT * 1000;
       if (!touch || i.pull > touch.pull) touch = i;
-      if (!was) s.events.push({ type: 'caught', idea: i });
+      if (!was) { i.hold = 0; s.events.push({ type: 'caught', idea: i }); }
+      i.hold += DT * 1000;
+      if (i.hold > R.slipMs && s.streak) { s.events.push({ type: 'slip', lost: s.streak, idea: i }); setStreak(s, 0); }
     } else if (was) s.events.push({ type: 'free', idea: i });
   }
   return { fx, fy, touch };
 }
+
+function setStreak(s, n) {
+  s.streak = n;
+  s.bestStreak = Math.max(s.bestStreak, n);
+  s.mult = Math.min(R.multMax, 1 + n);
+}
+function earn(s, points) { const n = points * s.mult; s.score += n; return n; }
 
 function stepBoss(s) {
   const b = s.boss;
@@ -185,11 +211,11 @@ function stepBoss(s) {
 function openJar(s, n) {
   const [c] = s.jar.splice(n, 1);
   if (c.worth) {
-    s.focus = R.focus; s.score += R.gold; s.stats.gold++;
-    s.events.push({ type: 'gold', idea: c, slot: n });
+    s.focus = R.focus; const points = earn(s, R.gold); s.stats.gold++;
+    s.events.push({ type: 'gold', idea: c, slot: n, points });
   } else {
-    s.score += R.cold; s.stats.cold++;
-    s.events.push({ type: 'cold', idea: c, slot: n });
+    const points = earn(s, R.cold); s.stats.cold++;
+    s.events.push({ type: 'cold', idea: c, slot: n, points });
   }
 }
 
@@ -221,10 +247,15 @@ function park(s) {
     s.events.push({ type: 'split', idea: i });
     return;
   }
+  // waiting until it almost has you is worth double, but only if it never got hold
+  const clean = !(i.touching && i.hold > R.slipMs), close = clean && Math.hypot(i.x - s.x, i.y - s.y) < i.r + R.playerR + R.closeGap;
   i.state = 'parked'; i.touching = false;
   s.stats.parked++;
+  if (clean) setStreak(s, s.streak + 1);
+  if (close) s.stats.close++;
+  const points = clean ? earn(s, R.parked * (close ? R.close : 1)) : 0;
   s.jar.push({ name: i.name, theme: i.theme, shape: i.shape, worth: i.worth, left: R.cool, x: i.x, y: i.y });
-  s.events.push({ type: 'park', idea: i, slot: s.jar.length - 1 });
+  s.events.push({ type: 'park', idea: i, slot: s.jar.length - 1, points, mult: s.mult, close, clean });
 }
 
 function step(s, input) {
@@ -261,7 +292,7 @@ function step(s, input) {
   // (on day 1 its first seat only drags, and after that it drains slowly)
   const inPaw = !touch && b.on && !!b.wave && (s.day > 1 || b.spot > 0) && Math.abs(s.x - b.x) < R.catReach, drain = s.day === 1 ? R.drainOne : Math.min(R.drainMax, R.drain + R.drainDay * (s.day - 2));
   b.holds = inPaw;
-  let v = s.walk * (s.onPath ? 1 : R.offPath) * (push ? R.kSpeed : 1);
+  let v = s.walk * (1 + R.stride * (s.mult - 1)) * (s.onPath ? 1 : R.offPath) * (push ? R.kSpeed : 1);
   if (touch) v *= push ? 0.8 : R.stuck; // it has hold of you
   if (b.on && b.wave) v *= push ? 0.75 : 0.45;
   s.vy = Math.max(v * 0.35, v + dragY);
@@ -276,11 +307,22 @@ function step(s, input) {
   else if (!touch && !inPaw && s.onPath && !(b.on && b.wave)) s.focus += R.refill * DT;
   s.focus = clamp(s.focus, 0, R.focus);
 
+  if (!touch) for (const p of s.steps) {
+    if (p.got || Math.abs(p.y - s.y) > R.stepReach || Math.hypot(p.x - s.x, p.y - s.y) > R.stepReach) continue;
+    p.got = true; s.stats.steps++;
+    s.focus = Math.min(R.focus, s.focus + R.stepFocus);
+    s.events.push({ type: 'step', x: p.x, y: p.y, points: earn(s, R.stepPoint), n: s.stats.steps });
+  }
+
   for (let n = s.jar.length - 1; n >= 0; n--) {
-    s.jar[n].left -= DT;
+    s.jar[n].left -= DT * R.coolRate;
     if (s.jar[n].left <= 0) openJar(s, n);
   }
-  for (const i of s.ideas) if (live(i) && i.y < s.y - 260) i.state = 'gone';
+  for (const i of s.ideas) {
+    if (!live(i)) continue;
+    if (!i.passed && i.seen && i.touchMs === 0 && i.y < s.y - 45) { i.passed = true; s.events.push({ type: 'pass', idea: i, points: earn(s, R.passed) }); }
+    if (i.y < s.y - 260) i.state = 'gone';
+  }
 
   if (s.focus <= 0 && (touch || inPaw)) { s.over = 'switched'; s.by = touch || { name: b.name }; s.events.push({ type: 'lose' }); }
   else if (s.y >= s.length && Math.abs(s.x - R.centre) < 40) {
