@@ -455,7 +455,7 @@ function endCard() {
       button('big', 'Walk it again', again), extras);
     return;
   }
-  const beat = G.days > REAL ? 'You beat my real number.' : G.days === REAL ? 'Exactly my real number.' : `My real number is ${REAL}. Chaital, who made this.`;
+  const beat = G.days > REAL ? 'You beat my real number.' : G.days === REAL ? 'Exactly my real number.' : `My real number is ${REAL}.`;
   card(el('h2', '', lostLine), el('p', 'soft', `${why} ${G.score} points.`), el('p', '', `You lasted ${plural(G.days, 'day')}. ${beat}`), daysChart(), button('big', 'Start again', again), extras);
 }
 
