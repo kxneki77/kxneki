@@ -87,6 +87,12 @@ await test('seven different shapes, no labels and no exclamation marks', () => {
   assert.equal(set.ideas[1].name, 'Clean 2,400 unread'); assert.equal(set.ideas[1].shape, 'phone'); assert.equal(set.ideas[2].pitch, 'Really?');
   assert.ok(!JSON.stringify(set.boss).includes('!') && !/pull\./.test(set.boss.lines.join()));
 });
+await test('the useful idea is written apart and hides among the detours', async () => {
+  const raw = reply(); raw.ideas = raw.ideas.slice(0, 6); raw.help = { ...raw.ideas[0], name: 'Write one line', pitch: 'Then press send.' };
+  const { set } = await makeDay(ask(), { cache: memory(), visitor: 'help', ask: asker(async (url) => answer(url, raw)) });
+  valid(set); assert.deepEqual(set.ideas.filter((i) => i.worth).map((i) => i.name), ['Write one line']);
+  assert.notEqual(set.ideas[0].name, 'Write one line'); assert.equal(set.source, 'live');
+});
 await test('a long pitch ends at a full clause', () => {
   const pitch = (value) => { const raw = reply(); raw.ideas[0].pitch = value; return repairSet(raw, {}).set.ideas[0].pitch; };
   assert.equal(pitch('Program a chatbot to generate vows, then admire its style?'), 'Program a chatbot to generate vows?');
