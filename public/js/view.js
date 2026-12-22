@@ -23,7 +23,7 @@ export function createView(canvas) {
   const sx = (x) => v.w / 2 + (x - 200) * v.S;
   const sy = (y) => v.h * HORIZON - (y - v.cam) * v.S;
 
-  v.reset = (s) => Object.assign(v, { cam: s.y, fx: [], words: [], shake: 0, jarShake: 0, flash: 0, flashColor: '#fff', open: 0, stride: 0, bubble: null, prompt: null, flying: null });
+  v.reset = (s) => Object.assign(v, { cam: s.y, fx: [], words: [], shake: 0, jarShake: 0, flash: 0, flashColor: '#fff', open: 0, stride: 0, bubble: null, prompt: null, flying: null, toast: null, blocks: [] });
   v.reset({ y: 0 });
 
   const fx = (kind, x, y) => { v.fx = v.fx.slice(-20); v.fx.push({ kind, x, y, age: 0 }); };
@@ -37,8 +37,8 @@ export function createView(canvas) {
     if (e.type === 'split') { v.shake = 5; word(i.x, i.y + 30, 'It became two!', 'red', true); }
     if (e.type === 'full') { v.jarShake = 1; word(s.x, s.y + 70, 'The jar is full', 'red', true); }
     if (e.type === 'nothing') word(s.x, s.y + 66, e.boss ? 'The cat won\'t fit' : 'Nothing close enough');
-    if (e.type === 'cold') word(s.x, s.y + 74, `${i.name} went cold  +50`);
-    if (e.type === 'gold') { v.flash = 0.5; v.flashColor = C.gold; word(s.x, s.y + 80, `${i.name} is still good!  +300`, 'dark', true); }
+    if (e.type === 'cold') v.toast = { text: 'Cold +50', tone: 'paper', age: 0 };
+    if (e.type === 'gold') { v.flash = 0.5; v.flashColor = C.gold; v.toast = { text: 'Gold +300', tone: 'dark', age: 0 }; }
     if (e.type === 'tell') fx('wave', s.boss.x, s.boss.y);
     if (e.type === 'wave') v.shake = 6;
     if (e.type === 'line') { v.bubble = { text: e.text, age: 0 }; fx('hit', s.boss.x, s.boss.y); }
@@ -59,11 +59,27 @@ export function createView(canvas) {
     v.fx = v.fx.filter((f) => f.age < 0.9);
     v.words = v.words.filter((w) => w.age < 1.5);
     if (v.bubble) v.bubble.age += dt;
+    if (v.toast && (v.toast.age += dt) > 1.6) v.toast = null;
     if (v.flying && (v.flying.age += dt * 2.6) > 1) v.flying = null;
   };
 
-  // A paper slip in screen pixels, wrapped and kept inside the canvas. Returns its height.
-  function slip(text, x, y, { size = 14, font = SHOW, weight = 400, tone = 'paper', max = 230, alpha = 1, above = false } = {}) {
+  // Move a box by the shortest way that clears every block (walker, cat, bars), staying on screen.
+  function clear(x, y, w, h) {
+    const hit = (px, py) => v.blocks.find((b) => px - w / 2 < b.r && px + w / 2 > b.l && py - h / 2 < b.b && py + h / 2 > b.t);
+    if (!hit(x, y)) return [x, y];
+    let best = null, bd = Infinity;
+    const xs = [x], ys = [y];
+    for (const b of v.blocks) { xs.push(b.l - w / 2 - 2, b.r + w / 2 + 2); ys.push(b.t - h / 2 - 2, b.b + h / 2 + 2); }
+    for (const px of xs) for (const py of ys) {
+      if (px < w / 2 + 14 || px > v.w - w / 2 - 14 || py < h / 2 + 8 || py > v.h - h / 2 - 8 || hit(px, py)) continue;
+      const d = Math.abs(px - x) + Math.abs(py - y);
+      if (d < bd) { bd = d; best = [px, py]; }
+    }
+    return best || [x, y];
+  }
+
+  // A paper slip in screen pixels, wrapped, inside the canvas, never over a block. Returns { x, y, h }.
+  function slip(text, x, y, { size = 14, font = SHOW, weight = 400, tone = 'paper', max = 230, alpha = 1, above = false, fixed = false } = {}) {
     c.save(); c.globalAlpha = alpha;
     c.font = `${weight} ${size}px ${font}`; c.textAlign = 'center'; c.textBaseline = 'middle';
     max = Math.min(max, v.w - 44);
@@ -76,13 +92,14 @@ export function createView(canvas) {
     const w = Math.max(...lines.map((l) => c.measureText(l).width)) + 18, lh = size * 1.28, h = lines.length * lh + 9;
     if (above) y -= h / 2;
     x = Math.max(w / 2 + 14, Math.min(v.w - w / 2 - 14, x));
+    if (!fixed) [x, y] = clear(x, y, w, h);
     c.fillStyle = tone === 'red' ? C.red : tone === 'dark' ? C.key : C.light;
     c.strokeStyle = C.key; c.lineWidth = 2;
     c.beginPath(); c.rect(x - w / 2, y - h / 2, w, h); c.fill(); c.stroke();
     c.fillStyle = tone === 'paper' ? C.key : C.light;
     lines.forEach((l, i) => c.fillText(l, x, y - h / 2 + 5 + lh * (i + 0.5)));
     c.restore();
-    return h;
+    return { x, y, h };
   }
 
   v.draw = (s, { hud = true, labels = true } = {}) => {
@@ -122,21 +139,30 @@ export function createView(canvas) {
 
     if (labels) {
       const edge = h * 0.19 + 12;
+      const [px, py, pw] = panel(), wx = sx(s.x), wy = sy(s.y), catUp = b.on || nearEnd;
+      v.blocks = [{ l: wx - 24 * S, r: wx + 24 * S, t: wy - 38 * S, b: wy + 24 * S }];
+      if (hud) v.blocks.push({ l: px, r: px + pw, t: 0, b: py + 70 });
+      if (catUp) { const kx = sx(b.on ? b.x : 200 + s.half + 60), ky = sy(b.y - 40); v.blocks.push({ l: kx - 62 * S, r: kx + 96 * S, t: ky - 128 * S, b: ky + 6 * S }); }
       for (const i of shown) {
         const y = sy(i.y) - (i.r + 12) * S - 10;
         if (i.reveal < 0.5 || y < edge || (night && Math.hypot(i.x - s.x, i.y - s.y) > 210)) continue;
-        const nh = slip(i.name, sx(i.x), y, { size: 14, tone: i.touching ? 'red' : 'paper' });
-        if (i === tgt && i.pitch && !s.over) slip(i.pitch, sx(i.x), y - nh / 2 - 1, { size: 13, font: TEXT, weight: 600, max: 190, above: true });
+        const at = slip(i.name, sx(i.x), y, { size: 14, tone: i.touching ? 'red' : 'paper' });
+        if (i === tgt && i.pitch && !s.over) slip(i.pitch, at.x, at.y - at.h / 2 - 1, { size: 13, font: TEXT, weight: 600, max: 190, above: true });
       }
       if (b.on && v.bubble && !s.over) slip(v.bubble.text, sx(b.x), sy(b.y - 40) - 122 * S, { size: 15, max: 180, above: true });
       for (const q of v.words) slip(q.text, sx(q.x), sy(q.y) - q.age * 34, { size: q.big ? 17 : 14, tone: q.tone, max: 280, alpha: Math.min(1, (1.5 - q.age) * 3) });
       if (v.banner && !s.over && s.time < 4) {
-        const bh = slip(v.banner.title, w / 2, edge + 14, { size: 19, tone: 'dark', max: 320 });
+        const { h: bh } = slip(v.banner.title, w / 2, edge + 14, { size: 19, tone: 'dark', max: 320 });
         if (v.banner.text) slip(v.banner.text, w / 2, edge + 14 - bh / 2 + bh + 24, { size: 15, font: TEXT, weight: 600, max: 330 });
       }
       if (v.prompt && !s.over) prompt(v.prompt, sx(s.x), sy(s.y));
     }
     if (hud) bars(s);
+    if (hud && v.toast) {
+      // beside the jar on a wide screen, right under it on a phone
+      const [px, py, pw] = panel(), q = v.toast, beside = px + pw + 130 < w / 2 - 100 * S || w > 760;
+      slip(q.text, beside ? px + pw + 66 : px + pw - 52, beside ? py + 34 : py + 86, { size: 15, tone: q.tone, fixed: true, alpha: Math.min(1, (1.6 - q.age) * 4) });
+    }
     if (v.flying) {
       const f = v.flying, e = f.age * f.age, [jx, jy, jw] = jarBox();
       c.save(); c.scale(S, S);
@@ -183,11 +209,13 @@ export function createView(canvas) {
 
   // Teaching prompt under the walker: a key and what it does.
   function prompt(p, x, y) {
-    const by = Math.min(y + 58, v.h - 32), pulse = 1 + Math.sin(v.t * 9) * 0.07;
+    let by = Math.min(y + 58, v.h - 32);
+    const pulse = 1 + Math.sin(v.t * 9) * 0.07;
     c.save();
     c.font = `18px ${SHOW}`;
     const kw = p.key ? 44 : 0, w = c.measureText(p.text).width + kw + 28;
     x = Math.max(w / 2 + 12, Math.min(v.w - w / 2 - 12, x));
+    [x, by] = clear(x, by, w, 48);
     c.fillStyle = C.key; c.strokeStyle = C.light; c.lineWidth = 2;
     c.beginPath(); c.rect(x - w / 2, by - 24, w, 48); c.fill(); c.stroke();
     c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = C.light;
