@@ -125,7 +125,7 @@ await test('a player who won is never told they did not do it, and the cat says 
   };
   const denied = 'You hunted a good word and never emailed my professor.';
   const won = await day2(denied, { caught, parked: [], ignored: [], lost: false });
-  assert.equal(won.read, '"Find a good word" nearly had you. You did it anyway. Annoying.'); assert.match(won.sent, /They WON yesterday/);
+  assert.equal(won.read, '"Find a good word" nearly had you. You did it anyway. Annoying.'); assert.match(won.sent, /They WON yesterday/); assert.match(won.sent, /invent nothing else/);
   const lost = await day2(denied, { caught, parked: [], ignored: [], lost: true });
   assert.equal(lost.read, 'You hunted a good word and never emailed your professor.'); assert.match(lost.sent, /They LOST yesterday/);
   assert.equal((await day2('You forgot the email.', { caught: [], parked: [{ name: 'Gold pen', theme: 'money', move: 'wait' }], ignored: [], lost: false })).read, 'You parked "Gold pen" and walked on. Annoying.');
