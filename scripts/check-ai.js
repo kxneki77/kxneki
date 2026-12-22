@@ -93,6 +93,12 @@ await test('the useful idea is written apart and hides among the detours', async
   valid(set); assert.deepEqual(set.ideas.filter((i) => i.worth).map((i) => i.name), ['Write one line']);
   assert.notEqual(set.ideas[0].name, 'Write one line'); assert.equal(set.source, 'live');
 });
+await test('a long name keeps its verb and its thing', () => {
+  const name = (value) => { const raw = reply(); raw.ideas[0].name = value; return repairSet(raw, {}).set.ideas[0].name; };
+  assert.equal(name('Sign up for dental insurance'), 'Sign up for insurance');
+  assert.equal(name('Schedule a fake appointment'), 'Schedule fake appointment');
+  assert.equal(name('Rebuild the spreadsheet as an app'), 'Rebuild spreadsheet as app');
+});
 await test('a long pitch ends at a full clause', () => {
   const pitch = (value) => { const raw = reply(); raw.ideas[0].pitch = value; return repairSet(raw, {}).set.ideas[0].pitch; };
   assert.equal(pitch('Program a chatbot to generate vows, then admire its style?'), 'Program a chatbot to generate vows?');
