@@ -15,7 +15,7 @@ const unit = (k) => Math.max(0, Math.min(1, k));
 
 export function createView(canvas) {
   const c = canvas.getContext('2d');
-  const v = { w: 0, h: 0, S: 1, cam: 0, t: 0, touch: false, stride: 0, banner: null, prompt: null, day: 1, days: 0, score: 0, best: 0, menu: true };
+  const v = { w: 0, h: 0, S: 1, cam: 0, t: 0, touch: false, stride: 0, banner: null, prompt: null, day: 1, days: 0, score: 0, best: 0, beat: false, cheer: 0, bet: null, betFor: 0, menu: true };
   let dpr = 1;
 
   // The whole screen is one printed label. Wide: a panel, the path, a panel. Tall: a strip above the path.
@@ -91,8 +91,10 @@ export function createView(canvas) {
       pop(e.close ? { x: from.x, y: Math.min(from.y, at(s.x, s.y).y - 44 * v.S) } : from, `${e.close ? 'Close one! ' : ''}+${num(e.points)}`, (e.close ? 27 : 24) * big, e.close ? 'red' : 'gold');
       v.thump = 1;
     }
-    if (e.type === 'pass' && e.points) pop(at(i.x, i.y), `+${num(e.points)}`, 14 * big, 'quiet');
-    if (e.type === 'step') { v.trod = v.trod.slice(-5); v.trod.push({ x: e.x, y: e.y, age: 0 }); }
+    if (e.type === 'paw') { const p = at(s.x, s.y); pop({ x: p.x, y: p.y - 44 * v.S }, `+${num(e.points)}`, 27 * big, 'gold'); v.thump = 1; }
+    // clear of the thing it came from
+    if (e.type === 'pass' && e.points) { const p = at(i.x, i.y); pop({ x: p.x, y: p.y - (i.r + 12) * v.S }, `+${num(e.points)}`, 17 * big, 'quiet'); }
+    if (e.type === 'step') { v.trod = v.trod.slice(-5); v.trod.push({ x: e.x, y: e.y, n: s.steps.findIndex((p) => p.x === e.x && p.y === e.y), age: 0 }); }
     if (e.type === 'slip') v.tear = { mult: v.mult || 1, age: 0 };
     if (FX[e.type]) fx(FX[e.type], ...(i && e.type !== 'cold' && e.type !== 'gold' && e.type !== 'free' ? [i.x, i.y] : [s.x, s.y]));
     if (e.type === 'caught') { v.shake = 7; v.grab = { x: i.x, y: i.y, age: 0 }; }
@@ -114,6 +116,8 @@ export function createView(canvas) {
     v.mult = s.mult || 1;
     v.tally += (v.score + s.score - v.tally) * Math.min(1, dt * 12);
     v.thump = Math.max(0, v.thump - dt * 3.2);
+    v.cheer = Math.max(0, v.cheer - dt * 1.4);
+    if (v.betOn) v.betFor -= dt;
     if (v.tear && (v.tear.age += dt) > 0.75) v.tear = null;
     for (const p of v.pops) p.age += dt;
     for (const p of v.trod) p.age += dt;
@@ -217,7 +221,7 @@ export function createView(canvas) {
       if (Math.abs(turn) > Math.PI / 2) turn -= Math.sign(turn) * Math.PI;
     }
     c.save(); c.translate(x, y); c.rotate(turn); c.scale(1 - k * 0.45, 1 + k); c.rotate(-turn); c.translate(-x, -y);
-    art.drawWalker(c, { x, y, t: v.gait, pushing: s.pushing, heldBy: rope, caught, focus: s.focus });
+    art.drawWalker(c, { x, y, t: v.gait, pushing: s.pushing, heldBy: rope, caught, focus: s.focus, mult: s.mult });
     c.restore();
   }
 
@@ -245,34 +249,30 @@ export function createView(canvas) {
     c.restore();
   }
 
-  // The trail: stepping stones, each a point and a tick. One you tread on rings outwards and is gone.
-  function stones(s) {
-    c.save(); c.strokeStyle = C.key; c.lineJoin = 'round';
-    for (const p of s.steps || []) {
+  // The trail: stepping stones, each a point and a tick. art.js draws them, and the pop when one is trodden on.
+  function stones(s, put) {
+    for (const [n, p] of (s.steps || []).entries()) {
       if (p.got || p.y > v.cam + FAR * 0.92 || p.y < v.cam - 150 || (s.place === 'night' && Math.hypot(p.x - s.x, p.y - s.y) > 170)) continue;
-      const q = v.see(p.x, p.y);
-      c.fillStyle = C.key; c.beginPath(); c.ellipse(q.x, q.y + 2.5 * q.z, 11 * q.z, 7.5 * q.z, 0, 0, 6.29); c.fill();
-      c.fillStyle = C.light; c.beginPath(); c.ellipse(q.x, q.y, 9 * q.z, 5.6 * q.z, 0, 0, 6.29); c.fill();
+      put(p.x, p.y, () => art.drawStep(c, { x: 0, y: 0, n }));
     }
-    for (const p of v.trod) {
-      const q = v.see(p.x, p.y), k = calm.matches ? 0.3 : p.age / 0.35;
-      c.globalAlpha = 1 - p.age / 0.35; c.strokeStyle = C.light; c.lineWidth = 4 * (1 - k * 0.7); c.beginPath(); c.ellipse(q.x, q.y, 10 + 20 * k, 6 + 12 * k, 0, 0, 6.29); c.stroke();
-    }
-    c.restore();
+    for (const p of v.trod) put(p.x, p.y, () => art.drawStep(c, { x: 0, y: 0, n: p.n, age: p.age }));
   }
 
   // Score, best and the streak stamp: top right of a wide picture, under the tag on a tall one.
   function scoreboard(s) {
     const { play, wide } = v, big = wide ? 44 : 28, small = wide ? 17 : 13, st = wide ? 62 : 44, m = s.mult || 1;
-    const text = num(v.score + s.score - v.tally < 1 ? v.score + s.score : v.tally), best = v.best ? `Best ${num(v.best)}` : '';
+    const text = num(v.score + s.score - v.tally < 1 ? v.score + s.score : v.tally), best = v.beat ? 'New best' : v.best ? `Best ${num(v.best)}` : '';
     c.save(); c.textBaseline = 'middle'; c.textAlign = 'center';
     c.font = `600 ${small}px ${TEXT}`; const bw = best ? c.measureText(best).width : 0;
     c.font = `${big}px ${SHOW}`; const w = Math.max(c.measureText(text).width, bw, big * 1.3) + 22, h = big * 1.22 + (best ? small * 1.35 : 0) + 4;
     const low = wide && !document.getElementById('pads').hidden ? 44 : 0;
     const x = wide ? play.x + play.w - 14 - w : play.x + 16, y = play.y + (wide ? 14 + low : 44);
-    c.fillStyle = C.key; c.fillRect(x, y, w, h);
-    c.fillStyle = C.gold; c.fillText(text, x + w / 2, y + big * 0.66);
-    if (best) { c.font = `600 ${small}px ${TEXT}`; c.fillStyle = C.light; c.fillText(best, x + w / 2, y + h - small * 0.85); }
+    // past your best the box turns gold, with a jump
+    if (v.cheer > 0 && !calm.matches) { const k = 1 + 0.35 * v.cheer * v.cheer, ox = wide ? x + w : x; c.translate(ox, y); c.scale(k, k); c.translate(-ox, -y); }
+    if (v.beat) { c.fillStyle = C.key; c.fillRect(x - 3, y - 3, w + 6, h + 6); }
+    c.fillStyle = v.beat ? C.gold : C.key; c.fillRect(x, y, w, h);
+    c.fillStyle = v.beat ? C.key : C.gold; c.fillText(text, x + w / 2, y + big * 0.66);
+    if (best) { c.font = `600 ${small}px ${TEXT}`; c.fillStyle = v.beat ? C.key : C.light; c.fillText(best, x + w / 2, y + h - small * 0.85); }
     const cx = wide ? x - st / 2 - 12 : x + w + st / 2 + 10, cy = y + Math.max(h, st) / 2;
     if (s.mult) stamp(cx, cy, st, m, calm.matches ? 0 : v.thump);
     if (v.tear) torn(cx, cy, st);
@@ -340,7 +340,7 @@ export function createView(canvas) {
     c.translate(play.x, play.y);
     if (v.shake > 0) c.translate(Math.sin(t * 71) * v.shake * 0.5, Math.cos(t * 83) * v.shake * 0.5);
     c.scale(S, S);
-    art.drawWorld(c, { w: W, h: H, camY, t, scale: dpr * S, place: s.place, progress: s.y / s.length, light, pathX: W / 2, pathHalf: s.half });
+    art.drawWorld(c, { w: W, h: H, camY, t, scale: dpr * S, place: s.place, progress: s.y / s.length, light, pathX: W / 2, pathHalf: s.half, mult: s.over ? 1 : s.mult });
     speedLines(s);
     // the door stands where the road ends, in sight from the first step, and grows all the way
     const gate = v.see(200, hz ? Math.min(s.length + 14, v.cam + FAR) : s.length + 14), far = unit((s.length - v.cam - FAR) / (s.length - FAR));
@@ -358,7 +358,7 @@ export function createView(canvas) {
     if (night) art.drawLantern(c, { w: W, h: H, x: me.x, y: me.y, r: 130, t });
     door();
 
-    stones(s);
+    stones(s, put);
     const tgt = target(s), sight = hz ? FAR - 6 : H * (v.horizon - 0.17);
     const shown = s.ideas.filter((i) => (i.state === 'waiting' || i.state === 'awake') && i.y < v.cam + sight && i.y > v.cam - H * 0.4).sort((p, q) => q.y - p.y);
     let puller = null;
@@ -403,21 +403,26 @@ export function createView(canvas) {
       if (v.play.w) v.blocks.push({ l: v.play.x, r: v.play.x + 200, t: v.play.y, b: v.play.y + 44 }); // the AI tag's corner
       if (hand) v.blocks.push({ l: h2.at.x - 38 * S, r: h2.at.x + 38 * S, t: h2.at.y - 36 * S, b: h2.at.y + 46 * S });
       if (b.on) { const { x: kx, y: ky, z } = at(b.x, b.y - 40), k = CAT / 0.72 * z; v.blocks.push({ l: kx - 62 * S * k, r: kx + 96 * S * k, t: ky - 128 * S * k, b: ky + 6 * S }); }
+      if (!document.getElementById('pads').hidden) for (const l of [play.x, play.x + play.w - 112]) v.blocks.push({ l, r: l + 112, t: v.h - 122, b: v.h }); // under the thumbs
       if (pinned) slip(s.set.door, play.x + play.w / 2, pinY, { size: size + 4, max: 340, fixed: true });
       else v.blocks.push({ l: gateX - 92 * S * gate.z, r: gateX + 92 * S * gate.z, t: signTop, b: signTop + 80 * S * gate.z });
-      const goal = v.goal && !s.over && !v.prompt && s.time < 2.5, late = v.goal ? 2.5 : 0, bet = v.bet && !goal && !s.over && s.time < 3.5 + late;
+      const goal = v.goal && !s.over && !v.prompt && s.time < 2.5, banner = v.banner && v.banner.text && !s.over && s.time < 3.2, bet = v.betOn = !!(v.bet && v.betFor > 0 && !goal && !banner && !v.prompt && !s.over);
       // a short phone has one row above the door: the opening line has it until the first park
-      const short = !v.wide && play.h < 620, opening = short && (goal || bet) && !s.streak, line = play.y + (v.wide ? play.h * 0.11 : short ? 84 : play.h * (goal ? 0.19 : 0.215));
+      const short = !v.wide && play.h < 620, opening = short && (goal || bet || v.prompt) && !s.score, foot = short && !opening, line = play.y + (v.wide ? play.h * 0.11 : short ? 84 : play.h * (goal ? 0.19 : 0.215));
       if (hud && !v.menu && !opening) scoreboard(s);
       // most important first: each text moves off the ones before it
-      if (v.banner && v.banner.text && !s.over && s.time < 3.2) slip(v.banner.text, play.x + play.w / 2, play.y + play.h * 0.12, { size, max: 340 });
-      if (v.prompt && !s.over) prompt(v.prompt);
+      if (banner) slip(v.banner.text, play.x + play.w / 2, play.y + play.h * 0.12, { size, max: 340 });
+      if (v.prompt && !s.over) prompt(v.prompt, v.wide ? 0 : foot ? play.y + play.h - 139 : line);
       if (goal && (!short || opening)) slip(v.goal, play.x + play.w / 2, line, { size: v.wide ? 32 : 24, max: v.wide ? 310 : 240 });
-      else if (bet && (!short || opening)) slip(v.bet.text, play.x + play.w / 2, line, { size: v.wide ? 18 : 14, max: v.wide ? 400 : 430, head: v.bet.head });
+      else if (bet) slip(v.bet.text, play.x + play.w / 2, foot ? play.y + play.h - 150 : line, { size: v.wide ? 18 : 14, max: v.wide ? 400 : 430, head: v.bet.head });
       // only the two nearest ideas carry their names
-      const near = shown.filter((i) => i.reveal > 0.5 && at(i.x, i.y).z > 0.4 && !(night && Math.hypot(i.x - s.x, i.y - s.y) > 190))
+      const near = shown.filter((i) => i.reveal > 0.5 && (i.touching || i.y > s.y - 20) && at(i.x, i.y).z > 0.4 && !(night && Math.hypot(i.x - s.x, i.y - s.y) > 190))
         .sort((p, q) => Math.hypot(p.x - s.x, p.y - s.y) - Math.hypot(q.x - s.x, q.y - s.y)).slice(0, 2);
-      if (!s.over) for (const i of near) { const p = v.held && v.held.idea === i && v.held.at ? v.held.at : at(i.x, i.y); slip(i.name, p.x, p.y - (i.r + 10) * S * p.z - 12, { size, max: i.touching ? 260 : 230, tone: i.touching ? 'red' : 'paper', sub: i.touching ? i.pitch : '' }); }
+      if (!s.over) for (const i of near) {
+        // the nearest one makes its pitch as soon as it is in reach, unless a lesson is being read
+        const p = v.held && v.held.idea === i && v.held.at ? v.held.at : at(i.x, i.y), talks = i.touching || (i === near[0] && !v.prompt && !goal && !bet && Math.hypot(i.x - s.x, i.y - s.y) < 170);
+        slip(i.name, p.x, p.y - (i.r + 10) * S * p.z - 12, { size, max: talks ? 260 : 230, tone: i.touching ? 'red' : 'paper', sub: talks ? i.pitch : '', polite: !i.touching });
+      }
       if (b.on && v.bubble && !s.over) { const p = at(b.x, b.y - 40); slip(v.bubble.text, p.x, p.y - 122 * S * p.z * (CAT / 0.72), { size, max: 230, above: true }); }
       else if (b.holds && b.pitch && !s.over) { const p = at(b.x, b.y - 40); slip(b.name, p.x, p.y - 122 * S * p.z * (CAT / 0.72), { size, max: 260, tone: 'red', sub: b.pitch, above: true, polite: true }); }
       for (const q of v.words) slip(q.text, at(q.x, q.y).x, at(q.x, q.y).y, { size, tone: q.tone, max: 280, alpha: Math.min(1, (1.1 - q.age) * 6) });
@@ -491,22 +496,25 @@ export function createView(canvas) {
     else { c.fillStyle = C.red; c.beginPath(); c.rect(0, 0, w, h); c.rect(play.x, play.y, play.w, play.h); c.fill('evenodd'); }
   }
 
-  // Teaching prompt at the foot of the picture: a key and what it does.
-  function prompt(p) {
+  // Teaching prompt: the keys and what they do. At the foot of a wide picture, above the road on a tall one.
+  function prompt(p, up) {
     c.save();
     const pads = !document.getElementById('pads').hidden, size = v.wide ? 24 : v.play.w < 420 && p.text.length > 16 ? 17 : 20;
     c.font = `${size}px ${SHOW}`;
     // the thumb buttons already show the key
-    const kw = p.key && !pads ? 44 : 0, w = c.measureText(p.text).width + kw + 28, { play } = v, x = play.x + play.w / 2, by = play.y + play.h - (pads && play.w < w + 212 ? 139 : 34);
+    const keys = pads ? [] : p.keys, kw = keys.length ? 8 + keys.length * 37 : 0, w = c.measureText(p.text).width + kw + 28, { play } = v, x = play.x + play.w / 2, by = up || play.y + play.h - (pads && play.w < w + 212 ? 139 : 34);
     v.blocks.push({ l: x - w / 2, r: x + w / 2, t: by - 24, b: by + 24 });
     c.fillStyle = C.key; c.fillRect(x - w / 2, by - 24, w, 48);
     c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = C.light;
     c.fillText(p.text, x - w / 2 + kw + 14, by + 1);
-    if (kw) {
-      const down = v.t % 0.9 < 0.2 ? 3 : 0; // the key goes down, as yours should
-      c.fillStyle = C.yellow; c.fillRect(x - w / 2 + 12, by - 16 + down, 32, 32 - down);
-      c.fillStyle = C.key; c.textAlign = 'center'; c.fillText(p.key, x - w / 2 + 28, by + 1 + down);
-    }
+    keys.forEach((key, n) => {
+      const down = (v.t + n * 0.45) % 0.9 < 0.2 ? 3 : 0, kx = x - w / 2 + 28 + n * 37, ky = by + 1 + down; // the key goes down, as yours should
+      c.fillStyle = C.yellow; c.fillRect(kx - 16, by - 16 + down, 32, 32 - down);
+      c.fillStyle = C.key; c.textAlign = 'center';
+      if (key.length === 1) return c.fillText(key, kx, ky);
+      const q = key === 'left' ? -1 : 1;
+      c.beginPath(); c.moveTo(kx + 9 * q, ky); c.lineTo(kx - 6 * q, ky - 9); c.lineTo(kx - 6 * q, ky + 9); c.closePath(); c.fill();
+    });
     c.restore();
   }
   return v;

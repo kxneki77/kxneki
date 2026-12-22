@@ -116,10 +116,12 @@ h2 { font: 400 32px/1.12 var(--show); text-wrap: balance; overflow-wrap: anywher
 .far b { display: block; font-weight: 400; font-size: calc(var(--form-w) * .27); line-height: .9; margin-bottom: .1em; color: var(--gold); letter-spacing: -.02em; }
 .gap { font: 400 24px/1.2 var(--show); }
 .why { font-weight: 600; }
+.made { font-weight: 600; margin-top: -10px; }
 .ended .in:has(.far) { gap: clamp(8px, 2.4vh, 22px); }
 .ended .in:has(.far) h2 { font-size: clamp(19px, calc(var(--form-w) * .052), 30px); }
 .ended .changed { margin-bottom: -14px; }
 .points { display: flex; align-items: baseline; gap: 12px; }
+.points span { text-wrap: balance; }
 .points b { flex: none; overflow-wrap: normal; font: 400 64px/1 var(--show); color: var(--gold); }
 .menu .soft, .menu .read small { color: var(--paper); }
 .menu .big { background: var(--gold); color: var(--ink); }
@@ -136,7 +138,7 @@ h2 { font: 400 32px/1.12 var(--show); text-wrap: balance; overflow-wrap: anywher
   .menu .big { min-height: 54px; font-size: 20px; }
   .ended .in { gap: 16px; } .ended .read { font-size: 20px; } .points b { font-size: 42px; }
   .ended .in:has(.far) { gap: 12px; } .gap { font-size: 15px; } .why { font-size: 15px; } .lasted { display: none; } .far b { font-size: calc(var(--form-w) * .21); }
-  .file { font-size: 15px; gap: 1px; } .ended .in:has(.file) .read { font-size: 18px; min-height: calc(18px * 1.22 * 4 + 24px); } .ended .in:has(.file) { gap: 10px; } .ended .changed { margin-bottom: -8px; }
+  .made { font-size: 14px; margin-top: -6px; } .file { font-size: 15px; gap: 1px; } .ended .in:has(.file) .read { font-size: 18px; min-height: calc(18px * 1.22 * 4 + 24px); } .ended .in:has(.file) { gap: 10px; } .ended .changed { margin-bottom: -8px; }
   .ended h2 { font-size: 25px; } h2 { font-size: 25px; } .read { font-size: 20px; min-height: 76px; }
   .big { font-size: 19px; padding: 12px; min-height: 52px; }
   .field label { font-size: 17px; } .field input { padding: 10px 12px; font-size: 17px; }

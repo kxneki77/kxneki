@@ -1,11 +1,10 @@
 // Screens, input, the clock and the modes. The rules live in sim.js, the picture in view.js.
-import { createDay, DT, target } from './sim.js';
+import { createDay, DT, RULES, target } from './sim.js';
 import { createView } from './view.js';
 import { BUILT_IN, clean, askDay, askToday } from './sets.js';
 import * as sound from './sound.js';
 
 const $ = (id) => document.getElementById(id);
-const REAL = 4;
 const FIRST_WAIT = 6000, NEXT_WAIT = 13000, LATE = 14000, PATIENCE = 4000;
 const STAGES = ['27 Sep', '6 Oct', '11 Oct', '12 Oct', '13 Oct', '17 Oct', '23 Oct'];
 const MONTH_TASK = 'Talk to a customer';
@@ -28,6 +27,7 @@ const G = { screen: 'title', mode: null, task: '', day: 1, set: null, sim: null,
 const demo = createDay({ set: BUILT_IN, day: 1 });
 let frozen = false, slow = 1, hold = 0, acc = 0, last = 0, strideMark = 0, foot = false, primary = null, shownAt = 0;
 const learned = store.get('learned', {});
+if (learned.x) learned.steer = true; // whoever has parked an idea has steered to it
 let muted = store.get('muted', false);
 
 /* ---------- input: keys, buttons and the test hook all go through press and release ---------- */
@@ -108,7 +108,7 @@ for (const key of ['x', 'k']) {
 }
 
 /* ---------- the clock ---------- */
-const SOUND_FOR = { caught: 'caught', park: 'park', split: 'tap', slip: 'slip', pass: 'pass', step: 'stone', full: 'jarFull', cold: 'cold', gold: 'gold', push: 'push', tell: 'wave', win: 'win', lose: 'lose', nothing: 'tap', line: 'tap' };
+const SOUND_FOR = { caught: 'caught', park: 'park', split: 'tap', slip: 'slip', pass: 'pass', paw: 'paw', step: 'stone', full: 'jarFull', cold: 'cold', gold: 'gold', push: 'push', tell: 'wave', win: 'win', lose: 'lose', nothing: 'tap', line: 'tap' };
 
 function tick() {
   const s = G.sim;
@@ -116,16 +116,24 @@ function tick() {
     if (++G.overTicks === (s.over === 'won' ? 55 : 40)) endDay();
     return;
   }
-  s.step(readInput());
+  const input = readInput();
+  if (Math.abs(input.steer) > 0.3) G.steered += DT;
+  s.step(input);
   for (const e of s.events) {
     view.onEvent(e, s);
-    if (SOUND_FOR[e.type]) sound.play(SOUND_FOR[e.type], { streak: s.streak, close: e.close, n: e.n });
+    if (e.type === 'step') {
+      // stones one after another climb the scale, a gap starts it again
+      G.climb = s.time - G.trodAt < 1.2 ? G.climb + 1 : 0; G.trodAt = s.time;
+      if (G.steered > 0.15 && !(G.goalFor > 0)) learn('steer');
+    }
+    if (SOUND_FOR[e.type]) sound.play(SOUND_FOR[e.type], { streak: s.streak, close: e.close, n: G.climb });
     if (e.type === 'caught') hold = 0.06;
     if (e.type === 'park') hold = 0.04;
     if (e.type === 'boss') sound.music?.('neki');
-    if (e.type === 'park' || e.type === 'split') learn('x');
+    if (e.type === 'park' || e.type === 'split') { if (!learned.x) view.betFor = 3.5; learn('x'); }
   }
   s.events.length = 0;
+  if (view.best && !G.beat && G.score + s.score > view.best) { G.beat = view.beat = true; view.cheer = 1; sound.play('best'); }
   if (s.pushing) G.pushed += DT;
   if (!s.onPath) G.off += DT;
 }
@@ -163,7 +171,7 @@ function noises() {
   if (view.stride - strideMark > 24) { strideMark = view.stride; foot = !foot; sound.play('step', { alt: foot, pushing: s.pushing }); }
 }
 
-/* ---------- teaching: three moments, each once: the goal, X, K ---------- */
+/* ---------- teaching: one thing at a time, each once: the goal, steering, X, K, and what the flame is ---------- */
 let teachClock = 0;
 // Slow motion is a moment, not a state: one spell for each control in a day. Once begun it runs
 // out by the clock, whatever the player does; the prompt stays after it.
@@ -177,10 +185,18 @@ function teach(dt) {
   for (const k in spells) spells[k] += dt;
   if (!s.over) {
     const near = target(s), gap = near ? Math.hypot(near.x - s.x, near.y - s.y) : 1e9;
-    if (!learned.x) {
-      if (near && s.jar.length < 3 && (gap < 105 || s.touching)) { prompt = { key: 'X', text: 'Park it before it grabs you' }; pad = 'x'; want = slowed('x', 0.12); }
-    } else if (!learned.k && (s.pushing || s.touching || s.boss.on || Math.abs(s.px) > 40)) {
-      prompt = { key: 'K', text: 'Hold K to push' }; pad = 'k';
+    if (G.goalFor > 0) { G.goalFor -= dt; want = 0.4; if (G.goalFor <= 0) view.goal = ''; }
+    else if (!learned.x && near && s.jar.length < 3 && (gap < 105 || s.touching)) {
+      prompt = { keys: ['X'], text: 'Park it before it grabs you' }; pad = 'x'; want = slowed('x', 0.12);
+    } else if (!learned.steer && G.steerFor > 0) {
+      G.steerFor -= dt; want = slowed('steer', 0.6);
+      prompt = { keys: ['left', 'right'], text: view.touch ? 'Drag to steer onto the stones' : 'Steer onto the stones' };
+    } else if (!learned.flame && s.focus < 45) {
+      prompt = { keys: [], text: 'When the flame dies, so does the day' };
+      if ((teachClock += dt) > 2.6) learn('flame');
+    } else if (learned.x && !learned.k && !s.touching && !near && !s.boss.holds && !(view.bet && view.betFor > 0)) {
+      // only on a clear stretch: never a second order while something has hold of you
+      prompt = { keys: ['K'], text: 'Hold K to push' }; pad = 'k';
       if (s.pushing) { teachClock += dt; if (teachClock > 0.6) learn('k'); } else want = slowed('k', 0.3);
     }
   }
@@ -223,7 +239,7 @@ async function start(mode, { task, set, day } = {}) {
   const ticket = ++G.ticket;
   G.mode = mode;
   G.task = (mode === 'month' ? MONTH_TASK : (task || '').trim().length > 1 ? task : (mode === 'today' ? 'the thing you are avoiding' : EXAMPLES[0])).trim().slice(0, 60);
-  G.days = 0; G.score = 0; G.next = null; G.retry = null; G.late = null;
+  G.days = 0; G.score = 0; G.beat = false; G.next = null; G.retry = null; G.late = null;
   const first = mode === 'month' ? day || 1 : 1;
   if (set) return play(clean(set) || savedDay(mode, G.task, first), first);
   showLoading();
@@ -238,9 +254,10 @@ async function start(mode, { task, set, day } = {}) {
 
 function play(set, day) {
   G.set = set; G.day = day; G.overTicks = 0; G.screen = 'play';
-  G.sim = createDay({ set, day });
+  // on the first walk ever the first idea waits a little further on, so the goal and steering come first
+  G.sim = createDay({ set: learned.x || day > 1 ? set : later(set), day });
   if (!frozen) letGo();
-  G.pushed = 0; G.off = 0;
+  G.pushed = 0; G.off = 0; G.steered = 0; G.climb = 0; G.trodAt = -9; G.steerFor = 6; G.goalFor = learned.goal ? 0 : 2.2;
   acc = 0; slow = 1; hold = 0; teachClock = 0; spells = {}; strideMark = 0; parkNow = false;
   view.score = G.score;
   view.reset(G.sim);
@@ -248,10 +265,16 @@ function play(set, day) {
   view.best = G.mode === 'yours' ? store.get('top', 0) : 0;
   const [, effect] = PLACES[set.place];
   view.banner = { title: set.door, text: effect ? `${effect}.` : '' };
-  view.bet = bet(set, day);
+  view.bet = bet(set, day); view.betFor = learned.x ? 3.5 : 0;
+  view.beat = G.beat; view.cheer = 0;
   view.day = day; view.days = G.days;
   render();
   if (frozen) paint(0);
+}
+
+function later(set) {
+  const a = set.ideas[0].at, z = set.ideas.at(-1).at, to = Math.max(a, 0.15);
+  return z - to < 0.2 ? set : { ...set, ideas: set.ideas.map((i) => ({ ...i, at: to + (i.at - a) * (z - to) / (z - a) })) };
 }
 
 async function nextDay() {
@@ -266,7 +289,7 @@ function again() {
   G.ticket++;
   const same = (G.mode === 'yours' && G.retry) || G.late || (G.mode === 'yours' ? G.first : G.set);
   const day = G.mode === 'month' ? G.day : 1;
-  G.days = 0; G.score = 0; G.next = null; G.retry = null; G.late = null;
+  G.days = 0; G.score = 0; G.beat = false; G.next = null; G.retry = null; G.late = null;
   play(same, day);
 }
 
@@ -326,6 +349,9 @@ function button(cls, text, fn, note) {
   return b;
 }
 const lower = (t) => (/^[A-Z][a-z]/.test(t) || /^A /.test(t) ? t[0].toLowerCase() + t.slice(1) : t).replace(/[.!?\s]+$/, '');
+// the player's own words, said back to the player
+const YOURS = { my: 'your', mine: 'yours', me: 'you', myself: 'yourself', i: 'you', "i'm": "you're", "i've": "you've", "i'll": "you'll", "i'd": "you'd" };
+const yours = (t) => t.replace(/’/g, "'").replace(/\b(?:i'(?:m|ve|ll|d)|myself|mine|my|me|i)\b/gi, (w) => YOURS[w.toLowerCase()]);
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function showTitle() { G.ticket++; G.screen = 'title'; view.reset(demo); letGo(); render(); }
@@ -347,7 +373,7 @@ const readByAI = (set) => madeByAI(set) && set.source === 'live' && !STOCK.inclu
 function chrome() {
   const tag = $('tag'), on = (G.screen === 'play' || G.screen === 'end') && G.set;
   tag.hidden = !on;
-  if (on) tag.textContent = !madeByAI(G.set) ? 'built-in set' : G.set.source === 'live' ? `live AI${G.set.model ? ` · ${G.set.model}` : ''}` : 'saved AI';
+  if (on) tag.textContent = !madeByAI(G.set) ? 'built-in set' : G.set.source === 'live' ? `live AI${G.set.model ? ` · ${G.set.model}` : ''}` : /^claude/.test(G.set.model) ? 'saved set · words by Claude' : 'saved AI';
   $('btn-menu').hidden = G.screen === 'title';
   $('pads').hidden = !(playing() && view.touch);
   document.body.classList.toggle('playing', playing());
@@ -390,7 +416,7 @@ function titleCard() {
 }
 
 function loadingCard() {
-  const what = G.mode === 'today' ? 'today\'s ideas' : `better things to do than “${lower(G.task)}”`;
+  const what = G.mode === 'today' ? 'today\'s ideas' : `better things to do than “${yours(lower(G.task))}”`;
   card(el('h2', '', `The cat is inventing ${what}…`));
 }
 
@@ -406,7 +432,7 @@ function monthCard() {
     el('div', 'stages', ...STAGES.map((d, i) => {
       const n = i + 1, ok = done.includes(n);
       const b = button(`plain${ok ? ' done' : ''}`, '', () => go(n));
-      b.replaceChildren(d, el('span', '', ok ? 'You kept walking' : 'I switched'), el('span', '', ok ? 'Again' : 'Play'));
+      b.replaceChildren(d, el('span', '', PLACES[savedDay('month', MONTH_TASK, n).place][0]), el('span', '', ok ? 'You kept walking' : 'Play'));
       return b;
     })),
   );
@@ -423,10 +449,12 @@ function most(items, weight) {
   for (const i of items) if (THEME[i.theme]) sums[i.theme] = (sums[i.theme] || 0) + weight(i);
   return Object.keys(sums).sort((a, b) => sums[b] - sums[a] || a.localeCompare(b))[0];
 }
-const fallsFor = () => most(G.sim.history().caught, (i) => i.ms + 300);
+// a brush is not a fall, and neither is the honest small step
+const good = (name) => G.sim.ideas.some((i) => i.name === name && i.worth);
+const fallsFor = () => most(G.sim.history().caught.filter((i) => i.ms >= 1000 && !good(i.name)), (i) => i.ms + 300);
 function fileBlock() {
   const { caught, ignored } = G.sim.history(), fall = fallsFor();
-  const past = most(ignored.filter((i) => !caught.some((k) => k.theme === i.theme)), () => 1);
+  const past = most(ignored.filter((i) => !good(i.name) && !caught.some((k) => k.theme === i.theme)), () => 1);
   const row = (name, what) => el('p', '', el('span', '', name), ' ', el('b', '', what));
   const next = row(`So on day ${G.day + 1},`, `3 of 7 ideas are about ${THEME[fall] || ''}`);
   next.id = 'next-count'; next.style.visibility = 'hidden'; // its room is kept, so the button stays put
@@ -447,10 +475,10 @@ function showRead(set) {
 
 function shareText() {
   const s = G.sim, won = s.over === 'won', url = location.origin;
-  const thing = s.by ? ` I started “${s.by.name}” instead.` : '';
+  const thing = s.by && s.over === 'switched' ? ` I started “${s.by.name}” instead.` : '';
   if (G.mode === 'today') return `kxneki, ${G.set.date || today()}: ${won ? `I reached the door with ${s.score} points.` : `I did not reach the door.${thing}`} Streak: ${plural(streakNow(), 'day')}. ${url}`;
   if (G.mode === 'month') return `kxneki, ${STAGES[G.day - 1]}: ${won ? 'a new idea won on the real day. This time I kept walking.' : `same as the real day.${thing}`} ${url}`;
-  return `I lasted ${plural(G.days, 'day')} on “${lower(G.task)}”.${won ? '' : thing} The real number to beat is ${REAL}. ${url}`;
+  return `I lasted ${plural(G.days, 'day')} on “${lower(G.task)}”.${won ? '' : thing} ${num(G.score)} points. ${url}`;
 }
 async function copyShare(b) {
   const text = shareText();
@@ -468,28 +496,41 @@ const num = (n) => Math.round(n).toLocaleString('en-US');
 const seconds = (n) => { const r = Math.max(1, Math.round(n)); return `${r} second${r === 1 ? '' : 's'}`; };
 function winNote(s) {
   const best = G.top && G.score > G.top ? 'New best' : G.top ? `Best ${num(G.top)}` : '';
-  return [G.day > 1 ? `points today, ${num(G.score)} in all` : 'points', best].filter(Boolean).join('. ') + '.';
+  return [G.day > 1 ? `points today, ${num(G.score)} in all` : 'points', best].filter(Boolean).join('. ');
+}
+// where the points came from (the same sums as the end of step in sim.js)
+function madeOf(s) {
+  const door = RULES.win, time = Math.floor(s.total - s.time) * RULES.perSecond;
+  return el('p', 'made', `The road ${num(s.score - door - time)}, the door ${num(door)}, daylight left ${num(time)}`);
 }
 // Why this walk ended and what to do about it. Every line is read off the run.
 function lesson(s) {
   if (s.over === 'sunset') {
     if (s.y >= s.length) return 'You were beside the door, not at it. Steer to the middle.';
-    if (s.held > 3) return `Ideas held you for ${seconds(s.held)}. Park them with X.`;
+    // an idea is named only if it is what really cost the time
+    if (s.held > 3 && s.held >= G.off) return s.by && s.by.touchMs > 3000 ? `“${s.by.name}” held you for ${seconds(s.by.touchMs / 1000)}. Park it with X.` : `Ideas held you for ${seconds(s.held)}. Park them with X.`;
     if (G.off > 2) return `You were off the path for ${seconds(G.off)}. It is slower there.`;
-    if (G.pushed < 0.5) return 'The sun went down first. Hold K to go faster.';
-    return 'The sun went down first. Ideas parked in a row make you faster.';
+    if (G.pushed < 0.5) return 'Hold K to go faster.';
+    return 'Park ideas in a row to go faster.';
   }
-  if (!s.touching) return 'The paw was down. Push with K when it lifts.';
+  if (!s.touching) return 'The paw put your flame out. Push with K when it lifts.';
   const ms = (s.touching.hold ?? s.touching.touchMs) / 1000;
   if (s.jar.length >= 3) return 'Your drawer was full. Steer clear until something goes cold.';
-  if (!s.usedX) return `It held on for ${seconds(ms)}. Press X to park it.`;
-  if (ms < 1 && G.pushed > 2) return 'Pushing with K had used up your focus. Push in short bursts.';
-  return `It held on for ${seconds(ms)}. Press X sooner.`;
+  if (!s.usedX) return 'It held you until your flame went out. Press X to park it.';
+  if (ms < 1 && G.pushed > 2) return 'Pushing with K burned your flame down. Push in short bursts.';
+  return 'It held you until your flame went out. Press X sooner.';
+}
+// how near the door was: in steps once it stings, before that as a share of the road
+function nearness(s) {
+  const part = s.y / s.length;
+  if (part < 0.9) return [`${Math.floor(part * 100)}%`, ' of the way to the door'];
+  const n = Math.max(1, Math.ceil(Math.max(s.length - s.y, Math.abs(s.x - 200) - 40) / 10));
+  return [String(n), ` step${n === 1 ? '' : 's'} from the door`];
 }
 function endCard() {
-  const s = G.sim, won = s.over === 'won', by = s.by && s.by.name;
+  const s = G.sim, won = s.over === 'won', by = s.over === 'switched' && s.by && s.by.name;
   const extras = el('div', 'row', button('plain', 'Share', copyShare), G.mode === 'month' ? button('plain', 'All days', () => { G.screen = 'month'; render(); }) : button('plain', 'Menu', showTitle));
-  const task = lower(G.task);
+  const task = yours(lower(G.task));
   const lostLine = by ? `You didn't ${task}. You started “${by}”.` : `You didn't ${task}. The sun went down first.`;
   const lostToday = G.set.task ? lostLine : `The door stayed shut. ${by ? `You started “${by}”.` : 'The sun went down first.'}`;
   const why = lesson(s);
@@ -497,7 +538,7 @@ function endCard() {
 
   if (G.mode === 'yours' && won) {
     primary = nextDay;
-    card(el('h2', 'huge', `Day ${G.day} done`), readBlock(), fileBlock(), points(num(s.score), winNote(s)), button('big', `Walk day ${G.day + 1}`, nextDay));
+    card(el('h2', 'huge', `Day ${G.day} done`), readBlock(), fileBlock(), points(num(s.score), winNote(s)), madeOf(s), button('big', `Walk day ${G.day + 1}`, nextDay));
     if (G.next.set) showRead(G.next.set);
     return;
   }
@@ -516,22 +557,22 @@ function endCard() {
     const t = store.get('today', {});
     card(
       el('h2', won ? 'huge' : '', won ? 'Today is done' : lostToday),
-      points(s.score, `points, best today ${t.top}`),
+      points(num(s.score), `points, best today ${num(t.top)}`),
       el('p', 'read', `${plural(t.streak, 'day')} in a row`, el('small', '', 'A new door opens at midnight, India time.')),
       button('big', 'Walk it again', again), extras);
     return;
   }
-  const beat = G.days > REAL ? 'You beat my real number.' : G.days === REAL ? 'Exactly my real number.' : `My real number is ${REAL}.`;
-  const short = G.top - G.score, best = !G.top ? '' : short < 0 ? `New best: ${num(G.score)} points` : short ? `${num(short)} point${short === 1 ? '' : 's'} short of your best` : 'Level with your best';
+  const short = G.top - G.score, best = !G.top ? '' : short < 0 ? '. New best' : short ? `. ${num(short)} short of your best` : '. Level with your best';
+  const [far, rest] = nearness(s);
   const changed = el('p', 'soft changed', 'The cat has changed the road for you.');
   changed.id = 'changed'; changed.style.visibility = G.retry?.after ? '' : 'hidden';
   card(
     el('h2', '', lostLine),
-    el('p', 'far', el('b', '', `${Math.min(99, Math.floor((s.y / s.length) * 100))}%`), ' of the way to the door'),
-    best ? el('p', 'gap', best) : null,
+    el('p', 'far', el('b', '', far), rest),
+    el('p', 'gap', `${num(G.score)} points${best}`),
     el('p', 'why', lesson(s)),
-    G.days ? el('p', 'soft lasted', `You lasted ${plural(G.days, 'day')}. ${beat}`) : null,
-    changed, button('big', 'Go again', again), extras);
+    G.days ? el('p', 'soft lasted', `You lasted ${plural(G.days, 'day')}.`) : null,
+    changed, button('big', G.day > 1 ? 'Go again from day 1' : 'Go again', again), extras);
 }
 
 /* ---------- page buttons and start-up ---------- */
