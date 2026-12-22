@@ -28,7 +28,7 @@ Fixed step of 60 updates a second. World width is 400 units, path centre x = 200
 | Steer | Left/right arrows or A/D, or drag on a phone. 170 units/s sideways |
 | Focus | 0 to 100, starts at 100. Refills 6/s on the path when no idea is touching you |
 | Pull | An idea within 170 units drags you toward it. Force grows with its pull (1 to 5) and with closeness, and is 1.0x at the start of the path, rising to 1.8x near the door (the real problem: the pull is worst just before the hard step). Each later day adds 10% |
-| Caught | While an idea touches you it holds you to 40% speed (80% while pushing) and drains 34 focus/s |
+| Caught | While an idea touches you it holds you to 40% speed (80% while pushing) and drains 34 focus/s. On day 1 it drains only 8 until the first idea is parked, so a new player has time to learn X |
 | K, keep going | Hold. Speed x1.8 and pull halved. Costs 14 focus/s and stops by itself at 5 focus |
 | X, park it | Puts the nearest idea within 130 units into the jar. 0.5 s between uses |
 | Jar | 3 slots. An idea cools for 14 seconds, shown as "14 days" counting down. With 3 cooling, X does nothing but shake the jar |
