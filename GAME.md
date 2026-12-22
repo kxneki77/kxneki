@@ -185,11 +185,11 @@ The answer is always a playable set with status 200, unless the request itself i
 | `boss.lines` | 3 lines of up to 40 characters |
 | `boss.rhythm` | `steady`, `double` or `stutter` |
 
-The AI writes the words, the theme, the move, the strength and the shape. Code chooses the place, the side, the size and the spacing. The server checks and repairs every field, and the browser checks again.
+The AI writes the words, the theme, the move, the strength and the shape. Code chooses the place, the side, the size and the spacing, and swaps the shape when another one fits the idea's name better. The server checks and repairs every field, and the browser checks again.
 
 **How ideas move.** `wait` stays put. `chase` comes after you. `orbit` circles you. `zigzag` crosses the road. `sneak` is faint until you are close, then rushes. `split` becomes two smaller ones the first time you park it, and that first press takes no place in the matchbox.
 
-**What the tag says.** `live AI` with the model's name, `saved AI`, or `built-in set` for one written by hand. A saved set is never shown as live. The 24 saved sets started as live ones: the moves, strengths and timings are the game AI's own. Claude then rewrote the words, objects and theme labels, and is named as their `model`. The three example tasks on the title screen always start with a saved day, to spare the free quota.
+**What the tag says.** `live AI` with the name of the model that wrote it, a tag that says the set is saved, or `built-in set` for one written by hand. A saved set is never shown as live. In the 24 saved sets the game's AI chose the moves and strengths. Claude rewrote the names, pitches, bets and cat lines, and set the objects and theme labels. A saved set is used only when no live one arrives in time, or when one visitor asks for more than 12 a minute.
 
 ## Test hook
 

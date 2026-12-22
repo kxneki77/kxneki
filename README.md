@@ -54,18 +54,16 @@ It writes the road you are about to walk. Here is what Qwen wrote for "Email my 
 
 It is told your task, the day, whether you won and that short list. Nothing else about you.
 
-**To see it live, type your own task.** The three example buttons start with a saved day, so they do not use up the free AI quota.
-
 ### When a model is out of quota
 
 The game runs on free AI plans, so this does happen.
 
 1. `qwen3.8-27b` on Groq goes first, because it writes the funnier cat. Then `gpt-oss-120b` and `gpt-oss-20b`, also on Groq, then Google's `gemini-helium`. OpenRouter is one more step when its key is set.
 2. A model that says "too many requests" is left alone for a while, and the next one answers.
-3. If nobody answers within 12 seconds, you get one of 24 saved sets. The game's AI made them earlier and set how every idea moves and pulls. Claude then rewrote the words.
+3. If nobody answers within 12 seconds, you get one of 24 saved sets. In those, the game's AI chose how each idea moves and how hard it pulls. Claude rewrote the names, pitches, bets and cat lines, and set the objects and theme labels.
 4. Your browser waits 6 seconds at most for the first day, then starts you on a saved one. A live answer that comes later is kept for your next go.
 
-While you play, the corner of the screen says which you got: `live AI` with the model's name, `saved AI`, or `built-in set` for one written by hand.
+While you play, the corner of the screen says which you got. `live AI` comes with the name of the model that wrote it. A saved set says it is saved, and `built-in set` means one written by hand.
 
 ### Keeping it fair and kind
 
