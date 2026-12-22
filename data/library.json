@@ -1785,111 +1785,6 @@
     "pull": 5
    }
   },
-  "yours:call dentist:1": {
-   "source": "saved",
-   "model": "qwen3.8-27b",
-   "ok": true,
-   "door": "CALL THE DENTIST",
-   "read": "You will inspect your teeth too long before calling. I know the look.",
-   "place": "lane",
-   "ideas": [
-    {
-     "name": "Inspect my teeth",
-     "pitch": "Just one mirror check. No phone.",
-     "theme": "comfort",
-     "move": "sneak",
-     "pull": 2,
-     "size": 2,
-     "shape": "box",
-     "worth": false,
-     "at": 0.06,
-     "side": "left"
-    },
-    {
-     "name": "Say one sentence",
-     "pitch": "Just book the chair. No details.",
-     "theme": "comfort",
-     "move": "wait",
-     "pull": 2,
-     "size": 2,
-     "shape": "book",
-     "worth": true,
-     "at": 0.17,
-     "side": "right"
-    },
-    {
-     "name": "Rank my gum bleed",
-     "pitch": "Mild or severe? Need a scale.",
-     "theme": "comfort",
-     "move": "orbit",
-     "pull": 2,
-     "size": 3,
-     "shape": "bird",
-     "worth": false,
-     "at": 0.27,
-     "side": "right"
-    },
-    {
-     "name": "Ask the shop about",
-     "pitch": "They always have dental vouchers.",
-     "theme": "people",
-     "move": "chase",
-     "pull": 2,
-     "size": 2,
-     "shape": "gem",
-     "worth": false,
-     "at": 0.41,
-     "side": "left"
-    },
-    {
-     "name": "Design a tooth crest",
-     "pitch": "My family's last tooth needs a flag.",
-     "theme": "fame",
-     "move": "zigzag",
-     "pull": 2,
-     "size": 3,
-     "shape": "kite",
-     "worth": false,
-     "at": 0.5,
-     "side": "right"
-    },
-    {
-     "name": "Count my fillings",
-     "pitch": "Seven? Maybe nine? Need a list.",
-     "theme": "newness",
-     "move": "sneak",
-     "pull": 3,
-     "size": 2,
-     "shape": "lantern",
-     "worth": false,
-     "at": 0.63,
-     "side": "left"
-    },
-    {
-     "name": "Buy a gold cap",
-     "pitch": "For the one I will lose soon.",
-     "theme": "newness",
-     "move": "zigzag",
-     "pull": 3,
-     "size": 3,
-     "shape": "phone",
-     "worth": false,
-     "at": 0.74,
-     "side": "left"
-    }
-   ],
-   "boss": {
-    "name": "Be the Tooth Legend",
-    "pitch": "Only tooth legends skip the dentist.",
-    "lines": [
-     "Sit. Gums bleed quietly out here.",
-     "The chair is cold. I am not.",
-     "Stay. I will hold your cheek."
-    ],
-    "rhythm": "double",
-    "pull": 3
-   }
-  },
   "month:talk customer:2": {
    "source": "saved",
    "model": "qwen3.8-27b",
@@ -2518,6 +2413,111 @@
     ],
     "rhythm": "steady",
     "pull": 5
+   }
+  },
+  "yours:call dentist:1": {
+   "source": "saved",
+   "model": "qwen3.8-27b",
+   "ok": true,
+   "door": "CALL THE DENTIST",
+   "read": "You will drown in brochures before you hear a beep.",
+   "place": "lane",
+   "ideas": [
+    {
+     "name": "Check my insurance",
+     "pitch": "I need to know the exact cost first.",
+     "theme": "money",
+     "move": "sneak",
+     "pull": 2,
+     "size": 3,
+     "shape": "phone",
+     "worth": false,
+     "at": 0.06,
+     "side": "left"
+    },
+    {
+     "name": "Sort my symptoms",
+     "pitch": "I must list every ache in order.",
+     "theme": "tools",
+     "move": "orbit",
+     "pull": 2,
+     "size": 2,
+     "shape": "box",
+     "worth": false,
+     "at": 0.17,
+     "side": "right"
+    },
+    {
+     "name": "Dial the number only",
+     "pitch": "You can hang up before they answer.",
+     "theme": "comfort",
+     "move": "wait",
+     "pull": 2,
+     "size": 2,
+     "shape": "lantern",
+     "worth": true,
+     "at": 0.27,
+     "side": "right"
+    },
+    {
+     "name": "Research local dentists",
+     "pitch": "This one claims to have a spa.",
+     "theme": "newness",
+     "move": "zigzag",
+     "pull": 2,
+     "size": 3,
+     "shape": "rocket",
+     "worth": false,
+     "at": 0.41,
+     "side": "left"
+    },
+    {
+     "name": "Ask if it hurts",
+     "pitch": "Mum says they are in dental agony.",
+     "theme": "people",
+     "move": "chase",
+     "pull": 2,
+     "size": 3,
+     "shape": "bird",
+     "worth": false,
+     "at": 0.5,
+     "side": "right"
+    },
+    {
+     "name": "Plan my brushing",
+     "pitch": "They will judge my technique again.",
+     "theme": "fame",
+     "move": "orbit",
+     "pull": 3,
+     "size": 2,
+     "shape": "fruit",
+     "worth": false,
+     "at": 0.63,
+     "side": "left"
+    },
+    {
+     "name": "Clean my phone",
+     "pitch": "It is sticky from last Tuesday.",
+     "theme": "comfort",
+     "move": "sneak",
+     "pull": 3,
+     "size": 3,
+     "shape": "kite",
+     "worth": false,
+     "at": 0.74,
+     "side": "left"
+    }
+   ],
+   "boss": {
+    "name": "Build a dental clinic",
+    "pitch": "I will just need a proper mirror first.",
+    "lines": [
+     "Sit. The waiting room is a trap.",
+     "Stay. Your tooth is a little bored.",
+     "One more look. I will not tell."
+    ],
+    "rhythm": "steady",
+    "pull": 3
    }
   }
  }
