@@ -4,7 +4,7 @@ export const DT = 1 / 60;
 export const RULES = {
   length: 2400, centre: 200, dayTime: 50, walk: 60, offPath: 0.4, steer: 170,
   half: 46, halfStep: 2, halfMin: 28,
-  focus: 100, refill: 6, drain: 34, stuck: 0.4,
+  focus: 100, refill: 6, drain: 34, drainFirst: 8, stuck: 0.4,
   pullRange: 170, pullForce: 26, pullCap: 150, rampTo: 1.8, dayGrowth: 0.1,
   kSpeed: 1.8, kPull: 0.5, kCost: 14, kFloor: 5,
   parkRange: 130, parkEvery: 0.5, jar: 3, cool: 14,
@@ -41,7 +41,7 @@ export function createDay({ set, day = 1 }) {
     total: R.dayTime + (stairs ? 5 : 0), time: 0,
     walk: R.walk * (stairs ? 0.9 : 1),
     x: R.centre, y: 0, vx: 0, vy: 0, px: 0, py: 0, // px,py: how hard you are being dragged
-    focus: R.focus, onPath: true, pushing: false, winded: false, touching: null,
+    focus: R.focus, onPath: true, usedX: false, pushing: false, winded: false, touching: null,
     ideas: [], jar: [], parkWait: 0, score: 0, over: null, by: null,
     boss: { ...set.boss, on: false, x: R.centre, y: R.length - 40, side: 1, spot: 0, beat: 0, wave: 0, tell: 0, line: '', t: 0 },
     stats: { cold: 0, gold: 0, parked: 0 },
@@ -202,6 +202,7 @@ function park(s) {
   if (!i) { s.events.push({ type: 'nothing', boss: s.boss.on }); return; }
   if (s.jar.length >= R.jar) { s.parkWait = 0.25; s.events.push({ type: 'full' }); return; }
   s.parkWait = R.parkEvery;
+  s.usedX = true;
   if (i.move === 'split' && !i.child) {
     i.state = 'parked';
     for (const dir of [-1, 1]) {
@@ -255,7 +256,8 @@ function step(s, input) {
   s.vy = Math.max(v * 0.35, v + dragY);
   s.y = Math.min(s.length, s.y + s.vy * DT);
 
-  if (touch) s.focus -= R.drain * DT;
+  // on day 1 an idea is gentle until you have used X once
+  if (touch) s.focus -= (s.day === 1 && !s.usedX ? R.drainFirst : R.drain) * DT;
   if (push) s.focus = Math.max(Math.min(s.focus, R.kFloor), s.focus - R.kCost * DT);
   else if (!touch && s.onPath && !(b.on && b.wave)) s.focus += R.refill * DT;
   s.focus = clamp(s.focus, 0, R.focus);

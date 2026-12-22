@@ -171,8 +171,8 @@ function teach(dt) {
   if (!s.over && G.day === 1) {
     const near = target(s), off = s.x - 200;
     if (!learned.steer && (held.left || held.right || held.drag) && Math.abs(off) < 30) { teachClock += dt; if (teachClock > 0.25) learn('steer'); }
-    if (!learned.x && s.time > 1.3 && near && s.jar.length < 3) {
-      prompt = { key: 'X', text: 'Park this idea' }; pad = 'x';
+    if ((!learned.x || (s.touching && !s.usedX)) && s.time > 1.3 && near && s.jar.length < 3) {
+      prompt = { key: 'X', text: t ? 'Tap X to park it' : 'Press X to park it' }; pad = 'x';
       teachClock += dt; want = teachClock < 6 ? 0.12 : 0.6;
     } else if (learned.x && !learned.k && (s.y > 420 || Math.abs(s.px) > 40)) {
       prompt = { key: 'K', text: 'Hold to keep going' }; pad = 'k';
