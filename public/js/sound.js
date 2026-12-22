@@ -1,0 +1,63 @@
+// kxneki sound: wood, paper, one small bell and a drum. Web Audio only, no files.
+let ac = null, out = null, noise = null, muted = false, drone = null;
+const last = Object.create(null);
+const LEVEL = 0.34;
+
+export function unlock() {
+  if (!ac) {
+    const AC = globalThis.AudioContext || globalThis.webkitAudioContext; if (!AC) return;
+    try { ac = new AC(); } catch { return; }
+    out = ac.createGain(); out.gain.value = muted ? 0 : LEVEL;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6200; // soft top end, like a small wooden room
+    const cp = ac.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; cp.attack.value = 0.002; cp.release.value = 0.12;
+    out.connect(lp).connect(cp).connect(ac.destination);
+    noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0);
+    let s = 1234567; for (let i = 0; i < d.length; i++) { s = (Math.imul(s, 1103515245) + 12345) | 0; d[i] = ((s >>> 8) & 0xffff) / 32768 - 1; }
+  }
+  if (ac.state === 'suspended') ac.resume().catch(() => {});
+}
+export function setMuted(m) { muted = !!m; if (out) out.gain.setTargetAtTime(muted ? 0 : LEVEL, ac.currentTime, 0.015); }
+
+function env(t, g, a, d) { const n = ac.createGain(); n.gain.setValueAtTime(0.0001, t); n.gain.exponentialRampToValueAtTime(g, t + a); n.gain.exponentialRampToValueAtTime(0.0001, t + a + d); n.connect(out); return n; }
+function osc(type, f, t, dur, dest, f2, glide) { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + (glide || dur)); o.connect(dest); o.start(t); o.stop(t + dur + 0.05); return o; }
+function hiss(t, dur, type, f, q, g, f2, a = 0.002) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(); s.buffer = noise; b.type = type; b.frequency.setValueAtTime(f, t); if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + dur); b.Q.value = q; s.connect(b).connect(env(t, g, a, dur)); s.start(t, (t * 7.3) % 0.5); s.stop(t + dur + a + 0.05); }
+function wood(t, f, g = 0.5, d = 0.07) { osc('sine', f * 1.08, t, d + 0.05, env(t, g, 0.001, d), f, 0.02); osc('sine', f * 2.42, t, 0.05, env(t, g * 0.35, 0.001, 0.03)); hiss(t, 0.012, 'bandpass', f * 3, 2, g * 0.5); }
+function bell(t, f, g = 0.22, d = 1.1) { osc('sine', f, t, d, env(t, g, 0.002, d)); osc('sine', f * 2.76, t, d * 0.5, env(t, g * 0.42, 0.001, d * 0.45)); osc('sine', f * 5.4, t, 0.2, env(t, g * 0.18, 0.001, 0.14)); }
+function drum(t, f = 62, g = 0.9, d = 0.42) { osc('sine', f * 2.1, t, d + 0.05, env(t, g, 0.002, d), f, 0.09); hiss(t, 0.05, 'lowpass', 700, 0.5, g * 0.4); }
+function paper(t, d = 0.16, g = 0.22) { hiss(t, d * 0.45, 'bandpass', 2600, 0.8, g, 3800, 0.01); hiss(t + d * 0.4, d * 0.6, 'bandpass', 3400, 0.9, g * 0.8, 1500, 0.01); }
+
+// A held tone that rises. Feed it every frame; it fades by itself when you stop.
+function tension(k, level) {
+  const t = ac.currentTime;
+  if (!drone) {
+    const g = ac.createGain(), lp = ac.createBiquadFilter(), a = ac.createOscillator(), b = ac.createOscillator(); g.gain.value = 0.0001; lp.type = 'lowpass'; lp.Q.value = 3; a.type = 'triangle'; b.type = 'triangle';
+    a.connect(lp); b.connect(lp); lp.connect(g).connect(out); a.start(); b.start(); drone = { g, lp, a, b };
+  }
+  const f = 98 * Math.pow(2, k * 1.0); drone.a.frequency.setTargetAtTime(f, t, 0.08); drone.b.frequency.setTargetAtTime(f * (1.006 + k * 0.05), t, 0.08); drone.lp.frequency.setTargetAtTime(260 + k * 900, t, 0.08);
+  const p = drone.g.gain; p.cancelScheduledValues(t); p.setTargetAtTime(level, t, 0.06); p.setTargetAtTime(0.0001, t + 0.18, 0.12);
+}
+
+const GAP = { step: 0.09, caught: 0.16, jarFull: 0.15, wave: 0.1, push: 0.12, tap: 0.04 };
+const PENTA = [392, 440, 523, 587, 698, 784];
+const VOICE = {
+  step(t, o) { wood(t, (o.alt ? 310 : 270) * (o.pushing ? 1.12 : 1), o.pushing ? 0.2 : 0.12, 0.035); },
+  pull(t, o) { tension(Math.min(1, Math.max(0, o.progress ?? 0)), 0.05 + 0.16 * Math.min(1, o.force ?? 0.5)); },
+  caught(t) { drum(t, 82, 0.5, 0.14); wood(t + 0.02, 208, 0.35, 0.06); },
+  park(t) { paper(t, 0.14, 0.26); wood(t + 0.1, 520, 0.5, 0.06); wood(t + 0.17, 780, 0.38, 0.06); },
+  jarFull(t) { wood(t, 240, 0.45, 0.05); wood(t + 0.06, 225, 0.4, 0.05); wood(t + 0.12, 240, 0.32, 0.05); },
+  cold(t) { osc('triangle', 392, t, 0.4, env(t, 0.16, 0.01, 0.34), 247, 0.3); paper(t + 0.05, 0.2, 0.08); },
+  gold(t) { [0, 2, 3, 5].forEach((n, i) => bell(t + i * 0.075, PENTA[n] * 2, 0.17, 0.9)); drum(t, 70, 0.4, 0.3); },
+  push(t) { drum(t, 74, 0.55, 0.2); hiss(t, 0.18, 'bandpass', 500, 0.8, 0.16, 1500, 0.02); },
+  // two rising blocks and a small bell: heard as the paw starts to fall, before the pull lands
+  wave(t) { wood(t, 660, 0.5, 0.05); wood(t + 0.1, 880, 0.55, 0.05); bell(t + 0.2, 1175, 0.2, 0.5); hiss(t + 0.12, 0.26, 'bandpass', 1500, 1.2, 0.14, 420, 0.06); },
+  win(t) { drum(t, 60, 0.9, 0.5); drum(t + 0.16, 60, 0.6, 0.3); [0, 1, 2, 3, 5].forEach((n, i) => { wood(t + 0.1 + i * 0.09, PENTA[n], 0.4, 0.08); bell(t + 0.1 + i * 0.09, PENTA[n] * 2, 0.13, 1.1); }); },
+  lose(t) { drum(t, 58, 0.9, 0.7); [4, 2, 1, 0].forEach((n, i) => wood(t + 0.12 + i * 0.15, PENTA[n] / 2, 0.42, 0.12)); osc('triangle', 196, t + 0.1, 0.9, env(t + 0.1, 0.12, 0.05, 0.8), 98); },
+  tap(t) { wood(t, 590, 0.36, 0.045); },
+};
+export function play(name, opts) {
+  if (!ac || muted || ac.state !== 'running') return;
+  const v = VOICE[name]; if (!v) return; const t = ac.currentTime;
+  if (GAP[name]) { if (t - (last[name] ?? -9) < GAP[name]) return; last[name] = t; }
+  v(t + 0.001, opts || NONE);
+}
+const NONE = {};
