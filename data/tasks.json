@@ -13,6 +13,15 @@
     { "task": "Have the honest conversation", "words": ["talk", "conversation", "apologise", "apologize", "sorry", "tell", "break", "ask", "parents", "friend", "boss", "say"] },
     { "task": "Start the thing I keep putting off", "words": [] }
   ],
+  "doors": {
+    "Finish my side project": "FINISH MY PROJECT",
+    "Have the honest conversation": "HAVE THE TALK",
+    "Start the thing I keep putting off": "START THE THING",
+    "Reply to that one message": "SEND THE REPLY",
+    "Open the bank statement": "OPEN THE STATEMENT",
+    "Phone your grandmother": "PHONE YOUR GRANNY",
+    "Sort out the tax folder": "SORT OUT THE TAXES"
+  },
   "daily": [
     "Reply to that one message",
     "Book the dentist",

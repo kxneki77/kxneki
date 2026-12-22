@@ -4,7 +4,7 @@
 // It saves after every set, skips what it already has, and keeps only sets that live AI made.
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { findProblems, repairSet } from '../lib/validate.js';
+import { findProblems, MONTH_TASK, repairSet } from '../lib/validate.js';
 import { setKey, TASKS } from '../lib/library.js';
 
 const LIBRARY = new URL('../data/library.json', import.meta.url);
@@ -25,7 +25,6 @@ try { library = JSON.parse(readFileSync(LIBRARY, 'utf8')); } catch (error) {
 }
 const { sets } = library;
 
-const MONTH_TASK = 'Talk to a customer';
 const GENERAL = TASKS.common.at(-1).task;
 
 function writeSaved() {

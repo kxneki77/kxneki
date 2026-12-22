@@ -4,8 +4,8 @@ import { askProviders, keyStatus, PROVIDERS } from '../lib/providers.js';
 import { buildMessages, learn } from '../lib/prompt.js';
 import { calmSet, quickCheck } from '../lib/safety.js';
 import { istDate, makeDay, makeToday, secondsToMidnight } from '../lib/day.js';
-import { normalTask, savedSet, TASKS } from '../lib/library.js';
-import { cleanText, findProblems, fit, MOVES, parseJson, readRequest, repairSet, SHAPES, THEMES } from '../lib/validate.js';
+import { doorFor, normalTask, savedSet, TASKS } from '../lib/library.js';
+import { cleanText, doorFromTask, findProblems, fit, MOVES, parseJson, readRequest, repairSet, SHAPES, THEMES } from '../lib/validate.js';
 
 const awake = setInterval(() => {}, 1000); // Abort timers alone do not keep Node running.
 let failed = 0, passed = 0;
@@ -186,10 +186,22 @@ await test('unsafe and self-harm tasks get the calm set', async () => {
   assert.equal(byModel.set.ok, false); assert.equal(byModel.set.source, 'saved');
 });
 await test('saved sets never claim a verdict about another run', () => {
-  const learned = learn(ask('email my professor', { history: { caught: [{ name: 'A', theme: 'fame', move: 'wait', ms: 9 }] } }).history);
-  const set = savedSet({ mode: 'yours', task: 'feed the cat', day: 2, learned });
-  valid(set); assert.match(set.read, /applause/); assert.equal(set.door, 'FEED CAT');
+  const read = (history, day = 2) => { const set = savedSet({ mode: 'yours', task: 'feed the cat', day, history: ask('x y', { history }).history }); valid(set); return set.read; };
+  const caught = [{ name: 'Gold pen', theme: 'money', move: 'wait', ms: 300 }, { name: 'W'.repeat(26), theme: 'fame', move: 'wait', ms: 2140 }];
+  assert.equal(read({ caught }), `Held you longest last time: ${'W'.repeat(26)}, 2.1 s.`);
+  assert.equal(read({ caught: [{ name: 'Gold pen', theme: 'money' }] }), 'Ideas that caught you last time: 1.');
+  assert.equal(read({ parked: [{ name: 'Gold pen' }] }), 'Ideas that caught you last time: none.');
+  assert.equal(read({}, 3), 'Day 3. The door is ahead.');
   assert.equal(normalTask('Email my Professor!'), 'email professor');
+});
+
+await test('door signs read as natural phrases', async () => {
+  for (const [task, door] of [['Email my professor', 'EMAIL MY PROFESSOR'], ['call the dentist', 'CALL THE DENTIST'], ['I need to do my taxes!', 'DO MY TAXES'],
+    ['organise photographs chronologically', 'THE HARD THING'], ['reply to that extremely long message', 'THE HARD THING'], ['नमस्ते', 'नमस्ते'], ['email the landlord about the leak', 'EMAIL THE LANDLORD'], ['?!', 'THE HARD THING']]) assert.equal(doorFromTask(task), door, task);
+  for (const task of [...TASKS.common.map((t) => t.task), ...TASKS.daily]) assert.ok(doorFor(task).length <= 18 && doorFor(task) !== 'THE HARD THING', task);
+  for (const ask of [asker(async (url) => answer(url, reply({ door: 'TALK CUSTOMER' }))), asker(async () => http('', 500))]) {
+    assert.equal((await makeDay(readRequest({ mode: 'month', day: 3 }), { cache: memory(), visitor: 'door', ask })).set.door, 'TALK TO CUSTOMER');
+  }
 });
 
 // ---------- today ----------
