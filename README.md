@@ -1,76 +1,109 @@
 # kxneki
 
-**Play: https://kxneki.app** (laptop or phone, no sign-up)
+**Play it: https://kxneki.app** (laptop or phone, no sign-up)
 
-A browser game about the new idea that turns up just before the hard part.
+This autumn I switched projects 7 times in 28 days, each time shortly before I had to talk to a customer. A new idea never felt like avoiding work. It felt like a better plan.
 
-In 28 days this autumn I switched projects 7 times, each time shortly before I had to talk to a customer. A new idea never felt like avoiding work. It felt like a better plan. kxneki makes that pull something you can feel, and lets you practise the one rule that works for me: park the idea for 14 days and keep walking.
+One rule works for me: park the idea for 14 days and keep going. Most ideas go cold. A few are still good. kxneki is that rule as a game. A day takes about half a minute.
+
+**The name is the controls and the villain.** **K** keeps you going. **X** parks the idea. **neki** is the cat, from maneki-neko, the Japanese beckoning cat, that waves you away from your own door.
 
 ## How to play
 
-Type the thing you are avoiding. It becomes a door at the end of a road. Ideas made for that exact task wait along the way and drag you off it.
+Type the thing you are avoiding. It becomes a door at the end of a road. Get there before sunset, while ideas made for that exact task try to drag you off it.
 
 | Key | What it does |
 |---|---|
-| Arrow keys, or drag on a phone | Walk your own line |
-| **K** | Keep going: push through the pull, at the cost of focus |
+| Arrow keys, or drag on a phone | Steer |
 | **X** | Park the nearest idea in the matchbox for 14 days. It holds three |
-| **neki** | The cat at the door, from maneki-neko, the Japanese beckoning cat. It waves you away |
+| **K**, held down | Push through the pull. It costs focus |
 
-The name is the controls and the villain.
+Park an idea before it gets hold of you and you walk faster, and nearly every point is worth more, up to x5. Leave it until it almost has you and it pays double. Let one hold you for more than a quarter of a second and you are back to x1. After a loss, one key starts the next go.
 
-Three ways to play: your own task, one shared task a day, and "My month", which replays my seven real switches.
+There are three ways to play: your own task, one shared task a day, and "My month", which replays my seven real switches with their real dates.
+
+## The problem, and how you solve it
+
+| In the game | The real problem | How you solve it |
+|---|---|---|
+| **The door** | The hard thing I put off, in plain words | One door, in sight from the first step |
+| **The pull** | A new idea does not ask. It drags me, and hardest just before the hard step, so the pull grows to 1.8 times by the door | Steer early, before it has you |
+| **X and the matchbox** | Every idea feels urgent today | Park it for 14 days. Most go cold. One turns out still good, and gives you all your focus back |
+| **The streak** | One idea that gets hold of you costs you your pace | Park them cleanly, one after another. Each one makes you faster |
+| **The small steps** | The work moves in small pieces, and the ideas stand right beside them | Collect the stones without getting caught |
+| **K and focus** | Pushing works, but not for long | Push in short bursts. Focus comes back while nothing has hold of you |
+| **The cat** | The last and best offer comes at the door | Wait while its paw is down. Go when it lifts |
+
+Every number is in [GAME.md](GAME.md).
 
 ## What the AI does
 
-The AI is not a chat box. It designs the level you are about to walk.
+It writes the road you are about to walk. Here is what Qwen wrote for "Email my professor", [word for word](https://github.com/kxneki77/kxneki/blob/d7032f8/data/library.json):
 
-1. **It writes the temptations.** From one line of text it invents seven ideas for your task, with a pitch, a strength, a way of moving and a side of the road, plus what the cat says at the door.
-2. **It hides one good one.** One idea is truly useful for your task. Park that one and it pays off.
-3. **It learns what catches you.** After each day it gets the list of ideas that caught you, the ones you parked and the ones you ignored. It names your pattern in one line and builds the next day around it.
+| | |
+|---|---|
+| The cat's bet on you | "You are rewriting the lore because the subject line is scary." |
+| A temptation | **Ask a classmate first.** "They sent theirs already. Lucky." |
+| A bigger one | **Redesign course website.** "The navigation is truly offensive." |
+| The useful one, hidden among them | **Write three words only.** "'Hi, me, question.' Then breathe." |
+| The cat, at the door | "Your draft is blank. I am soft." |
 
-### Keeping it reliable
+1. **It writes seven ideas for your exact task.** Six are detours. One is a small first step that would really help. It also decides how each idea moves (some wait, some chase you, some hide until you are close) and which ones pull hardest.
+2. **It learns what catches you.** After a day it is told which ideas caught you, longest first, which you parked and which kinds you walked past. Win, and the cat shows its file on you: what you fall for, what you walk past, and how many of the next seven ideas are built on that.
+3. **It changes the road when you lose, too.** If the AI answers in time, the next first day is built from what beat you, and the cat opens with what it remembers.
 
-- **Models:** `qwen3.8-27b` on Groq first, because it wrote the funniest cat, then `gpt-oss-120b` and `gpt-oss-20b`, then Gemini. OpenRouter is a further fallback when its key is set.
-- **Every reply is checked.** It must fit a JSON schema. Code then repairs what it can (lengths, repeated shapes, leaked game words) and rejects sets that are too thin, and the next model gets a turn.
-- **If every provider fails, you still play.** The game uses a saved or hand-written set and says so on screen: `live AI`, `saved AI` or `built-in set`.
-- **Same question, one call.** Sets are cached, the daily task is generated once for everyone, and live calls are limited per visitor.
-- **Care.** If someone types something that sounds like a crisis, the AI writes nothing about it. They get a gentle walk written by hand, and a line asking them to talk to someone they trust or a helpline.
-- **Keys stay on the server.** The browser never sees one.
+It is told your task, the day, whether you won and that short list. Nothing else about you.
 
-## How it is built
+**To see it live, type your own task.** The three example buttons start with a saved day, so they do not use up the free AI quota.
 
-Plain JavaScript modules and Canvas 2D in the browser, Vercel Functions on the server, no framework and no build step.
+### When a model is out of quota
 
-```
-public/js/sim.js     the rules of a day: fixed 60 steps a second, no clock, no drawing
-public/js/view.js    camera, layout and labels
-public/js/art.js     every figure, drawn in code
-public/js/sound.js   sound effects made with Web Audio, plus the music loops
-api/                 day, today, health
-lib/                 providers, prompt, validation, safety, cache
-data/                saved AI sets
-tests/               rules, provider failures, live site
-```
+The game runs on free AI plans, so this does happen.
 
-The rules run on their own, so a robot player can play hundreds of days in a few seconds. That is how the difficulty was tuned.
+1. `qwen3.8-27b` on Groq goes first, because it writes the funnier cat. Then `gpt-oss-120b` and `gpt-oss-20b`, also on Groq, then Google's `gemini-helium`. OpenRouter is one more step when its key is set.
+2. A model that says "too many requests" is left alone for a while, and the next one answers.
+3. If nobody answers within 12 seconds, you get one of 24 saved sets. The game's AI made them earlier and set how every idea moves and pulls. Claude then rewrote the words.
+4. Your browser waits 6 seconds at most for the first day, then starts you on a saved one. A live answer that comes later is kept for your next go.
 
-## Run it
+While you play, the corner of the screen says which you got: `live AI` with the model's name, `saved AI`, or `built-in set` for one written by hand.
+
+### Keeping it fair and kind
+
+- Every reply must fit a JSON schema. Code then repairs what it can, drops any idea that suggests cheating, and turns down a set that is left too thin.
+- The day decides how strong the ideas are, not the AI. The first idea on day 1 always stands still.
+- If a task sounds like a crisis, the AI writes nothing. The player gets a gentle walk written by hand, and a line asking them to talk to someone they trust or a helpline.
+- Results are shared between players who type the same thing, and each visitor gets about 12 live calls a minute. Keys stay on the server.
+
+## Run it and test it
+
+Plain JavaScript modules and Canvas 2D in the browser, Vercel Functions on the server. No framework, no build step.
 
 ```bash
 npm install
-npx vercel dev
+npx vercel dev                              # add GROQ_API_KEY or GEMINI_API_KEY for live AI
+python3 -m http.server 8000 -d public       # or this: no account, no key, saved sets only
 ```
-
-Add `GROQ_API_KEY` or `GEMINI_API_KEY` for live AI (see `.env.example`). Without a key the game runs on saved sets.
 
 ```bash
-npm test                              # rules and provider failures
+npm test                              # the rules, and what a player gets when the AI fails
 LIVE=https://kxneki.app npm test      # the same, plus the live site
+node scripts/check-ai.js              # the server's checks, with made-up AI replies
+node scripts/difficulty.js            # hundreds of days walked by robot players
 ```
+
+The rules never touch the screen or the clock, so a robot newcomer with human reaction time can walk hundreds of days in a few seconds. That is how the difficulty was set.
+
+| Where | What |
+|---|---|
+| `public/js/sim.js` | The rules of a day |
+| `public/js/main.js`, `view.js`, `art.js`, `sound.js` | Screens and input, camera and labels, drawing, sound |
+| `api/`, `lib/` | Three endpoints, and the prompt, providers, checks, safety and cache behind them |
+| `data/` | The saved sets and the daily tasks |
 
 ## Made for LARPATHON, 22 December 2026
 
-A solo entry, built from an empty repository created at 11:58 IST, after the 11:45 kickoff. I built it with Claude Code as my coding tool: I chose the problem, the rules it stands for and the look, and it wrote the code with me.
+A solo entry. The rules ask for a repo created after 11:45 IST. This one was created at 11:58.
 
-**Credits.** Landscapes come from public domain woodblock prints in The Met's Open Access collection ([list](public/img/CREDITS.md)). Music was written for the game and rendered with an MIT-licensed SoundFont ([details](public/audio/CREDITS.md)). Lettering is Dela Gothic One, under the SIL Open Font License.
+I built it with Claude Code as my coding tool. I chose the problem, the rules it stands for and the look, and it wrote the code with me. In the demo video a test player is at the controls and the voice is a computer voice.
+
+**Credits.** The landscapes are public domain woodblock prints by Utagawa Hiroshige, from The Met's Open Access collection ([list](public/img/CREDITS.md)). The music was written for the game and rendered with an MIT-licensed SoundFont ([details](public/audio/CREDITS.md)). The lettering is Dela Gothic One, under the SIL Open Font License.

@@ -1,174 +1,205 @@
-# kxneki: the spec
+# kxneki: the rules
 
-This file is the contract. If code and this file disagree, fix one of them in the same commit.
+Every number here comes from `RULES` at the top of [`public/js/sim.js`](public/js/sim.js). If the code and this file disagree, one of them gets fixed in the same commit.
 
 ## The real problem
 
-Between 27 September and 25 October 2026, Chaital switched projects 7 times in 28 days, each time just before the hard step (talking to a customer). A new idea pulled him away. That is one switch every 4 days.
+Between 27 September and 25 October 2026 I switched projects 7 times in 28 days, each time just before the hard step: talking to a customer. That is one switch every 4 days. A new idea pulled me away.
 
-What works for him in real life: park the new idea, let it cool for 14 days, and keep walking. Most ideas go cold. A few are still good.
+What works for me: park the new idea, let it cool for 14 days, and keep walking. Most ideas go cold. A few are still good.
 
 ## The name
 
-**K** = keep going. **X** = park the idea. **neki** = the beckoning cat (from maneki-neko) that waves you off your path. The name is the controls plus the villain. A player must be able to say this after one run.
+**K** = keep going. **X** = park the idea. **neki** = the cat, from maneki-neko, the Japanese beckoning cat, that waves you off your path. The name is the controls and the villain. A player should be able to say this after one run.
 
 ## The game in one paragraph
 
-You walk up a path to a door. The door is the hard thing you are avoiding, in your own words. New ideas appear beside the path and physically drag you toward them. AI invents every idea for your exact task, decides how it moves and how hard it pulls, and after each day it reads what caught you and builds the next day around that weakness. Reach the door before sunset and you win the day. Lose all your focus to an idea and you have switched: the end screen says which idea you are now building instead. The score is how many days you lasted. Chaital's real number is 4.
+You walk up a road to a door. The door is the thing you are avoiding, in your own words. New ideas stand beside the road and drag you towards them. AI writes them for your exact task. Park them before they get hold of you, and every clean park in a row makes you faster and every point worth more. Reach the door before sunset and the day is won. Lose all your focus to an idea and you have switched: the card says which idea you started instead. After each day the AI gets what caught you and builds the next road around it.
 
-## Rules and numbers
+## A day
 
-Fixed step of 60 updates a second. World width is 400 units, path centre x = 200, up is forward. The numbers are a starting point: tune them for feel, then update this file.
+The rules run at a fixed 60 updates a second. The world is 400 units wide, the middle of the road is x = 200, and forward is up.
 
 | Rule | Value |
 |---|---|
-| Day length | 50 s until sunset. Path length 2,400 units |
-| Walking speed | 60 units/s by itself on the path, 40% of that off the path |
-| Path half-width | 46 units on day 1, 2 less each day, never under 28 |
-| Steer | Left/right arrows or A/D, or drag on a phone. 170 units/s sideways |
-| Focus | 0 to 100, starts at 100. Refills 6/s on the path when no idea is touching you |
-| Pull | An idea within 170 units drags you toward it. Force grows with its pull (1 to 5) and with closeness, and is 1.0x at the start of the path, rising to 1.8x near the door (the real problem: the pull is worst just before the hard step). Each later day adds 10% |
-| Caught | While an idea touches you it holds you to 40% speed (80% while pushing) and drains 34 focus/s. On day 1 it drains only 8 until the first idea is parked, so a new player has time to learn X |
-| K, keep going | Hold. Speed x1.8 and pull halved. Costs 14 focus/s and stops by itself at 5 focus |
-| X, park it | Puts the nearest idea within 130 units into the jar. 0.5 s between uses |
-| Jar | 3 slots. An idea cools for 14 seconds, shown as "14 days" counting down. With 3 cooling, X does nothing but shake the jar |
-| Cooled | Most go cold (grey, +50 points). Ideas marked `worth` turn gold: focus back to 100 and +300 points |
-| The cat | Waits at the door for the last 20% of the path. Each wave of its paw is a strong pull in a visible rhythm. Push with K between waves. It says the AI's boss lines |
-| Win the day | Touch the door before sunset: +500 points and +10 for each second left |
-| Lose | Focus reaches 0 (you switched to that idea) or sunset (you never got there) |
-| Restart | Under 2 seconds, one key or one tap |
+| Road | 1,900 units long |
+| Sunset | 36 s on day 1, 2 s sooner each day, never under 27 s. The stairs get 5 s more |
+| Walking | 58 units/s by itself, 40% of that off the road |
+| Steering | 170 units/s sideways: arrow keys, A and D, or a drag on a phone |
+| Half the road's width | 112 units on day 1, 4 less each day, never under 84 |
+| Focus | 0 to 100, starts full. Comes back at 8/s while you are on the road, not pushing, and nothing has hold of you |
 
-Nothing may be unwinnable: a robot player that steers to the centre, parks what it can and pushes through the cat must be able to win day 1 to day 4 with any valid AI output.
+Walking alone takes 32.8 s. From day 3 the sun sets sooner than that, so you will want a streak, or K.
 
-## Modes
+### Being pulled
 
-1. **Yours**: type what you are avoiding (up to 60 characters). Live AI. Endless days, each built from what caught you the day before.
-2. **Today**: one task and set of ideas for everyone, new at midnight IST. This is the reason to come back tomorrow. Keep a local streak and best.
-3. **My month**: 7 fixed stages with the real dates of Chaital's 7 switches: 27 Sep, 6 Oct, 11 Oct, 12 Oct, 13 Oct, 17 Oct, 23 Oct 2026. The task is always "Talk to a customer". The text speaks as Chaital, in the first person ("I switched"). Say on screen: the dates are real, the ideas are made up by AI. **Never name a venture, client or partner anywhere in this repo.**
-
-Places (chosen by the AI, one effect each):
-
-| Place | Effect |
+| Rule | Value |
 |---|---|
-| `lane` | None. Always day 1 |
-| `market` | Stalls line the path and ideas come in pairs |
-| `rain` | Steering slides a little |
-| `night` | You see only inside your lantern's circle; ideas glow |
-| `stairs` | Path is narrower, walking 10% slower, sunset 5 s later |
+| Reach | An idea pulls from 170 units away, harder the closer you are |
+| Near the door | The pull grows along the road, to 1.8 times by the door, because that is where it happens to me |
+| Later days | Ideas get stronger each day until day 7, and the pull grows 8% a day until day 9 |
+| Limit | The sideways drag stops at 150 units/s, so steering at 170 always wins, slowly |
+| Caught | An idea that touches you holds you to 40% speed and drains focus: 20/s on day 1, 32 on day 2, 34 on day 3, 35 after that |
+| First lesson | On day 1 the drain is only 8/s until you first use X. After 10 s in the grip of ideas it starts to rise |
 
-## The first 10 seconds
+### X, park it
 
-A judge must see the AI change play within 10 seconds of starting. Within 2 seconds of a day starting, the first AI-made idea, named for the player's own task, is on screen and pulling. A small tag always shows `live AI` with the model name, or `saved AI` when it came from the library, or `built-in set` when a person wrote it. Never show a saved set as live, or a hand-written one as AI.
+| Rule | Value |
+|---|---|
+| Reach | The nearest idea within 130 units. One press every 0.5 s |
+| Matchbox | Three places. When all three are taken, X only rattles the drawer |
+| Cooling | Each idea counts down from 14 days. The 14 days pass in 8.75 s |
+| Cold | Most ideas. 50 points |
+| Still good | The one useful idea. 300 points, and your focus is full again |
+| At the door | Whatever is still in the matchbox opens when you arrive |
 
-## AI contract
+### K, keep going
+
+Hold it. You move 1.8 times as fast and the pull is halved, for 17 focus a second. It cuts out at 5 focus, so pushing can never lose the day by itself. While an idea holds you, K still gives you 80% of pushing speed. Without it you get 40% of walking speed.
+
+### Streaks
+
+| Rule | Value |
+|---|---|
+| What adds to it | A clean park: you park an idea before it has held you for a quarter of a second. Passing one of the cat's seats without its paw holding you counts too |
+| The multiplier | x1 with no streak, one higher for each of those, x5 at most |
+| Speed | 8% faster for each step of the multiplier, so 32% faster at x5 |
+| Losing it | An idea, or the cat's paw, holds you for more than a quarter of a second. Back to x1 |
+| Starting again | Park the idea that has you and you are at x2 straight away |
+
+### Points
+
+| For | Points |
+|---|---|
+| A clean park | 100 times the multiplier. The first one already counts as x2, so it pays 200 |
+| Parking an idea that already had you | 100, with no multiplier |
+| A close one | Twice as much as a clean park. You waited until the idea was within 24 units of touching you |
+| Walking past an idea that pulled at you but never touched you | 25 times the multiplier |
+| A small step | 10 times the multiplier, and 0.6 focus |
+| Passing one of the cat's three seats, not held | 200 times the multiplier |
+| An idea that goes cold, or turns out still good | 50 or 300, times the multiplier |
+| Reaching the door | 500, plus 10 for each whole second left. No multiplier |
+
+**Small steps** are the pale stones on the road, 30 a day. The trail swings out towards every idea and back, so collecting them takes you closer to trouble. Near the door it leans away from each of the cat's seats, and shows you the way past. You cannot collect any while an idea holds you.
+
+### The cat
+
+It waits in the last fifth of the road, in three seats, each closer to the door and on the other side. In each seat it says one of the AI's three lines.
+
+- Its paw comes down in a rhythm: steady, double or stutter. While it is down you are dragged towards the cat and walk at 45% speed, or 75% of pushing speed with K.
+- Be within 50 units of the cat, side to side, while the paw is down and it has hold of you. That drains 9 focus/s on day 1, 23 on day 2 and 27 from day 3. On day 1 the first seat only drags.
+- The way through: wait while the paw is down, push with K when it lifts.
+
+### How a day ends
+
+| End | When |
+|---|---|
+| Won | You are at the door, in the middle of the road, before sunset |
+| Switched | Your focus reaches 0 while an idea or the cat has hold of you |
+| Sunset | The time runs out. The card names the idea that held you longest, if one did |
+
+K, X, R, Enter or Space starts the next go from the end card.
+
+### Fair play
+
+- The first idea of day 1 always stands still, whatever the AI asked for.
+- The AI says which ideas are strong. The day says how strong strong is, so no set is far stronger than another.
+- Tests check that a robot player who steers, parks and pushes wins every saved set on day 1, and that doing nothing, or only holding K, loses the built-in set on days 1 to 3.
+- Chance in the rules comes from a seeded generator: the same set and the same keys give the same run.
+
+## Ways to play
+
+1. **Your own task**, up to 60 characters. Endless days, each one built from what caught you the day before. After a loss you go back to day 1, and if the AI answers in time that road is new too, built from what beat you. Your best score and most days are kept in your browser.
+2. **Today.** One task and one set of ideas for everyone, new at midnight in India. It counts the days you play in a row.
+3. **My month.** Seven stages with the real dates of my seven switches: 27 Sep, 6 Oct, 11 Oct, 12 Oct, 13 Oct, 17 Oct and 23 Oct 2026. The task is always "Talk to a customer". The dates are real. The ideas are made up by AI, and the game says so.
+
+The score to beat is mine: 4 days.
+
+| Place | What it changes |
+|---|---|
+| `lane` | Nothing. Always day 1 |
+| `market` | Ideas come in pairs, one on each side |
+| `rain` | Your feet slide, and ideas pull 12% less |
+| `night` | You see only as far as your lantern |
+| `stairs` | You walk 3% slower, ideas pull 15% less, and sunset is 5 s later |
+
+The day chooses the place, not the AI: from day 2 your own task goes market, rain, night, stairs and round again.
+
+## What the AI sends
 
 `POST /api/day`
 
 ```json
 {
   "mode": "yours",
-  "task": "email my professor",
+  "task": "Email my professor",
   "day": 2,
   "history": {
-    "caught":  [{ "name": "", "theme": "tools", "move": "orbit", "ms": 2100 }],
-    "parked":  [{ "name": "", "theme": "", "move": "" }],
-    "ignored": [{ "name": "", "theme": "", "move": "" }],
+    "caught":  [{ "name": "Fix the email header", "theme": "tools", "move": "sneak", "ms": 2100 }],
+    "parked":  [{ "name": "Redesign course website", "theme": "fame", "move": "zigzag" }],
+    "ignored": [{ "name": "Ask a classmate first", "theme": "people", "move": "chase" }],
     "lost": false
   }
 }
 ```
 
-At most 8 items in each list. `mode` is `yours` or `month`. `GET /api/today` returns the same response shape plus `"date": "2026-12-22"`.
+`mode` is `yours` or `month`. Each list holds 8 at most. `GET /api/today` returns the same shape as below, plus `date` and `task`.
 
-Response, always HTTP 200 with a playable set unless the request itself is malformed (400):
+The answer is always a playable set with status 200, unless the request itself is malformed (400). This is part of a real one that Qwen wrote on 22 December, [as first saved](https://github.com/kxneki77/kxneki/blob/d7032f8/data/library.json):
 
 ```json
 {
-  "source": "live",
-  "model": "gpt-oss-120b",
+  "source": "saved",
+  "model": "qwen3.8-27b",
   "ok": true,
-  "door": "EMAIL PROF",
-  "read": "You ignore money but drop everything for tools. So: tools.",
-  "place": "market",
+  "door": "EMAIL MY PROFESSOR",
+  "read": "You are rewriting the lore because the subject line is scary.",
+  "place": "lane",
   "ideas": [{
-    "name": "Inbox zero robot",
-    "pitch": "Sort 4,000 emails before sending one?",
-    "theme": "tools",
-    "move": "orbit",
-    "pull": 3,
-    "size": 2,
-    "shape": "rocket",
-    "worth": false,
-    "at": 0.12,
-    "side": "left"
+    "name": "Fix the email header",
+    "pitch": "No professor spots a wrong angle.",
+    "theme": "tools", "move": "sneak", "pull": 2, "worth": false
   }],
-  "boss": { "name": "", "pitch": "", "lines": ["", "", ""], "rhythm": "steady", "pull": 4 }
+  "boss": {
+    "name": "Becoming the Professor",
+    "pitch": "Then you cannot misunderstand them.",
+    "lines": ["Rest. The syllabus is cold.", "Your draft is blank. I am soft.", "Stay. I will write it for you."]
+  }
 }
 ```
 
 | Field | Allowed |
 |---|---|
-| `source` | `live`, `saved` |
-| `ok` | `false` when the task is abusive or unsafe. The set is then a kind, neutral saved one |
-| `door` | 2 to 18 characters, capitals |
-| `read` | Up to 90 characters. Day 1: a first guess about the player. Later: what the cat learned from `history` |
-| `ideas` | Exactly 7, sorted by `at`, exactly 1 or 2 with `worth: true` |
-| `name` / `pitch` | Up to 26 / 52 characters |
+| `source` | `live` or `saved` |
+| `ok` | `false` when the task is unsafe. The set is then a kind one, written by hand |
+| `door` | 2 to 18 characters, in capitals |
+| `read` | Up to 90 characters. A guess about you on day 1, then what the cat learned |
+| `ideas` | Exactly 7, in the order you meet them, 1 or 2 with `worth: true` |
+| `name`, `pitch` | Up to 26 and 52 characters |
 | `theme` | `money`, `tools`, `fame`, `comfort`, `newness`, `people` |
 | `move` | `wait`, `chase`, `orbit`, `zigzag`, `sneak`, `split` |
 | `shape` | `gem`, `box`, `bird`, `rocket`, `fruit`, `lantern`, `book`, `phone`, `kite`, `fish` |
-| `pull` / `size` | 1 to 5 / 1 to 3 |
-| `at` | 0.05 to 0.78, at least 0.07 apart, the first one 0.05 to 0.08 |
-| `side` | `left`, `right` |
+| `pull`, `size` | 1 to 5, 1 to 3 |
+| `at` | Where on the road, 0.05 to 0.78, at least 0.07 apart. The first is at 0.08 or sooner |
+| `side` | `left` or `right` |
 | `boss.lines` | 3 lines of up to 40 characters |
-| `boss.rhythm` | `steady`, `double`, `stutter` |
+| `boss.rhythm` | `steady`, `double` or `stutter` |
 
-The server checks and repairs every field. The client checks again and never crashes on a bad set.
+The AI writes the words, the theme, the move, the strength and the shape. Code chooses the place, the side, the size and the spacing. The server checks and repairs every field, and the browser checks again.
 
-How moves behave: `wait` sits still, `chase` comes at you slowly, `orbit` circles you, `zigzag` crosses the path, `sneak` is faint until close, `split` becomes two smaller ones when parked once.
+**How ideas move.** `wait` stays put. `chase` comes after you. `orbit` circles you. `zigzag` crosses the road. `sneak` is faint until you are close, then rushes. `split` becomes two smaller ones the first time you park it, and that first press takes no place in the matchbox.
 
-## Files and who owns them
-
-| Path | Owner |
-|---|---|
-| `public/index.html`, `public/css/`, `public/js/` except the two below | Game chat |
-| `public/js/art.js`, `public/js/sound.js`, `public/fonts/` | Art chat |
-| `api/`, `lib/`, `data/`, `scripts/`, `public/data/` | AI chat |
-| `tests/` | Tester chat |
-| `GAME.md`, `README.md`, `vercel.json`, `package.json`, deploys | Orchestrator |
-
-Plain JavaScript modules, Canvas 2D, no framework and no build step. Everyone works in this one folder, so commit only your own paths (`git commit -m "..." -- <paths>`), never `git add -A`, never switch branch, never force push.
-
-## Drawing and sound contract
-
-The game chat writes plain first versions of these two files, then the art chat takes them over. The signatures stay fixed.
-
-`public/js/art.js` exports `PAL` (colours) and these functions. All take world units and never change game state:
-
-- `drawWorld(ctx, { w, h, camY, t, place, progress, light, pathX, pathHalf })`
-- `drawWalker(ctx, { x, y, t, pushing, heldBy, focus })`
-- `drawIdea(ctx, { x, y, t, shape, size, theme, move, pull, state, alpha })`
-- `drawCat(ctx, { x, y, t, paw, waving, scale })`
-- `drawDoor(ctx, { x, y, t, label, open })`
-- `drawJar(ctx, { x, y, w, h, slots, shake, t })`
-- `drawFx(ctx, { kind, x, y, age })`
-
-`public/js/sound.js` exports `unlock()`, `play(name, opts)` and `setMuted(bool)`. Names: `step`, `pull`, `caught`, `park`, `jarFull`, `cold`, `gold`, `push`, `wave`, `win`, `lose`, `tap`. Sounds are made in code, with no audio files.
-
-`public/data/saved.json` holds sets the real AI made earlier, for when the network fails.
+**What the tag says.** `live AI` with the model's name, `saved AI`, or `built-in set` for one written by hand. A saved set is never shown as live. The 24 saved sets started as live ones: the moves, strengths and timings are the game AI's own. Claude then rewrote the words, objects and theme labels, and is named as their `model`. The three example tasks on the title screen always start with a saved day, to spare the free quota.
 
 ## Test hook
 
-`window.__kx` exists on every page load:
+`window.__kx` is on every page:
 
-- `state()`: plain object with `screen`, `mode`, `day`, `focus`, `timeLeft`, `progress`, `x`, `jar`, `ideas`, `boss`, `source`, `score`
-- `start(mode, { task, set })`: starts a mode at once; `set` replaces the AI reply
-- `freeze()` and `step(n)`: stop the clock and advance exactly n updates
-- `unfreeze()`
-- `press(key)` and `release(key)`: the same code path as real keys
-
-Random choices in play use a seeded generator, so the same set and the same inputs give the same run.
+- `state()`: the screen, mode, day, focus, time left, score, multiplier, streak, ideas, cat and more, as a plain object
+- `start(mode, { task, set, day })`: starts a mode. `set` replaces the AI's answer
+- `freeze()`, `step(n)`, `unfreeze()`: stop the clock, move exactly n updates, carry on
+- `press(key)` and `release(key)`: the same path as real keys
 
 ## Never
 
-Quizzes, chat boxes as play, dead buttons, mockups, neon on black, purple gradients, glass cards, emoji as art, keys in the browser or the repo.
+No venture, client or partner is named anywhere in this repo. No key is in the repo or the browser.
