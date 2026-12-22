@@ -373,13 +373,13 @@ function monthCard() {
   const go = (n) => start('month', { day: n });
   primary = () => go(nextUp < 0 ? 1 : nextUp + 1);
   card(
-    el('h2', '', 'Seven real days'),
-    el('p', '', 'In autumn 2026, Chaital had to talk to a customer. Seven times in 28 days, a new idea won instead.'),
+    el('h2', '', 'My real month'),
+    el('p', '', 'I had to talk to a customer. Seven times in 28 days, a new idea won instead.'),
     el('p', 'soft', 'The dates are real. The ideas are made up by AI.'),
     el('div', 'stages', ...STAGES.map((d, i) => {
       const n = i + 1, ok = done.includes(n);
       const b = button(`plain${ok ? ' done' : ''}`, '', () => go(n));
-      b.replaceChildren(d, el('span', '', ok ? 'You kept walking' : 'He switched'), el('span', '', ok ? 'Again' : 'Play'));
+      b.replaceChildren(d, el('span', '', ok ? 'You kept walking' : 'I switched'), el('span', '', ok ? 'Again' : 'Play'));
       return b;
     })),
   );
@@ -405,8 +405,8 @@ function shareText() {
   const s = G.sim, won = s.over === 'won', url = location.origin;
   const thing = s.by ? ` I started “${s.by.name}” instead.` : '';
   if (G.mode === 'today') return `kxneki, ${G.set.date || today()}: ${won ? `I reached the door with ${s.score} points.` : `I did not reach the door.${thing}`} Streak: ${plural(streakNow(), 'day')}. ${url}`;
-  if (G.mode === 'month') return `kxneki, ${STAGES[G.day - 1]}: ${won ? 'he switched that day. I kept walking.' : `same as the real day.${thing}`} ${url}`;
-  return `I lasted ${plural(G.days, 'day')} on “${lower(G.task)}”.${won ? '' : thing} Chaital's real number is ${REAL}. ${url}`;
+  if (G.mode === 'month') return `kxneki, ${STAGES[G.day - 1]}: ${won ? 'a new idea won on the real day. This time I kept walking.' : `same as the real day.${thing}`} ${url}`;
+  return `I lasted ${plural(G.days, 'day')} on “${lower(G.task)}”.${won ? '' : thing} The real number to beat is ${REAL}. ${url}`;
 }
 async function copyShare(b) {
   const text = shareText();
@@ -439,8 +439,8 @@ function endCard() {
     const last = G.day === 7, next = () => start('month', { day: G.day + 1 });
     primary = won ? (last ? showTitle : next) : again;
     card(
-      el('h2', '', won ? (last ? 'You finished the month he could not.' : 'You kept walking.') : lostLine),
-      el('p', '', won ? `On ${STAGES[G.day - 1]} 2026, a new idea won. This time it did not.` : `Same as the real ${STAGES[G.day - 1]}. ${why}`),
+      el('h2', '', won ? (last ? 'You finished the month I could not.' : 'You kept walking.') : lostLine),
+      el('p', '', won ? `On ${STAGES[G.day - 1]} 2026, a new idea beat me. It did not beat you.` : `Same as me on ${STAGES[G.day - 1]}. ${why}`),
       el('p', 'soft', 'The date is real. The ideas are made up by AI.'),
       button('big', won ? (last ? 'Now walk your own' : `Go to ${STAGES[G.day]}`) : 'Try this day again', primary), extras);
     return;
@@ -455,7 +455,7 @@ function endCard() {
       button('big', 'Walk it again', again), extras);
     return;
   }
-  const beat = G.days > REAL ? 'You beat his real number.' : G.days === REAL ? 'Exactly his real number.' : `Chaital switches every ${REAL} days in real life.`;
+  const beat = G.days > REAL ? 'You beat my real number.' : G.days === REAL ? 'Exactly my real number.' : `My real number is ${REAL}. Chaital, who made this.`;
   card(el('h2', '', lostLine), el('p', 'soft', `${why} ${G.score} points.`), el('p', '', `You lasted ${plural(G.days, 'day')}. ${beat}`), daysChart(), button('big', 'Start again', again), extras);
 }
 
