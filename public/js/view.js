@@ -99,6 +99,7 @@ export function createView(canvas) {
     c.fillStyle = tone === 'paper' ? C.key : C.light;
     lines.forEach((l, i) => c.fillText(l, x, y - h / 2 + 5 + lh * (i + 0.5)));
     c.restore();
+    v.blocks.push({ l: x - w / 2, r: x + w / 2, t: y - h / 2, b: y + h / 2 }); // later text keeps off this one
     return { x, y, h };
   }
 
@@ -150,6 +151,12 @@ export function createView(canvas) {
         const p = slip(s.set.door, w / 2, pinY, { size: 20, max: 300, fixed: true });
         v.blocks.push({ l: p.x - 120, r: p.x + 120, t: p.y - p.h / 2, b: p.y + p.h / 2 });
       } else if (b.on) v.blocks.push({ l: sx(200) - 92 * S, r: sx(200) + 92 * S, t: signTop, b: signTop + 80 * S });
+      // most important first: each text moves off the ones before it
+      if (v.banner && !s.over && s.time < 4) {
+        const { h: bh } = slip(v.banner.title, w / 2, edge + 14, { size: 19, tone: 'dark', max: 320 });
+        if (v.banner.text) slip(v.banner.text, w / 2, edge + 14 - bh / 2 + bh + 24, { size: 15, font: TEXT, weight: 600, max: 330 });
+      }
+      if (v.prompt && !s.over) prompt(v.prompt, sx(s.x), sy(s.y));
       for (const i of shown) {
         const y = sy(i.y) - (i.r + 12) * S - 10;
         if (i.reveal < 0.5 || y < edge || (night && Math.hypot(i.x - s.x, i.y - s.y) > 210)) continue;
@@ -158,11 +165,6 @@ export function createView(canvas) {
       }
       if (b.on && v.bubble && !s.over) slip(v.bubble.text, sx(b.x), sy(b.y - 40) - 122 * S, { size: 15, max: 180, above: true });
       for (const q of v.words) slip(q.text, sx(q.x), sy(q.y) - q.age * 34, { size: q.big ? 17 : 14, tone: q.tone, max: 280, alpha: Math.min(1, (1.5 - q.age) * 3) });
-      if (v.banner && !s.over && s.time < 4) {
-        const { h: bh } = slip(v.banner.title, w / 2, edge + 14, { size: 19, tone: 'dark', max: 320 });
-        if (v.banner.text) slip(v.banner.text, w / 2, edge + 14 - bh / 2 + bh + 24, { size: 15, font: TEXT, weight: 600, max: 330 });
-      }
-      if (v.prompt && !s.over) prompt(v.prompt, sx(s.x), sy(s.y));
     }
     if (hud) bars(s);
     if (hud && v.toast) {
@@ -223,6 +225,7 @@ export function createView(canvas) {
     const kw = p.key ? 44 : 0, w = c.measureText(p.text).width + kw + 28;
     x = Math.max(w / 2 + 12, Math.min(v.w - w / 2 - 12, x));
     [x, by] = clear(x, by, w, 48);
+    v.blocks.push({ l: x - w / 2, r: x + w / 2, t: by - 24, b: by + 24 });
     c.fillStyle = C.key; c.strokeStyle = C.light; c.lineWidth = 2;
     c.beginPath(); c.rect(x - w / 2, by - 24, w, 48); c.fill(); c.stroke();
     c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = C.light;
