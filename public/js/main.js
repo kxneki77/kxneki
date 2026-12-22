@@ -15,7 +15,7 @@ const PLACES = {
   market: ['The market', 'Ideas come in pairs'],
   rain: ['The rain', 'Your feet slide'],
   night: ['The night', 'You only see as far as your lantern'],
-  stairs: ['The stairs', 'Narrow and slow, but a longer day'],
+  stairs: ['The stairs', 'A slow climb, but a longer day'],
 };
 
 const store = {
@@ -161,19 +161,25 @@ function noises() {
 
 /* ---------- teaching: each control is shown the first time it is useful ---------- */
 let teachClock = 0;
+// Slow motion is a moment, not a state: one spell for each control in a day. Once begun it runs
+// out by the clock, whatever the player does; the prompt stays after it.
+const SPELL = 2.3;
+let spells = {};
+function slowed(what, rate) { spells[what] ??= 0; return spells[what] < SPELL ? rate : 1; }
 function learn(what) { if (!learned[what]) { learned[what] = true; store.set('learned', learned); teachClock = 0; } }
 function teach(dt) {
   const s = G.sim, t = view.touch;
   let prompt = null, want = 1, pad = '';
+  for (const k in spells) spells[k] += dt;
   if (!s.over && G.day === 1) {
     const near = target(s), off = s.x - 200;
     if (!learned.steer && (held.left || held.right || held.drag) && Math.abs(off) < 30) { teachClock += dt; if (teachClock > 0.25) learn('steer'); }
     if ((!learned.x || (s.touching && !s.usedX)) && s.time > 1.3 && near && s.jar.length < 3) {
       prompt = { key: 'X', text: 'Park it' }; pad = 'x';
-      teachClock += dt; want = teachClock < 6 ? 0.12 : 0.6;
+      want = slowed('x', 0.12);
     } else if (learned.x && !learned.k && (s.y > 420 || Math.abs(s.px) > 40)) {
       prompt = { key: 'K', text: 'Hold to push' }; pad = 'k';
-      if (s.pushing) { teachClock += dt; if (teachClock > 0.7) learn('k'); } else want = 0.3;
+      if (s.pushing) { teachClock += dt; if (teachClock > 0.7) learn('k'); } else want = slowed('k', 0.3);
     } else if (!learned.steer && Math.abs(s.px) > 12 && Math.abs(off) > 8) {
       prompt = { key: t ? '' : off > 0 ? '←' : '→', text: t ? 'Drag to steer back' : 'Steer back' };
     } else if (!learned.cat && s.boss.on) {
@@ -237,7 +243,7 @@ function play(set, day) {
   G.set = set; G.day = day; G.overTicks = 0; G.screen = 'play';
   G.sim = createDay({ set, day });
   if (!frozen) letGo();
-  acc = 0; slow = 1; hold = 0; teachClock = 0; strideMark = 0; parkNow = false;
+  acc = 0; slow = 1; hold = 0; teachClock = 0; spells = {}; strideMark = 0; parkNow = false;
   view.reset(G.sim);
   const [, effect] = PLACES[set.place];
   view.banner = { title: set.door, text: effect ? `${effect}.` : '' };
