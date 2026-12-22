@@ -1,7 +1,6 @@
 // Screens, input, the clock and the modes. The rules live in sim.js, the picture in view.js.
 import { createDay, DT, target } from './sim.js';
 import { createView } from './view.js';
-import { robot } from './robot.js';
 import { BUILT_IN, clean, askDay, askToday } from './sets.js';
 import * as sound from './sound.js';
 
@@ -26,7 +25,7 @@ const store = {
 
 const view = createView($('game'));
 const G = { screen: 'title', mode: null, task: '', day: 1, set: null, sim: null, days: 0, score: 0, overTicks: 0, ticket: 0, next: null, retry: null };
-let demo = createDay({ set: BUILT_IN, day: 1 });
+const demo = createDay({ set: BUILT_IN, day: 1 });
 let frozen = false, slow = 1, hold = 0, acc = 0, last = 0, strideMark = 0, foot = false, primary = null, shownAt = 0;
 const learned = store.get('learned', {});
 let muted = store.get('muted', false);
@@ -140,17 +139,13 @@ function frame(now) {
     }
     if (!playing()) return;
     noises();
-  } else {
-    acc += dt;
-    while (acc >= DT) { acc -= DT; demo.step(robot(demo)); demo.events.length = 0; }
-    if (demo.over) demo = createDay({ set: { ...BUILT_IN, place: ['lane', 'market', 'stairs'][Math.floor(now / 1000) % 3] }, day: 1 });
   }
   paint(dt);
-  if (G.screen === 'title') view.drawTitleCat($('neki'), 0);
 }
 function paint(dt) {
   const s = shownSim();
   view.advance(s, dt, hold > 0 ? 0 : slow);
+  if (view.menu) return view.drawMenu();
   view.draw(s, playing() || G.screen === 'end' ? {} : { hud: false, labels: false });
 }
 const shownSim = () => (G.sim && (playing() || G.screen === 'end') ? G.sim : demo);
@@ -315,11 +310,10 @@ function button(cls, text, fn, note) {
 const lower = (t) => (/^[A-Z][a-z]/.test(t) || /^A /.test(t) ? t[0].toLowerCase() + t.slice(1) : t).replace(/[.!?\s]+$/, '');
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-const showTitleCard = () => $('screen').firstChild.classList.add('title');
 function showTitle() { G.ticket++; G.screen = 'title'; view.reset(demo); letGo(); render(); }
 function showLoading() { G.screen = 'loading'; render(); }
 
-function card(...kids) { $('screen').replaceChildren(el('section', 'card', ...kids)); shownAt = performance.now(); }
+function card(...kids) { $('screen').replaceChildren(el('section', 'card', el('div', 'in', ...kids))); shownAt = performance.now(); }
 
 // a set written by hand, or by nobody we can name, is never called AI
 const madeByAI = (set) => !!set && !['', 'none', 'handwritten', 'placeholder'].includes(set.model);
@@ -337,6 +331,8 @@ function chrome() {
 
 function render() {
   chrome();
+  view.setMenu(!playing() && G.screen !== 'end');
+  document.body.classList.toggle('menu', view.menu);
   primary = null;
   if (playing()) { $('screen').replaceChildren(); document.activeElement?.blur?.(); return; }
   view.prompt = null; view.banner = null;
@@ -352,9 +348,9 @@ function titleCard() {
   const chips = el('div', 'chips', ...EXAMPLES.map((t) => button('', t, () => { input.value = t; go(); })));
   const streak = streakNow(), done = store.get('month', []).length, best = store.get('best', 0);
   primary = go;
-  const cat = el('canvas'); cat.id = 'neki'; cat.setAttribute('role', 'img'); cat.setAttribute('aria-label', 'Neki, the waving cat');
   card(
-    el('div', 'hello', el('div', '', el('h1', '', 'kxneki'), el('p', '', 'Walk to the thing you keep avoiding. New ideas will try to drag you off the path.')), cat),
+    el('h1', '', 'kxneki'),
+    el('p', '', 'Walk to the thing you keep avoiding. New ideas will try to drag you off the path.'),
     el('div', 'field', label, input),
     chips,
     button('big', 'Start walking', go),
@@ -363,7 +359,6 @@ function titleCard() {
       button('plain', 'My month', () => { G.screen = 'month'; render(); }, done ? `${done} of 7 done` : '7 real days')),
     el('p', 'soft', `K keeps you going. X parks the idea. Neki is the cat that waves you away.${best ? ` Your best: ${plural(best, 'day')}.` : ''}`),
   );
-  showTitleCard();
 }
 
 function loadingCard() {

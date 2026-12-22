@@ -12,7 +12,7 @@ const unit = (k) => Math.max(0, Math.min(1, k));
 
 export function createView(canvas) {
   const c = canvas.getContext('2d');
-  const v = { w: 0, h: 0, S: 1, cam: 0, t: 0, touch: false, stride: 0, banner: null, prompt: null, day: 1, days: 0, score: 0 };
+  const v = { w: 0, h: 0, S: 1, cam: 0, t: 0, touch: false, stride: 0, banner: null, prompt: null, day: 1, days: 0, score: 0, menu: true };
   let dpr = 1;
 
   // The whole screen is one printed label. Wide: a panel, the path, a panel. Tall: a strip above the path.
@@ -21,7 +21,8 @@ export function createView(canvas) {
     const w = v.w = Math.max(200, window.innerWidth), h = v.h = Math.max(200, window.innerHeight);
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     v.wide = w > h * 1.25;
-    if (v.wide) {
+    if (v.menu) menuLayout(w, h);
+    else if (v.wide) {
       const m = Math.round(Math.max(10, Math.min(20, h * 0.022))), side = Math.round((w * 0.355) / 2 - m);
       v.left = { x: m, y: m, w: side, h: h - 2 * m };
       v.play = { x: m + side, y: m, w: w - 2 * (m + side), h: h - 2 * m };
@@ -35,10 +36,26 @@ export function createView(canvas) {
       v.play = { x: m, y: m + strip, w: w - 2 * m, h: h - 2 * m - strip };
       v.S = Math.min(v.play.w / 285, v.play.h / 380); v.horizon = 0.68;
     }
-    const root = document.documentElement.style;
-    for (const k of ['x', 'y', 'w', 'h']) root.setProperty(`--play-${k}`, `${v.play[k]}px`);
+    const root = document.documentElement.style, form = v.left || v.top;
+    for (const k of ['x', 'y', 'w', 'h']) { root.setProperty(`--play-${k}`, `${v.play[k]}px`); root.setProperty(`--form-${k}`, `${form[k]}px`); }
     document.body.classList.toggle('wide', v.wide);
   };
+  // Menus are a label too: the cat fills the picture, the words are printed on the red panel.
+  function menuLayout(w, h) {
+    const m = Math.round(Math.max(8, Math.min(20, h * 0.022)));
+    v.right = v.left = v.top = null;
+    if (v.wide) {
+      const side = Math.round(Math.max(360, Math.min(620, w * 0.4)));
+      v.left = { x: m, y: m, w: side, h: h - 2 * m };
+      v.play = { x: m + side, y: m, w: w - 2 * m - side, h: h - 2 * m };
+    } else {
+      const pic = Math.round(Math.max(h * 0.27, h - 2 * m - Math.max(445, h * 0.56)));
+      v.play = { x: m, y: m, w: w - 2 * m, h: pic };
+      v.top = { x: m, y: m + pic, w: w - 2 * m, h: h - 2 * m - pic };
+    }
+    v.S = Math.min(v.play.w / 300, v.play.h / 250); v.horizon = 0.77;
+  }
+  v.setMenu = (on) => { if (on !== v.menu) { v.menu = on; v.resize(); } };
   v.resize();
   // Where a point of the path lands in the picture, in units inside the play rectangle, and how big things are there.
   // From the walker down it is a plain map. Ahead, the road runs to a horizon and everything on it shrinks.
@@ -273,20 +290,18 @@ export function createView(canvas) {
     return { slots: [0, 1, 2].map((n) => ({ x: jx + jw * (n + 0.5) / 3, y: y + h / 2 })) };
   }
 
-  // The cat on the title screen, on its own small canvas. Wide: with room for the rays when it opens its eyes.
-  v.drawTitleCat = (el, dt) => {
-    const cw = el.clientWidth, ch = el.clientHeight;
-    if (!cw || !ch) return;
-    v.t += dt;
-    const g = el.getContext('2d'), big = cw > 220, pw = Math.round(cw * dpr), ph = Math.round(ch * dpr);
-    if (el.width !== pw || el.height !== ph) { el.width = pw; el.height = ph; }
-    // two waves, then a rest
-    const beat = v.t % 3.4, paw = beat < 2 ? (1 - Math.cos(beat * Math.PI * 2)) / 2 : 0;
-    const [uw, uh, left] = big ? [310, 252, 150] : [200, 190, 78];
-    const k = Math.min(cw / uw, ch / uh);
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cw, ch);
-    g.scale(k, k);
-    art.drawCat(g, { x: left + (cw / k - uw) / 2, y: ch / k - 7, t: v.t, paw, waving: big && beat < 2, scale: 1 });
+  // The cat, big and still. One paw moves: two waves, then a rest.
+  v.drawMenu = () => {
+    const { play, S, t, w, h } = v, W = play.w / S, H = play.h / S, beat = t % 4.2;
+    const paw = beat < 2 ? (1 - Math.cos(beat * Math.PI * 2)) / 2 : 0, z = Math.min(H * 0.8 / 170, W * 0.8 / 190);
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.save(); c.beginPath(); c.rect(play.x, play.y, play.w, play.h); c.clip(); c.translate(play.x, play.y); c.scale(S, S);
+    art.drawWorld(c, { w: W, h: H, camY: 0, t, scale: dpr * S, place: 'lane', progress: 0, light: 1, pathX: W / 2, pathHalf: 112 });
+    c.translate(W / 2 - 14 * z, H * 0.985); c.scale(z, z);
+    art.drawCat(c, { x: 0, y: 0, t, paw, waving: false, scale: 1 });
+    c.restore();
+    if (art.drawFrame) art.drawFrame(c, { w, h, play, left: v.left, right: null, top: v.top, place: 'lane', t });
+    else { c.fillStyle = C.red; c.beginPath(); c.rect(0, 0, w, h); c.rect(play.x, play.y, play.w, play.h); c.fill('evenodd'); }
   };
 
   // Teaching prompt under the walker: a key and what it does.
@@ -295,9 +310,11 @@ export function createView(canvas) {
     c.save();
     c.font = `20px ${SHOW}`;
     const kw = p.key ? 44 : 0, w = c.measureText(p.text).width + kw + 28, { play } = v;
-    x = Math.max(play.x + w / 2 + 12, Math.min(play.x + play.w - w / 2 - 12, x));
+    // on a sideways phone the thumb buttons fill the bottom corners: stay between them
+    const low = v.touch && v.wide, edge = low ? 116 : 12;
+    x = Math.max(play.x + w / 2 + edge, Math.min(play.x + play.w - w / 2 - edge, x));
     by = Math.min(by, play.y + play.h - 36);
-    [x, by] = clear(x, by, w, 48);
+    if (low) by = play.y + play.h - 30; else [x, by] = clear(x, by, w, 48);
     v.blocks.push({ l: x - w / 2, r: x + w / 2, t: by - 24, b: by + 24 });
     c.fillStyle = C.key; c.fillRect(x - w / 2, by - 24, w, 48);
     c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = C.light;
