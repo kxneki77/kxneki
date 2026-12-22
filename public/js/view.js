@@ -113,7 +113,10 @@ export function createView(canvas) {
     c.scale(S, S);
     art.drawWorld(c, { w: W, h: H, camY, t, place: s.place, progress: s.y / s.length, light, pathX: W / 2, pathHalf: s.half });
     const nearEnd = s.length < camY + H * 0.86;
-    if (nearEnd) art.drawDoor(c, { x: X(200), y: Y(s.length + 14), t, label: s.set.door, open: v.open });
+    // while the real sign is still above the screen, the door's name hangs at the top instead
+    const [px, py, pw] = panel(), pinY = px + pw < w / 2 - 110 * S ? 44 : py + 70 + 26;
+    const signTop = sy(s.length + 14) - 212 * S, pinned = b.on && !s.over && signTop < (hud ? pinY - 22 : 0);
+    if (nearEnd) art.drawDoor(c, { x: X(200), y: Y(s.length + 14), t, label: pinned ? '' : s.set.door, open: v.open });
     if (night) art.drawLantern(c, { w: W, h: H, x: X(s.x), y: Y(s.y), r: 150, t });
 
     const tgt = target(s), top = camY + H * 0.84;
@@ -139,10 +142,14 @@ export function createView(canvas) {
 
     if (labels) {
       const edge = h * 0.19 + 12;
-      const [px, py, pw] = panel(), wx = sx(s.x), wy = sy(s.y), catUp = b.on || nearEnd;
+      const wx = sx(s.x), wy = sy(s.y), catUp = b.on || nearEnd;
       v.blocks = [{ l: wx - 24 * S, r: wx + 24 * S, t: wy - 38 * S, b: wy + 24 * S }];
       if (hud) v.blocks.push({ l: px, r: px + pw, t: 0, b: py + 70 });
       if (catUp) { const kx = sx(b.on ? b.x : 200 + s.half + 60), ky = sy(b.y - 40); v.blocks.push({ l: kx - 62 * S, r: kx + 96 * S, t: ky - 128 * S, b: ky + 6 * S }); }
+      if (pinned) {
+        const p = slip(s.set.door, w / 2, pinY, { size: 20, max: 300, fixed: true });
+        v.blocks.push({ l: p.x - 120, r: p.x + 120, t: p.y - p.h / 2, b: p.y + p.h / 2 });
+      } else if (b.on) v.blocks.push({ l: sx(200) - 92 * S, r: sx(200) + 92 * S, t: signTop, b: signTop + 80 * S });
       for (const i of shown) {
         const y = sy(i.y) - (i.r + 12) * S - 10;
         if (i.reveal < 0.5 || y < edge || (night && Math.hypot(i.x - s.x, i.y - s.y) > 210)) continue;
