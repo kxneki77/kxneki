@@ -143,7 +143,7 @@ export function createView(canvas) {
     if (labels) {
       const edge = h * 0.19 + 12;
       const wx = sx(s.x), wy = sy(s.y), catUp = b.on || nearEnd;
-      v.blocks = [{ l: wx - 24 * S, r: wx + 24 * S, t: wy - 38 * S, b: wy + 24 * S }];
+      v.blocks = [{ l: wx - 24 * S, r: wx + 24 * S, t: wy - 38 * S, b: wy + 34 * S }];
       if (hud) v.blocks.push({ l: px, r: px + pw, t: 0, b: py + 70 });
       if (catUp) { const kx = sx(b.on ? b.x : 200 + s.half + 60), ky = sy(b.y - 40); v.blocks.push({ l: kx - 62 * S, r: kx + 96 * S, t: ky - 128 * S, b: ky + 6 * S }); }
       if (pinned) {
@@ -166,9 +166,9 @@ export function createView(canvas) {
     }
     if (hud) bars(s);
     if (hud && v.toast) {
-      // beside the jar on a wide screen, right under it on a phone
-      const [px, py, pw] = panel(), q = v.toast, beside = px + pw + 130 < w / 2 - 100 * S || w > 760;
-      slip(q.text, beside ? px + pw + 66 : px + pw - 52, beside ? py + 34 : py + 86, { size: 15, tone: q.tone, fixed: true, alpha: Math.min(1, (1.6 - q.age) * 4) });
+      // right under the jar, moving down if the door's name, the cat or the walker is there
+      const [px, py, pw] = panel(), q = v.toast;
+      slip(q.text, px + pw - 58, py + 88, { size: 15, tone: q.tone, alpha: Math.max(0, Math.min(1, (1.6 - q.age) * 4)) });
     }
     if (v.flying) {
       const f = v.flying, e = f.age * f.age, [jx, jy, jw] = jarBox();
