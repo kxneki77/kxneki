@@ -1,950 +1,5 @@
 {
  "sets": {
-  "yours:call dentist:1": {
-   "source": "saved",
-   "model": "gpt-oss-120b",
-   "ok": true,
-   "door": "CALL THE DENTIST",
-   "read": "You'll probably end up scrolling dental memes instead of dialing.",
-   "place": "lane",
-   "ideas": [
-    {
-     "name": "Check my insurance",
-     "pitch": "Maybe they'll cover the bill.",
-     "theme": "money",
-     "move": "chase",
-     "pull": 2,
-     "size": 2,
-     "shape": "box",
-     "worth": false,
-     "at": 0.06,
-     "side": "left"
-    },
-    {
-     "name": "Dial the number",
-     "pitch": "Just press one, then say hello.",
-     "theme": "comfort",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "gem",
-     "worth": true,
-     "at": 0.17,
-     "side": "right"
-    },
-    {
-     "name": "Research floss brands",
-     "pitch": "Need the perfect floss for bragging.",
-     "theme": "tools",
-     "move": "orbit",
-     "pull": 3,
-     "size": 2,
-     "shape": "fruit",
-     "worth": false,
-     "at": 0.27,
-     "side": "right"
-    },
-    {
-     "name": "Ask friend for referral",
-     "pitch": "They'll tell me the secret schedule.",
-     "theme": "people",
-     "move": "chase",
-     "pull": 1,
-     "size": 1,
-     "shape": "bird",
-     "worth": false,
-     "at": 0.41,
-     "side": "left"
-    },
-    {
-     "name": "Update my health log",
-     "pitch": "Better record before the call, right?",
-     "theme": "comfort",
-     "move": "wait",
-     "pull": 2,
-     "size": 2,
-     "shape": "lantern",
-     "worth": false,
-     "at": 0.5,
-     "side": "right"
-    },
-    {
-     "name": "Design tattoo",
-     "pitch": "Imagine showing off a molar masterpiece.",
-     "theme": "fame",
-     "move": "zigzag",
-     "pull": 3,
-     "size": 3,
-     "shape": "kite",
-     "worth": false,
-     "at": 0.63,
-     "side": "left"
-    },
-    {
-     "name": "Start floss-dance routine",
-     "pitch": "A viral dance could cure my fear.",
-     "theme": "newness",
-     "move": "sneak",
-     "pull": 3,
-     "size": 3,
-     "shape": "rocket",
-     "worth": false,
-     "at": 0.74,
-     "side": "left"
-    }
-   ],
-   "boss": {
-    "name": "Ultimate Plan",
-    "pitch": "All the ways to never call.",
-    "lines": [
-     "Imagine perfect teeth, instantly.",
-     "Your inbox will thank you.",
-     "You'll earn bragging rights later."
-    ],
-    "rhythm": "steady",
-    "pull": 3
-   }
-  },
-  "yours:write essay:1": {
-   "source": "saved",
-   "model": "gpt-oss-120b",
-   "ok": true,
-   "door": "WRITE MY ESSAY",
-   "read": "You'll probably scroll memes before typing a single word.",
-   "place": "lane",
-   "ideas": [
-    {
-     "name": "Research citation styles",
-     "pitch": "I'll need the perfect format anyway.",
-     "theme": "tools",
-     "move": "orbit",
-     "pull": 2,
-     "size": 2,
-     "shape": "book",
-     "worth": false,
-     "at": 0.06,
-     "side": "left"
-    },
-    {
-     "name": "Outline my argument",
-     "pitch": "A solid outline feels like progress.",
-     "theme": "comfort",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "lantern",
-     "worth": false,
-     "at": 0.17,
-     "side": "right"
-    },
-    {
-     "name": "Proofread old paper",
-     "pitch": "Everyone will notice my flawless grammar.",
-     "theme": "fame",
-     "move": "chase",
-     "pull": 3,
-     "size": 2,
-     "shape": "bird",
-     "worth": false,
-     "at": 0.27,
-     "side": "right"
-    },
-    {
-     "name": "Email clarification",
-     "pitch": "He might give me extra points.",
-     "theme": "people",
-     "move": "zigzag",
-     "pull": 2,
-     "size": 2,
-     "shape": "phone",
-     "worth": false,
-     "at": 0.41,
-     "side": "left"
-    },
-    {
-     "name": "Draft intro paragraph",
-     "pitch": "Just type two sentences and stop.",
-     "theme": "comfort",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "gem",
-     "worth": true,
-     "at": 0.5,
-     "side": "right"
-    },
-    {
-     "name": "Write a novel instead",
-     "pitch": "Who needs an essay when I can be bestselling?",
-     "theme": "newness",
-     "move": "zigzag",
-     "pull": 3,
-     "size": 3,
-     "shape": "rocket",
-     "worth": false,
-     "at": 0.63,
-     "side": "left"
-    },
-    {
-     "name": "Create documentary topic",
-     "pitch": "Film festivals pay way more than grades.",
-     "theme": "money",
-     "move": "sneak",
-     "pull": 3,
-     "size": 2,
-     "shape": "fish",
-     "worth": false,
-     "at": 0.74,
-     "side": "left"
-    }
-   ],
-   "boss": {
-    "name": "Perfect Essay Blueprint",
-    "pitch": "All the polish, no the writing",
-    "lines": [
-     "Imagine a flawless draft",
-     "You could sell it as a template",
-     "Then you'd finally finish"
-    ],
-    "rhythm": "steady",
-    "pull": 3
-   }
-  },
-  "yours:start thing keep putting off:1": {
-   "source": "saved",
-   "model": "gpt-oss-120b",
-   "ok": true,
-   "door": "START THE PROJECT",
-   "read": "You'll probably wander into another side-quest first.",
-   "place": "lane",
-   "ideas": [
-    {
-     "name": "Organize my inbox",
-     "pitch": "Just need to sort these emails first.",
-     "theme": "comfort",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "box",
-     "worth": false,
-     "at": 0.06,
-     "side": "left"
-    },
-    {
-     "name": "Update my résumé",
-     "pitch": "A fresh CV will impress them later.",
-     "theme": "fame",
-     "move": "chase",
-     "pull": 2,
-     "size": 2,
-     "shape": "book",
-     "worth": false,
-     "at": 0.17,
-     "side": "right"
-    },
-    {
-     "name": "Tidy the garage",
-     "pitch": "If the garage is clean, I can focus.",
-     "theme": "tools",
-     "move": "orbit",
-     "pull": 2,
-     "size": 2,
-     "shape": "lantern",
-     "worth": false,
-     "at": 0.27,
-     "side": "right"
-    },
-    {
-     "name": "Check bank statements",
-     "pitch": "Need to see where my money hides.",
-     "theme": "money",
-     "move": "sneak",
-     "pull": 1,
-     "size": 1,
-     "shape": "fruit",
-     "worth": false,
-     "at": 0.41,
-     "side": "left"
-    },
-    {
-     "name": "Design a logo for it",
-     "pitch": "A slick logo will make it look legit.",
-     "theme": "newness",
-     "move": "zigzag",
-     "pull": 3,
-     "size": 2,
-     "shape": "kite",
-     "worth": false,
-     "at": 0.5,
-     "side": "right"
-    },
-    {
-     "name": "Do a one-minute sketch",
-     "pitch": "Draw rough steps, then start actual work.",
-     "theme": "comfort",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "gem",
-     "worth": true,
-     "at": 0.63,
-     "side": "left"
-    },
-    {
-     "name": "Write fancy outline",
-     "pitch": "An outline will wow the stakeholders instantly.",
-     "theme": "fame",
-     "move": "split",
-     "pull": 3,
-     "size": 3,
-     "shape": "rocket",
-     "worth": false,
-     "at": 0.74,
-     "side": "left"
-    }
-   ],
-   "boss": {
-    "name": "Ultimate Plan",
-    "pitch": "All the shiny shortcuts in one bundle.",
-    "lines": [
-     "Imagine a perfect launch tomorrow.",
-     "You could delegate everything now.",
-     "Just wait, the perfect moment arrives."
-    ],
-    "rhythm": "steady",
-    "pull": 3
-   }
-  },
-  "month:talk customer:2": {
-   "source": "saved",
-   "model": "gpt-oss-120b",
-   "ok": true,
-   "door": "TALK TO CUSTOMER",
-   "read": "Let us see what pulls you off the path.",
-   "place": "market",
-   "ideas": [
-    {
-     "name": "Update my portfolio",
-     "pitch": "Need to showcase my latest work.",
-     "theme": "fame",
-     "move": "chase",
-     "pull": 2,
-     "size": 2,
-     "shape": "book",
-     "worth": false,
-     "at": 0.06,
-     "side": "left"
-    },
-    {
-     "name": "Write a blog post",
-     "pitch": "A post will attract future clients.",
-     "theme": "tools",
-     "move": "orbit",
-     "pull": 3,
-     "size": 2,
-     "shape": "kite",
-     "worth": false,
-     "at": 0.17,
-     "side": "right"
-    },
-    {
-     "name": "Create a case study",
-     "pitch": "It'll prove I'm already qualified.",
-     "theme": "comfort",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "lantern",
-     "worth": false,
-     "at": 0.27,
-     "side": "right"
-    },
-    {
-     "name": "Say hello quickly",
-     "pitch": "Say hello, then note one question.",
-     "theme": "tools",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "phone",
-     "worth": true,
-     "at": 0.41,
-     "side": "left"
-    },
-    {
-     "name": "Design a flyer",
-     "pitch": "A slick flyer feels like progress.",
-     "theme": "newness",
-     "move": "sneak",
-     "pull": 2,
-     "size": 2,
-     "shape": "fruit",
-     "worth": false,
-     "at": 0.5,
-     "side": "right"
-    },
-    {
-     "name": "Launch a micro-startup",
-     "pitch": "Funding this could replace the call.",
-     "theme": "money",
-     "move": "zigzag",
-     "pull": 4,
-     "size": 3,
-     "shape": "rocket",
-     "worth": false,
-     "at": 0.63,
-     "side": "left"
-    },
-    {
-     "name": "Host a webinar series",
-     "pitch": "Live audience beats one customer.",
-     "theme": "fame",
-     "move": "split",
-     "pull": 3,
-     "size": 2,
-     "shape": "bird",
-     "worth": false,
-     "at": 0.74,
-     "side": "left"
-    }
-   ],
-   "boss": {
-    "name": "All-In Pitch Deck",
-    "pitch": "One slide convinces everyone instantly.",
-    "lines": [
-     "Imagine a perfect pitch.",
-     "Everyone will admire you.",
-     "No call needed now."
-    ],
-    "rhythm": "steady",
-    "pull": 4
-   }
-  },
-  "month:talk customer:3": {
-   "source": "saved",
-   "model": "gpt-oss-120b",
-   "ok": true,
-   "door": "TALK TO CUSTOMER",
-   "read": "You'll probably start polishing a slide deck instead of dialing.",
-   "place": "market",
-   "ideas": [
-    {
-     "name": "Draft a blog post",
-     "pitch": "I need fresh content for my site.",
-     "theme": "fame",
-     "move": "wait",
-     "pull": 2,
-     "size": 2,
-     "shape": "book",
-     "worth": false,
-     "at": 0.06,
-     "side": "left"
-    },
-    {
-     "name": "Update my portfolio",
-     "pitch": "Clients will notice the new screenshots.",
-     "theme": "money",
-     "move": "chase",
-     "pull": 3,
-     "size": 2,
-     "shape": "box",
-     "worth": false,
-     "at": 0.17,
-     "side": "right"
-    },
-    {
-     "name": "Organise my inbox",
-     "pitch": "A tidy inbox feels like progress.",
-     "theme": "tools",
-     "move": "orbit",
-     "pull": 1,
-     "size": 1,
-     "shape": "lantern",
-     "worth": false,
-     "at": 0.27,
-     "side": "right"
-    },
-    {
-     "name": "Research pricing",
-     "pitch": "Knowing theirs makes me look smarter.",
-     "theme": "newness",
-     "move": "zigzag",
-     "pull": 4,
-     "size": 3,
-     "shape": "kite",
-     "worth": false,
-     "at": 0.41,
-     "side": "left"
-    },
-    {
-     "name": "Launch a micro-startup",
-     "pitch": "One customer could fund everything.",
-     "theme": "money",
-     "move": "sneak",
-     "pull": 4,
-     "size": 3,
-     "shape": "rocket",
-     "worth": false,
-     "at": 0.5,
-     "side": "right"
-    },
-    {
-     "name": "Call now, 30 seconds",
-     "pitch": "Just say hello, then hang up.",
-     "theme": "comfort",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "gem",
-     "worth": true,
-     "at": 0.63,
-     "side": "left"
-    },
-    {
-     "name": "Write a book proposal",
-     "pitch": "If it sells, I'll never cold-call again.",
-     "theme": "fame",
-     "move": "split",
-     "pull": 5,
-     "size": 3,
-     "shape": "fruit",
-     "worth": false,
-     "at": 0.74,
-     "side": "left"
-    }
-   ],
-   "boss": {
-    "name": "Perfect Pitch Presentation",
-    "pitch": "It would seal every future deal",
-    "lines": [
-     "Imagine applause from the whole team.",
-     "They'll admire your flawless confidence.",
-     "You'll never face another cold call."
-    ],
-    "rhythm": "steady",
-    "pull": 5
-   }
-  },
-  "month:talk customer:4": {
-   "source": "saved",
-   "model": "gpt-oss-120b",
-   "ok": true,
-   "door": "TALK TO CUSTOMER",
-   "read": "You'll probably claim you need more data first.",
-   "place": "market",
-   "ideas": [
-    {
-     "name": "Update my portfolio",
-     "pitch": "My work looks better after a polish.",
-     "theme": "fame",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "book",
-     "worth": false,
-     "at": 0.06,
-     "side": "left"
-    },
-    {
-     "name": "Start with one question",
-     "pitch": "Ask them what they need, then listen.",
-     "theme": "comfort",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "gem",
-     "worth": true,
-     "at": 0.17,
-     "side": "right"
-    },
-    {
-     "name": "Draft a new pricing sheet",
-     "pitch": "Clients love fresh numbers, right?",
-     "theme": "money",
-     "move": "orbit",
-     "pull": 2,
-     "size": 2,
-     "shape": "box",
-     "worth": false,
-     "at": 0.27,
-     "side": "right"
-    },
-    {
-     "name": "Research webinars",
-     "pitch": "If I know them, I'll impress them.",
-     "theme": "newness",
-     "move": "chase",
-     "pull": 2,
-     "size": 2,
-     "shape": "kite",
-     "worth": false,
-     "at": 0.41,
-     "side": "left"
-    },
-    {
-     "name": "Polish my email signature",
-     "pitch": "A shiny sign makes me feel professional.",
-     "theme": "comfort",
-     "move": "sneak",
-     "pull": 1,
-     "size": 1,
-     "shape": "lantern",
-     "worth": false,
-     "at": 0.5,
-     "side": "right"
-    },
-    {
-     "name": "Design a mascot",
-     "pitch": "A cute character will seal the deal.",
-     "theme": "fame",
-     "move": "zigzag",
-     "pull": 3,
-     "size": 2,
-     "shape": "bird",
-     "worth": false,
-     "at": 0.63,
-     "side": "left"
-    },
-    {
-     "name": "Build mini website pitch",
-     "pitch": "A landing page beats a phone call.",
-     "theme": "tools",
-     "move": "split",
-     "pull": 3,
-     "size": 2,
-     "shape": "rocket",
-     "worth": false,
-     "at": 0.74,
-     "side": "left"
-    }
-   ],
-   "boss": {
-    "name": "All-In Sales Sprint",
-    "pitch": "One day, everything becomes a pitch marathon.",
-    "lines": [
-     "We'll close ten deals today.",
-     "Your name will be on the wall.",
-     "Just skip the small talk."
-    ],
-    "rhythm": "steady",
-    "pull": 5
-   }
-  },
-  "month:talk customer:5": {
-   "source": "saved",
-   "model": "gpt-oss-120b",
-   "ok": true,
-   "door": "TALK TO CUSTOMER",
-   "read": "You'll probably schedule a meeting about the meeting.",
-   "place": "market",
-   "ideas": [
-    {
-     "name": "Draft a sales pitch",
-     "pitch": "I need the perfect line first.",
-     "theme": "tools",
-     "move": "orbit",
-     "pull": 2,
-     "size": 2,
-     "shape": "book",
-     "worth": false,
-     "at": 0.06,
-     "side": "left"
-    },
-    {
-     "name": "Update client spreadsheet",
-     "pitch": "Numbers must look flawless now.",
-     "theme": "comfort",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "box",
-     "worth": false,
-     "at": 0.17,
-     "side": "right"
-    },
-    {
-     "name": "Research pricing",
-     "pitch": "If I know them, I'll dominate.",
-     "theme": "money",
-     "move": "chase",
-     "pull": 3,
-     "size": 2,
-     "shape": "gem",
-     "worth": false,
-     "at": 0.27,
-     "side": "right"
-    },
-    {
-     "name": "Answer just the greeting",
-     "pitch": "Say hello, then dive in now.",
-     "theme": "comfort",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "kite",
-     "worth": true,
-     "at": 0.41,
-     "side": "left"
-    },
-    {
-     "name": "Create follow-up email",
-     "pitch": "Two minutes, then I'm ready.",
-     "theme": "fame",
-     "move": "sneak",
-     "pull": 2,
-     "size": 2,
-     "shape": "phone",
-     "worth": false,
-     "at": 0.5,
-     "side": "right"
-    },
-    {
-     "name": "Launch a webinar series",
-     "pitch": "Live audience beats one call.",
-     "theme": "newness",
-     "move": "zigzag",
-     "pull": 4,
-     "size": 3,
-     "shape": "rocket",
-     "worth": false,
-     "at": 0.63,
-     "side": "left"
-    },
-    {
-     "name": "Write a whitepaper",
-     "pitch": "Big piece, then I'll impress them.",
-     "theme": "fame",
-     "move": "split",
-     "pull": 3,
-     "size": 2,
-     "shape": "lantern",
-     "worth": false,
-     "at": 0.74,
-     "side": "left"
-    }
-   ],
-   "boss": {
-    "name": "All-In Customer Domination",
-    "pitch": "One call, endless revenue.",
-    "lines": [
-     "I'll give you a bonus",
-     "Your name on the wall",
-     "We'll celebrate tonight"
-    ],
-    "rhythm": "steady",
-    "pull": 5
-   }
-  },
-  "month:talk customer:6": {
-   "source": "saved",
-   "model": "gpt-oss-120b",
-   "ok": true,
-   "door": "TALK TO CUSTOMER",
-   "read": "You'll probably invent another 'quick prep' before the call.",
-   "place": "market",
-   "ideas": [
-    {
-     "name": "Draft email outline",
-     "pitch": "I can send them a summary first.",
-     "theme": "comfort",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "box",
-     "worth": false,
-     "at": 0.06,
-     "side": "left"
-    },
-    {
-     "name": "Update CRM notes",
-     "pitch": "Better data means smoother conversation.",
-     "theme": "tools",
-     "move": "orbit",
-     "pull": 2,
-     "size": 2,
-     "shape": "book",
-     "worth": false,
-     "at": 0.17,
-     "side": "right"
-    },
-    {
-     "name": "Practice one question",
-     "pitch": "Answer one likely query out loud now.",
-     "theme": "comfort",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "bird",
-     "worth": true,
-     "at": 0.27,
-     "side": "right"
-    },
-    {
-     "name": "Research pricing",
-     "pitch": "Know their rates, then I won't stumble.",
-     "theme": "money",
-     "move": "chase",
-     "pull": 2,
-     "size": 2,
-     "shape": "gem",
-     "worth": false,
-     "at": 0.41,
-     "side": "left"
-    },
-    {
-     "name": "Polish presentation slides",
-     "pitch": "A slick deck will cover my nerves.",
-     "theme": "fame",
-     "move": "sneak",
-     "pull": 3,
-     "size": 2,
-     "shape": "kite",
-     "worth": false,
-     "at": 0.5,
-     "side": "right"
-    },
-    {
-     "name": "Launch a side webinar",
-     "pitch": "If I host one, they'll love me.",
-     "theme": "newness",
-     "move": "zigzag",
-     "pull": 4,
-     "size": 3,
-     "shape": "rocket",
-     "worth": false,
-     "at": 0.63,
-     "side": "left"
-    },
-    {
-     "name": "Write a case study",
-     "pitch": "Showcasing success will make them trust me.",
-     "theme": "fame",
-     "move": "split",
-     "pull": 4,
-     "size": 3,
-     "shape": "lantern",
-     "worth": false,
-     "at": 0.74,
-     "side": "left"
-    }
-   ],
-   "boss": {
-    "name": "The Perfect Pitch Plan",
-    "pitch": "It promises a flawless first impression every time",
-    "lines": [
-     "I'll draft your script",
-     "You'll impress the client",
-     "We'll get a huge contract"
-    ],
-    "rhythm": "steady",
-    "pull": 5
-   }
-  },
-  "month:talk customer:7": {
-   "source": "saved",
-   "model": "gpt-oss-120b",
-   "ok": true,
-   "door": "TALK TO CUSTOMER",
-   "read": "You'll probably scroll their profile instead of dialing.",
-   "place": "market",
-   "ideas": [
-    {
-     "name": "Update sales dashboard",
-     "pitch": "Numbers need tweaking before any call.",
-     "theme": "tools",
-     "move": "orbit",
-     "pull": 2,
-     "size": 2,
-     "shape": "book",
-     "worth": false,
-     "at": 0.06,
-     "side": "left"
-    },
-    {
-     "name": "Just start greeting",
-     "pitch": "Say hello, then listen five minutes.",
-     "theme": "comfort",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "box",
-     "worth": true,
-     "at": 0.17,
-     "side": "right"
-    },
-    {
-     "name": "Write my opener",
-     "pitch": "I'll sound like a pro.",
-     "theme": "fame",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "lantern",
-     "worth": false,
-     "at": 0.27,
-     "side": "right"
-    },
-    {
-     "name": "Browse their profile",
-     "pitch": "Might find something to brag about.",
-     "theme": "people",
-     "move": "chase",
-     "pull": 2,
-     "size": 2,
-     "shape": "bird",
-     "worth": false,
-     "at": 0.41,
-     "side": "left"
-    },
-    {
-     "name": "Fix my signature",
-     "pitch": "It still looks unprofessional.",
-     "theme": "comfort",
-     "move": "sneak",
-     "pull": 1,
-     "size": 1,
-     "shape": "gem",
-     "worth": false,
-     "at": 0.5,
-     "side": "right"
-    },
-    {
-     "name": "Create brand overhaul",
-     "pitch": "They'll love the fresh look.",
-     "theme": "newness",
-     "move": "zigzag",
-     "pull": 4,
-     "size": 3,
-     "shape": "rocket",
-     "worth": false,
-     "at": 0.63,
-     "side": "left"
-    },
-    {
-     "name": "Produce whitepaper draft",
-     "pitch": "Shows I'm an expert.",
-     "theme": "fame",
-     "move": "split",
-     "pull": 3,
-     "size": 2,
-     "shape": "fruit",
-     "worth": false,
-     "at": 0.74,
-     "side": "left"
-    }
-   ],
-   "boss": {
-    "name": "Ultimate Pitch Perfection",
-    "pitch": "One flawless presentation beats any call",
-    "lines": [
-     "It'll land you the contract.",
-     "Your reputation will skyrocket.",
-     "You'll become the go-to guru."
-    ],
-    "rhythm": "steady",
-    "pull": 5
-   }
-  },
   "yours:email professor:2": {
    "source": "saved",
    "model": "gpt-oss-120b",
@@ -2312,146 +1367,356 @@
   },
   "yours:email professor:1": {
    "source": "saved",
-   "model": "gpt-oss-120b",
+   "model": "qwen3.8-27b",
    "ok": true,
    "door": "EMAIL MY PROFESSOR",
-   "read": "You'll probably draft a novel before that single email lands.",
+   "read": "You are rewriting the lore because the subject line is scary.",
    "place": "lane",
    "ideas": [
     {
-     "name": "Proofread my draft",
-     "pitch": "Just one more look, it'll be perfect.",
-     "theme": "comfort",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "book",
+     "name": "Fix the email header",
+     "pitch": "No professor spots a wrong angle.",
+     "theme": "tools",
+     "move": "sneak",
+     "pull": 2,
+     "size": 2,
+     "shape": "box",
      "worth": false,
      "at": 0.06,
      "side": "left"
     },
     {
-     "name": "Ask a classmate",
-     "pitch": "They'll spot the typo I always miss.",
+     "name": "Read their whole syllabus",
+     "pitch": "I must be deeply prepared.",
+     "theme": "tools",
+     "move": "orbit",
+     "pull": 2,
+     "size": 2,
+     "shape": "book",
+     "worth": false,
+     "at": 0.17,
+     "side": "right"
+    },
+    {
+     "name": "Ask a classmate first",
+     "pitch": "They sent theirs already. Lucky.",
      "theme": "people",
      "move": "chase",
      "pull": 2,
      "size": 2,
      "shape": "bird",
      "worth": false,
-     "at": 0.17,
-     "side": "right"
-    },
-    {
-     "name": "Format the bibliography",
-     "pitch": "Fancy citations make the professor smile.",
-     "theme": "tools",
-     "move": "orbit",
-     "pull": 3,
-     "size": 2,
-     "shape": "lantern",
-     "worth": false,
      "at": 0.27,
      "side": "right"
     },
     {
-     "name": "Compose haiku to professor",
-     "pitch": "One poem beats a boring email, right?",
+     "name": "Redesign course website",
+     "pitch": "The navigation is truly offensive.",
      "theme": "fame",
-     "move": "zigzag",
-     "pull": 3,
-     "size": 3,
-     "shape": "kite",
-     "worth": false,
-     "at": 0.41,
-     "side": "left"
-    },
-    {
-     "name": "Buy a fancy font",
-     "pitch": "Helvetica looks smarter than my excuses.",
-     "theme": "money",
      "move": "zigzag",
      "pull": 3,
      "size": 3,
      "shape": "fruit",
      "worth": false,
-     "at": 0.5,
-     "side": "right"
+     "at": 0.41,
+     "side": "left"
     },
     {
-     "name": "Write one sentence",
-     "pitch": "State the question, hit send, done.",
+     "name": "Write three words only",
+     "pitch": "\"Hi, me, question.\" Then breathe.",
      "theme": "comfort",
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "gem",
+     "shape": "kite",
      "worth": true,
+     "at": 0.5,
+     "side": "right"
+    },
+    {
+     "name": "Archive five old lectures",
+     "pitch": "Storage space is a crisis.",
+     "theme": "tools",
+     "move": "sneak",
+     "pull": 3,
+     "size": 2,
+     "shape": "gem",
+     "worth": false,
      "at": 0.63,
      "side": "left"
     },
     {
-     "name": "Design mascot for class",
-     "pitch": "A cute owl will get extra credit.",
-     "theme": "newness",
+     "name": "Get a new chair",
+     "pitch": "My posture affects my teaching.",
+     "theme": "comfort",
      "move": "split",
-     "pull": 2,
-     "size": 2,
-     "shape": "rocket",
+     "pull": 3,
+     "size": 3,
+     "shape": "fish",
      "worth": false,
      "at": 0.74,
      "side": "left"
     }
    ],
    "boss": {
-    "name": "Perfect Academic Outreach",
-    "pitch": "It feels like a tiny masterpiece",
+    "name": "Becoming the Professor",
+    "pitch": "Then you cannot misunderstand them.",
     "lines": [
-     "Your inbox is a black hole.",
-     "Just send it, I won't judge.",
-     "Sit. The door is not going anywhere."
+     "Rest. The syllabus is cold.",
+     "Your draft is blank. I am soft.",
+     "Stay. I will write it for you."
     ],
     "rhythm": "steady",
     "pull": 3
    }
   },
-  "month:talk customer:1": {
+  "yours:call dentist:1": {
    "source": "saved",
    "model": "gpt-oss-120b",
    "ok": true,
-   "door": "TALK TO CUSTOMER",
-   "read": "You'll probably start a side hustle before the call.",
+   "door": "CALL THE DENTIST",
+   "read": "You'll probably scroll dental memes instead of calling.",
    "place": "lane",
    "ideas": [
     {
-     "name": "Sketch product mascot",
-     "pitch": "A cute critter will sell itself.",
-     "theme": "fame",
+     "name": "Check insurance coverage",
+     "pitch": "Maybe they'll pay for my fear.",
+     "theme": "money",
      "move": "sneak",
-     "pull": 1,
-     "size": 1,
-     "shape": "bird",
+     "pull": 2,
+     "size": 2,
+     "shape": "gem",
      "worth": false,
      "at": 0.06,
      "side": "left"
     },
     {
-     "name": "Write opening line",
-     "pitch": "Just type hello, send, done.",
-     "theme": "comfort",
+     "name": "Call the office",
+     "pitch": "Dial, say date, hang up.",
+     "theme": "tools",
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "fish",
+     "shape": "phone",
      "worth": true,
      "at": 0.17,
      "side": "right"
     },
     {
-     "name": "Draft brand tagline",
-     "pitch": "One more phrase, customers will love it.",
+     "name": "Compare toothbrush brands",
+     "pitch": "A shiny brush beats a cavity.",
      "theme": "tools",
      "move": "orbit",
+     "pull": 1,
+     "size": 1,
+     "shape": "box",
+     "worth": false,
+     "at": 0.27,
+     "side": "right"
+    },
+    {
+     "name": "Ask coworker for dentist",
+     "pitch": "They might gossip about floss.",
+     "theme": "people",
+     "move": "chase",
+     "pull": 3,
+     "size": 2,
+     "shape": "bird",
+     "worth": false,
+     "at": 0.41,
+     "side": "left"
+    },
+    {
+     "name": "Research celebrity smiles",
+     "pitch": "If they can, I can too.",
+     "theme": "fame",
+     "move": "zigzag",
+     "pull": 3,
+     "size": 3,
+     "shape": "rocket",
+     "worth": false,
+     "at": 0.5,
+     "side": "right"
+    },
+    {
+     "name": "Write a dental blog post",
+     "pitch": "My floss tips will go viral.",
+     "theme": "fame",
+     "move": "split",
+     "pull": 3,
+     "size": 3,
+     "shape": "fruit",
+     "worth": false,
+     "at": 0.63,
+     "side": "left"
+    },
+    {
+     "name": "Organise medicine cabinet",
+     "pitch": "Everything else feels cleaner already.",
+     "theme": "comfort",
+     "move": "wait",
+     "pull": 1,
+     "size": 1,
+     "shape": "lantern",
+     "worth": false,
+     "at": 0.74,
+     "side": "left"
+    }
+   ],
+   "boss": {
+    "name": "Perfect Smile Plan",
+    "pitch": "All about flawless teeth, instantly.",
+    "lines": [
+     "Look. The waiting room smells nice.",
+     "Why. The dentist fees sparkle.",
+     "Stay. I'll brag about no cavities."
+    ],
+    "rhythm": "steady",
+    "pull": 3
+   }
+  },
+  "yours:write essay:1": {
+   "source": "saved",
+   "model": "qwen3.8-27b",
+   "ok": true,
+   "door": "WRITE MY ESSAY",
+   "read": "You treat the blinking cursor like a slow predator.",
+   "place": "lane",
+   "ideas": [
+    {
+     "name": "Fix my fonts",
+     "pitch": "Times New Roman is a safety net.",
+     "theme": "comfort",
+     "move": "sneak",
+     "pull": 2,
+     "size": 2,
+     "shape": "box",
+     "worth": false,
+     "at": 0.06,
+     "side": "left"
+    },
+    {
+     "name": "Email my professor",
+     "pitch": "They might have written it already.",
+     "theme": "people",
+     "move": "chase",
+     "pull": 2,
+     "size": 2,
+     "shape": "phone",
+     "worth": false,
+     "at": 0.17,
+     "side": "right"
+    },
+    {
+     "name": "Write the ugly draft",
+     "pitch": "It can be wrong. Just type it.",
+     "theme": "comfort",
+     "move": "orbit",
+     "pull": 1,
+     "size": 1,
+     "shape": "book",
+     "worth": true,
+     "at": 0.27,
+     "side": "right"
+    },
+    {
+     "name": "Check the deadline",
+     "pitch": "It is always closer than I think.",
+     "theme": "tools",
+     "move": "sneak",
+     "pull": 2,
+     "size": 2,
+     "shape": "lantern",
+     "worth": false,
+     "at": 0.41,
+     "side": "left"
+    },
+    {
+     "name": "Pick a new topic",
+     "pitch": "This one is just not working.",
+     "theme": "newness",
+     "move": "zigzag",
+     "pull": 3,
+     "size": 2,
+     "shape": "kite",
+     "worth": false,
+     "at": 0.5,
+     "side": "right"
+    },
+    {
+     "name": "Rewrite the intro",
+     "pitch": "The first line is ruining everything.",
+     "theme": "tools",
+     "move": "sneak",
+     "pull": 3,
+     "size": 2,
+     "shape": "rocket",
+     "worth": false,
+     "at": 0.63,
+     "side": "left"
+    },
+    {
+     "name": "Learn to cite",
+     "pitch": "I need to be truly academic.",
+     "theme": "tools",
+     "move": "orbit",
+     "pull": 3,
+     "size": 2,
+     "shape": "bird",
+     "worth": false,
+     "at": 0.74,
+     "side": "left"
+    }
+   ],
+   "boss": {
+    "name": "Become the essay",
+    "pitch": "Then I never have to finish a sentence.",
+    "lines": [
+     "Sit. The word count is a myth.",
+     "The paper is still blank. I am not.",
+     "One more look. I will not tell."
+    ],
+    "rhythm": "steady",
+    "pull": 3
+   }
+  },
+  "yours:start thing keep putting off:1": {
+   "source": "saved",
+   "model": "qwen3.8-27b",
+   "ok": true,
+   "door": "START THE THING",
+   "read": "You plan the funeral better than you do the work.",
+   "place": "lane",
+   "ideas": [
+    {
+     "name": "Colour the title",
+     "pitch": "The font is wrong. That kills it.",
+     "theme": "tools",
+     "move": "sneak",
+     "pull": 2,
+     "size": 3,
+     "shape": "fish",
+     "worth": false,
+     "at": 0.06,
+     "side": "left"
+    },
+    {
+     "name": "Read the first warning",
+     "pitch": "I must know the traps first.",
+     "theme": "comfort",
+     "move": "orbit",
+     "pull": 2,
+     "size": 3,
+     "shape": "bird",
+     "worth": false,
+     "at": 0.17,
+     "side": "right"
+    },
+    {
+     "name": "Send the sad memo",
+     "pitch": "It needs sympathy. The tone is off.",
+     "theme": "people",
+     "move": "chase",
      "pull": 2,
      "size": 2,
      "shape": "box",
@@ -2460,23 +1725,23 @@
      "side": "right"
     },
     {
-     "name": "Create mini-hat line",
-     "pitch": "Tiny hats, because why not now?",
+     "name": "Make the first bad line",
+     "pitch": "Ugly and short. The rest follows.",
      "theme": "newness",
-     "move": "zigzag",
-     "pull": 3,
+     "move": "wait",
+     "pull": 2,
      "size": 2,
-     "shape": "kite",
-     "worth": false,
+     "shape": "fruit",
+     "worth": true,
      "at": 0.41,
      "side": "left"
     },
     {
-     "name": "Register second startup",
-     "pitch": "Two companies, double the credibility.",
-     "theme": "money",
-     "move": "chase",
-     "pull": 3,
+     "name": "Draft the launch slogan",
+     "pitch": "If it is funny, it is free.",
+     "theme": "fame",
+     "move": "zigzag",
+     "pull": 2,
      "size": 3,
      "shape": "rocket",
      "worth": false,
@@ -2484,24 +1749,24 @@
      "side": "right"
     },
     {
-     "name": "Film intro commercial",
-     "pitch": "A 30-second video beats a call.",
-     "theme": "fame",
+     "name": "Sketch the whole timeline",
+     "pitch": "It looks big and expensive. Good.",
+     "theme": "newness",
      "move": "split",
      "pull": 3,
      "size": 3,
-     "shape": "phone",
+     "shape": "lantern",
      "worth": false,
      "at": 0.63,
      "side": "left"
     },
     {
-     "name": "Write blog about success",
-     "pitch": "Blog posts impress before any conversation.",
-     "theme": "comfort",
-     "move": "sneak",
-     "pull": 2,
-     "size": 2,
+     "name": "Pick the fancy folder",
+     "pitch": "Structure is the only real part.",
+     "theme": "tools",
+     "move": "orbit",
+     "pull": 3,
+     "size": 3,
      "shape": "book",
      "worth": false,
      "at": 0.74,
@@ -2509,15 +1774,750 @@
     }
    ],
    "boss": {
-    "name": "Ultimate Pitch Deck",
-    "pitch": "All answers in one shiny deck",
+    "name": "Declare project retired",
+    "pitch": "It is resting. Project hibernation.",
     "lines": [
-     "Seriously, the deck sells itself.",
-     "Honestly, the customer will read it.",
-     "Finally, you can close without talking."
+     "Sit. It is not urgent. Really.",
+     "The door is cold. I am not.",
+     "Please. I will do the staring for you."
     ],
     "rhythm": "steady",
     "pull": 3
+   }
+  },
+  "month:talk customer:1": {
+   "source": "saved",
+   "model": "qwen3.8-27b",
+   "ok": true,
+   "door": "TALK TO CUSTOMER",
+   "read": "You will likely rename the product to avoid the call.",
+   "place": "lane",
+   "ideas": [
+    {
+     "name": "Pick the font",
+     "pitch": "Inter is too boring. Try Grotesk.",
+     "theme": "tools",
+     "move": "sneak",
+     "pull": 2,
+     "size": 2,
+     "shape": "box",
+     "worth": false,
+     "at": 0.06,
+     "side": "left"
+    },
+    {
+     "name": "Draw the mascot",
+     "pitch": "A fox. It must wear a hat.",
+     "theme": "newness",
+     "move": "orbit",
+     "pull": 2,
+     "size": 3,
+     "shape": "kite",
+     "worth": false,
+     "at": 0.17,
+     "side": "right"
+    },
+    {
+     "name": "Bet on the domain",
+     "pitch": "Cheap. I win. Then I call.",
+     "theme": "money",
+     "move": "zigzag",
+     "pull": 2,
+     "size": 2,
+     "shape": "phone",
+     "worth": false,
+     "at": 0.27,
+     "side": "right"
+    },
+    {
+     "name": "Name the colour",
+     "pitch": "Sky? No. It is too beige.",
+     "theme": "tools",
+     "move": "split",
+     "pull": 3,
+     "size": 3,
+     "shape": "bird",
+     "worth": false,
+     "at": 0.41,
+     "side": "left"
+    },
+    {
+     "name": "Plead with the bot",
+     "pitch": "Please do not wake me up.",
+     "theme": "comfort",
+     "move": "chase",
+     "pull": 3,
+     "size": 3,
+     "shape": "gem",
+     "worth": false,
+     "at": 0.5,
+     "side": "right"
+    },
+    {
+     "name": "Write one honest line",
+     "pitch": "Say you found a bug. Stop.",
+     "theme": "comfort",
+     "move": "wait",
+     "pull": 1,
+     "size": 1,
+     "shape": "book",
+     "worth": true,
+     "at": 0.63,
+     "side": "left"
+    },
+    {
+     "name": "Count the pixels",
+     "pitch": "The logo is two pixels off.",
+     "theme": "tools",
+     "move": "sneak",
+     "pull": 3,
+     "size": 2,
+     "shape": "rocket",
+     "worth": false,
+     "at": 0.74,
+     "side": "left"
+    }
+   ],
+   "boss": {
+    "name": "Design the whole brand",
+    "pitch": "A customer will ruin the aesthetic.",
+    "lines": [
+     "Sit. The phone hums less now.",
+     "Your logo needs a shadow pass.",
+     "I will be the first user."
+    ],
+    "rhythm": "steady",
+    "pull": 3
+   }
+  },
+  "month:talk customer:2": {
+   "source": "saved",
+   "model": "gpt-oss-120b",
+   "ok": true,
+   "door": "TALK TO CUSTOMER",
+   "read": "You'll probably stare at a blank screen, then start brainstorming merch instead.",
+   "place": "rain",
+   "ideas": [
+    {
+     "name": "Check spam folder",
+     "pitch": "Just one more unread email.",
+     "theme": "comfort",
+     "move": "sneak",
+     "pull": 1,
+     "size": 1,
+     "shape": "box",
+     "worth": false,
+     "at": 0.06,
+     "side": "left"
+    },
+    {
+     "name": "Create micro-course",
+     "pitch": "Teach them in a 5-minute video.",
+     "theme": "tools",
+     "move": "split",
+     "pull": 3,
+     "size": 3,
+     "shape": "book",
+     "worth": false,
+     "at": 0.14,
+     "side": "left"
+    },
+    {
+     "name": "Sketch quick logo",
+     "pitch": "A quick doodle could wow them.",
+     "theme": "tools",
+     "move": "orbit",
+     "pull": 3,
+     "size": 2,
+     "shape": "kite",
+     "worth": false,
+     "at": 0.27,
+     "side": "right"
+    },
+    {
+     "name": "Design tiny hats",
+     "pitch": "Customers love cute headwear, right?",
+     "theme": "newness",
+     "move": "zigzag",
+     "pull": 3,
+     "size": 3,
+     "shape": "fruit",
+     "worth": false,
+     "at": 0.41,
+     "side": "left"
+    },
+    {
+     "name": "Write one sentence",
+     "pitch": "Just type a greeting, then call.",
+     "theme": "comfort",
+     "move": "wait",
+     "pull": 1,
+     "size": 1,
+     "shape": "fish",
+     "worth": true,
+     "at": 0.5,
+     "side": "right"
+    },
+    {
+     "name": "Print scented candles",
+     "pitch": "A calming scent will seal the deal.",
+     "theme": "money",
+     "move": "zigzag",
+     "pull": 3,
+     "size": 3,
+     "shape": "lantern",
+     "worth": false,
+     "at": 0.63,
+     "side": "left"
+    },
+    {
+     "name": "Launch merch mugs",
+     "pitch": "Mugs are the ultimate conversation starter.",
+     "theme": "fame",
+     "move": "zigzag",
+     "pull": 4,
+     "size": 3,
+     "shape": "gem",
+     "worth": false,
+     "at": 0.74,
+     "side": "left"
+    }
+   ],
+   "boss": {
+    "name": "All-In One Pitch Deck",
+    "pitch": "One deck sells everything instantly.",
+    "lines": [
+     "Sit. The call can wait forever.",
+     "Sigh. Emails feel safer than voices.",
+     "One more look. I will not tell."
+    ],
+    "rhythm": "steady",
+    "pull": 4
+   }
+  },
+  "month:talk customer:3": {
+   "source": "saved",
+   "model": "qwen3.8-27b",
+   "ok": true,
+   "door": "TALK TO CUSTOMER",
+   "read": "You have built a whole company to avoid one phone call.",
+   "place": "market",
+   "ideas": [
+    {
+     "name": "Sketch the wristband",
+     "pitch": "They need a tap device anyway.",
+     "theme": "newness",
+     "move": "sneak",
+     "pull": 3,
+     "size": 2,
+     "shape": "rocket",
+     "worth": false,
+     "at": 0.06,
+     "side": "left"
+    },
+    {
+     "name": "Draft the warranty",
+     "pitch": "Legal loopholes are my favorite.",
+     "theme": "comfort",
+     "move": "sneak",
+     "pull": 5,
+     "size": 3,
+     "shape": "fish",
+     "worth": false,
+     "at": 0.14,
+     "side": "left"
+    },
+    {
+     "name": "Define our acronyms",
+     "pitch": "Confusing them is bad form.",
+     "theme": "tools",
+     "move": "orbit",
+     "pull": 2,
+     "size": 2,
+     "shape": "lantern",
+     "worth": false,
+     "at": 0.22,
+     "side": "right"
+    },
+    {
+     "name": "Call the parts guy",
+     "pitch": "He owes me a favor.",
+     "theme": "people",
+     "move": "chase",
+     "pull": 4,
+     "size": 3,
+     "shape": "bird",
+     "worth": false,
+     "at": 0.3,
+     "side": "right"
+    },
+    {
+     "name": "Type one sentence",
+     "pitch": "Bye. No small talk needed.",
+     "theme": "comfort",
+     "move": "orbit",
+     "pull": 1,
+     "size": 1,
+     "shape": "kite",
+     "worth": true,
+     "at": 0.41,
+     "side": "left"
+    },
+    {
+     "name": "Price the sensors",
+     "pitch": "Profit before hello. Smart.",
+     "theme": "money",
+     "move": "zigzag",
+     "pull": 3,
+     "size": 2,
+     "shape": "box",
+     "worth": false,
+     "at": 0.5,
+     "side": "right"
+    },
+    {
+     "name": "Polish the logo",
+     "pitch": "First impressions are crucial.",
+     "theme": "fame",
+     "move": "wait",
+     "pull": 2,
+     "size": 2,
+     "shape": "phone",
+     "worth": false,
+     "at": 0.63,
+     "side": "left"
+    }
+   ],
+   "boss": {
+    "name": "Invent the dial tone",
+    "pitch": "A machine that says yes for you.",
+    "lines": [
+     "Sit. Phones are just noise.",
+     "The prototype is warm here.",
+     "Stay. I will be the voice."
+    ],
+    "rhythm": "double",
+    "pull": 5
+   }
+  },
+  "month:talk customer:4": {
+   "source": "saved",
+   "model": "qwen3.8-27b",
+   "ok": true,
+   "door": "TALK TO CUSTOMER",
+   "read": "You will build a theatre so they cannot hear you.",
+   "place": "night",
+   "ideas": [
+    {
+     "name": "Design the logo",
+     "pitch": "They'll ask what the pixels mean.",
+     "theme": "newness",
+     "move": "orbit",
+     "pull": 3,
+     "size": 2,
+     "shape": "kite",
+     "worth": false,
+     "at": 0.06,
+     "side": "left"
+    },
+    {
+     "name": "Pick a font",
+     "pitch": "Serious people have proper italics.",
+     "theme": "comfort",
+     "move": "sneak",
+     "pull": 2,
+     "size": 2,
+     "shape": "lantern",
+     "worth": false,
+     "at": 0.17,
+     "side": "right"
+    },
+    {
+     "name": "Draft the FAQ",
+     "pitch": "It answers before they can ask.",
+     "theme": "tools",
+     "move": "split",
+     "pull": 3,
+     "size": 2,
+     "shape": "bird",
+     "worth": false,
+     "at": 0.27,
+     "side": "right"
+    },
+    {
+     "name": "Record the jingle",
+     "pitch": "A song is easier to hear.",
+     "theme": "fame",
+     "move": "zigzag",
+     "pull": 4,
+     "size": 3,
+     "shape": "fruit",
+     "worth": false,
+     "at": 0.41,
+     "side": "left"
+    },
+    {
+     "name": "Build the trailer",
+     "pitch": "I need to explain the vibe first.",
+     "theme": "newness",
+     "move": "orbit",
+     "pull": 4,
+     "size": 3,
+     "shape": "rocket",
+     "worth": false,
+     "at": 0.5,
+     "side": "right"
+    },
+    {
+     "name": "Say hi and stop",
+     "pitch": "Just two words. Then breathe.",
+     "theme": "comfort",
+     "move": "wait",
+     "pull": 1,
+     "size": 1,
+     "shape": "book",
+     "worth": true,
+     "at": 0.63,
+     "side": "left"
+    },
+    {
+     "name": "Cast the musical",
+     "pitch": "Two singers make it official.",
+     "theme": "people",
+     "move": "chase",
+     "pull": 5,
+     "size": 3,
+     "shape": "gem",
+     "worth": false,
+     "at": 0.74,
+     "side": "left"
+    }
+   ],
+   "boss": {
+    "name": "Write the jingle",
+    "pitch": "I sound boring without a melody.",
+    "lines": [
+     "The jingle is unfinished.",
+     "Stay. I will hold the line.",
+     "Sit. The door is not going anywhere."
+    ],
+    "rhythm": "double",
+    "pull": 5
+   }
+  },
+  "month:talk customer:5": {
+   "source": "saved",
+   "model": "qwen3.8-27b",
+   "ok": true,
+   "door": "TALK TO CUSTOMER",
+   "read": "You would build an entire fictional restaurant before saying hello.",
+   "place": "stairs",
+   "ideas": [
+    {
+     "name": "Draft the cafe menu",
+     "pitch": "Pork belly croissants. Five minutes of layout.",
+     "theme": "newness",
+     "move": "sneak",
+     "pull": 4,
+     "size": 3,
+     "shape": "box",
+     "worth": false,
+     "at": 0.06,
+     "side": "left"
+    },
+    {
+     "name": "Design the castle crest",
+     "pitch": "A cat wearing a chef hat. Of course.",
+     "theme": "tools",
+     "move": "orbit",
+     "pull": 3,
+     "size": 2,
+     "shape": "kite",
+     "worth": false,
+     "at": 0.17,
+     "side": "right"
+    },
+    {
+     "name": "Ask landlord about rent",
+     "pitch": "He will talk for an hour. Probably.",
+     "theme": "people",
+     "move": "chase",
+     "pull": 4,
+     "size": 3,
+     "shape": "bird",
+     "worth": false,
+     "at": 0.27,
+     "side": "right"
+    },
+    {
+     "name": "Say that the price is odd",
+     "pitch": "One honest sentence. No script needed.",
+     "theme": "comfort",
+     "move": "wait",
+     "pull": 2,
+     "size": 2,
+     "shape": "gem",
+     "worth": true,
+     "at": 0.41,
+     "side": "left"
+    },
+    {
+     "name": "Name the office dogs",
+     "pitch": "We need good marketing before we open.",
+     "theme": "fame",
+     "move": "zigzag",
+     "pull": 4,
+     "size": 3,
+     "shape": "lantern",
+     "worth": false,
+     "at": 0.5,
+     "side": "right"
+    },
+    {
+     "name": "Calculate croissant margin",
+     "pitch": "If the maths are wrong, why bother?",
+     "theme": "tools",
+     "move": "sneak",
+     "pull": 3,
+     "size": 2,
+     "shape": "fruit",
+     "worth": false,
+     "at": 0.63,
+     "side": "left"
+    },
+    {
+     "name": "Print business letterhead",
+     "pitch": "The customer needs to see the logo first.",
+     "theme": "newness",
+     "move": "orbit",
+     "pull": 4,
+     "size": 3,
+     "shape": "book",
+     "worth": false,
+     "at": 0.74,
+     "side": "left"
+    }
+   ],
+   "boss": {
+    "name": "Open the castle cafe",
+    "pitch": "One customer is such a small audience.",
+    "lines": [
+     "Sit. The cafe is still imaginary.",
+     "My purr is a better handshake.",
+     "The castle needs a manager. You."
+    ],
+    "rhythm": "steady",
+    "pull": 5
+   }
+  },
+  "month:talk customer:6": {
+   "source": "saved",
+   "model": "gpt-oss-120b",
+   "ok": true,
+   "door": "TALK TO CUSTOMER",
+   "read": "You'll probably invent a snack empire instead.",
+   "place": "rain",
+   "ideas": [
+    {
+     "name": "Draft a pet menu",
+     "pitch": "Cats need gourmet, right?",
+     "theme": "newness",
+     "move": "sneak",
+     "pull": 2,
+     "size": 2,
+     "shape": "fruit",
+     "worth": false,
+     "at": 0.06,
+     "side": "left"
+    },
+    {
+     "name": "Ask a chef friend",
+     "pitch": "They'll love my startup pitch.",
+     "theme": "people",
+     "move": "chase",
+     "pull": 3,
+     "size": 2,
+     "shape": "bird",
+     "worth": false,
+     "at": 0.17,
+     "side": "right"
+    },
+    {
+     "name": "Design a dog-delivery app",
+     "pitch": "Everyone needs pups on demand.",
+     "theme": "tools",
+     "move": "orbit",
+     "pull": 4,
+     "size": 3,
+     "shape": "kite",
+     "worth": false,
+     "at": 0.27,
+     "side": "right"
+    },
+    {
+     "name": "Create a beet-burger brand",
+     "pitch": "Plant meat beats sales calls.",
+     "theme": "money",
+     "move": "zigzag",
+     "pull": 5,
+     "size": 3,
+     "shape": "rocket",
+     "worth": false,
+     "at": 0.41,
+     "side": "left"
+    },
+    {
+     "name": "Write one opening line",
+     "pitch": "Just greet, then listen briefly.",
+     "theme": "comfort",
+     "move": "wait",
+     "pull": 1,
+     "size": 1,
+     "shape": "box",
+     "worth": true,
+     "at": 0.5,
+     "side": "right"
+    },
+    {
+     "name": "Write e-book",
+     "pitch": "Readers love clucking tutorials.",
+     "theme": "fame",
+     "move": "split",
+     "pull": 1,
+     "size": 1,
+     "shape": "book",
+     "worth": false,
+     "at": 0.63,
+     "side": "left"
+    },
+    {
+     "name": "Prototype sushi-snack line",
+     "pitch": "Rolls are easier than meetings.",
+     "theme": "comfort",
+     "move": "sneak",
+     "pull": 2,
+     "size": 2,
+     "shape": "fish",
+     "worth": false,
+     "at": 0.74,
+     "side": "left"
+    }
+   ],
+   "boss": {
+    "name": "Launch a founder incubator",
+    "pitch": "All ideas need a customer",
+    "lines": [
+     "Sit. Ideas are endless.",
+     "Why talk when you can brainstorm?",
+     "Stay. The next pitch waits."
+    ],
+    "rhythm": "steady",
+    "pull": 4
+   }
+  },
+  "month:talk customer:7": {
+   "source": "saved",
+   "model": "qwen3.8-27b",
+   "ok": true,
+   "door": "TALK TO CUSTOMER",
+   "read": "You are writing a memoir about a call you never made.",
+   "place": "night",
+   "ideas": [
+    {
+     "name": "Design the founder logo",
+     "pitch": "Minimalist. Clients trust geometry.",
+     "theme": "fame",
+     "move": "orbit",
+     "pull": 4,
+     "size": 3,
+     "shape": "fish",
+     "worth": false,
+     "at": 0.06,
+     "side": "left"
+    },
+    {
+     "name": "Script the perfect pitch",
+     "pitch": "Must be flawless. Two more drafts?",
+     "theme": "comfort",
+     "move": "sneak",
+     "pull": 3,
+     "size": 2,
+     "shape": "box",
+     "worth": false,
+     "at": 0.17,
+     "side": "right"
+    },
+    {
+     "name": "Say the hello only",
+     "pitch": "Three words. Then breathe. Done.",
+     "theme": "comfort",
+     "move": "wait",
+     "pull": 1,
+     "size": 1,
+     "shape": "rocket",
+     "worth": true,
+     "at": 0.27,
+     "side": "right"
+    },
+    {
+     "name": "Find the award list",
+     "pitch": "Your call needs a trophy first.",
+     "theme": "fame",
+     "move": "chase",
+     "pull": 2,
+     "size": 2,
+     "shape": "kite",
+     "worth": false,
+     "at": 0.41,
+     "side": "left"
+    },
+    {
+     "name": "Draft the cover letter",
+     "pitch": "For the statue's unveiling, obviously.",
+     "theme": "newness",
+     "move": "zigzag",
+     "pull": 5,
+     "size": 3,
+     "shape": "book",
+     "worth": false,
+     "at": 0.5,
+     "side": "right"
+    },
+    {
+     "name": "Build the feedback form",
+     "pitch": "Customers hate talking. Let forms talk.",
+     "theme": "tools",
+     "move": "split",
+     "pull": 4,
+     "size": 3,
+     "shape": "lantern",
+     "worth": false,
+     "at": 0.63,
+     "side": "left"
+    },
+    {
+     "name": "Outline the memoir",
+     "pitch": "Chapter one: Before the call.",
+     "theme": "fame",
+     "move": "orbit",
+     "pull": 5,
+     "size": 3,
+     "shape": "phone",
+     "worth": false,
+     "at": 0.74,
+     "side": "left"
+    }
+   ],
+   "boss": {
+    "name": "Write the legacy",
+    "pitch": "One call cannot hold the statue.",
+    "lines": [
+     "Sit. They are just breathing.",
+     "The name badge is heavy.",
+     "Stay. I will lick the phone."
+    ],
+    "rhythm": "steady",
+    "pull": 5
    }
   }
  }
