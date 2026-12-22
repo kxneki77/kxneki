@@ -96,7 +96,7 @@ await test('each provider is called in order, with the right body', async () => 
   const { result, attempts } = await askProviders(msgs, take, { env: ENV, rest: new Map(), fetch: async (url, init) => { seen.push([url, JSON.parse(init.body), init.headers]); return http('no', 500); } });
   assert.equal(result, null);
   assert.deepEqual(attempts.map((a) => a.model), PROVIDERS.map((p) => p.label));
-  assert.deepEqual(seen.map(([, b]) => b.model ?? 'gemini'), ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b', 'gemini', 'nvidia/nemotron-3.5-super-vl:free']);
+  assert.deepEqual(seen.map(([, b]) => b.model ?? 'gemini'), ['qwen/qwen3.8-27b', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'gemini', 'nvidia/nemotron-3.5-super-vl:free']);
   assert.ok(seen.every(([url]) => !url.includes('fake')), 'no key in a URL');
 });
 await test('a missing key skips that provider', async () => {
@@ -118,20 +118,20 @@ for (const [name, first] of Object.entries({
   await test(`${name} moves on to the next model`, async () => {
     let calls = 0;
     const out = await makeDay(ask(), { cache: memory(), visitor: name, ask: asker(async (url) => (calls++ ? answer(url, reply()) : first())) });
-    valid(out.set); assert.equal(out.set.source, 'live'); assert.equal(out.set.model, 'qwen3.8-27b'); assert.equal(calls, 2);
+    valid(out.set); assert.equal(out.set.source, 'live'); assert.equal(out.set.model, PROVIDERS[1].label); assert.equal(calls, 2);
   });
 }
 await test('after a 429 the model rests, so the next player does not wait for it', async () => {
   const rest = new Map(); const urls = [];
-  const doFetch = async (url, init) => { const { model } = JSON.parse(init.body); urls.push(model); return model.includes('120b') ? http({}, 429, { 'retry-after': '30' }) : openai(reply()); };
+  const doFetch = async (url, init) => { const { model } = JSON.parse(init.body); urls.push(model); return model.includes(PROVIDERS[0].label) ? http({}, 429, { 'retry-after': '30' }) : openai(reply()); };
   await askProviders(msgs, take, { env: ENV, rest, fetch: doFetch });
   const { attempts } = await askProviders(msgs, take, { env: ENV, rest, fetch: doFetch });
-  assert.equal(attempts[0].outcome, 'resting'); assert.equal(urls.filter((m) => m.includes('120b')).length, 1);
+  assert.equal(attempts[0].outcome, 'resting'); assert.equal(urls.filter((m) => m.includes(PROVIDERS[0].label)).length, 1);
 });
 await test('a slow provider is cut off and the total time is limited', async () => {
   const providers = PROVIDERS.map((p) => ({ ...p, ms: 60 }));
-  const one = await askProviders(msgs, take, { env: ENV, rest: new Map(), providers, fetch: async (url, init) => (init.body.includes('120b') ? slow(init.signal) : answer(url, reply())) });
-  assert.equal(one.attempts[0].outcome, 'timeout'); assert.equal(one.model, 'qwen3.8-27b');
+  const one = await askProviders(msgs, take, { env: ENV, rest: new Map(), providers, fetch: async (url, init) => (init.body.includes(PROVIDERS[0].label) ? slow(init.signal) : answer(url, reply())) });
+  assert.equal(one.attempts[0].outcome, 'timeout'); assert.equal(one.model, PROVIDERS[1].label);
   const started = Date.now();
   const all = await askProviders(msgs, take, { env: ENV, rest: new Map(), providers, totalMs: 130, fetch: (url, init) => slow(init.signal) });
   assert.equal(all.result, null); assert.ok(Date.now() - started < 400); assert.ok(all.attempts.length < 5);
@@ -232,7 +232,7 @@ await test('endpoints answer as the contract says and log no player text', async
     const [day, today, health] = await Promise.all(['day', 'today', 'health'].map(async (n) => (await import(`../api/${n}.js`)).default));
     const post = (body) => day.fetch(new Request('http://x/api/day', { method: 'POST', body }));
     const good = await post(JSON.stringify({ mode: 'yours', task: 'zebra paperwork', day: 1 }));
-    assert.equal(good.status, 200); const set = await good.json(); valid(set); assert.equal(set.source, 'live'); assert.equal(set.model, 'gpt-oss-120b');
+    assert.equal(good.status, 200); const set = await good.json(); valid(set); assert.equal(set.source, 'live'); assert.equal(set.model, PROVIDERS[0].label);
     for (const bad of ['', '{', '[]', '{"mode":"yours"}', JSON.stringify({ mode: 'yours', task: 'x'.repeat(20_000) })]) assert.equal((await post(bad)).status, 400, bad.slice(0, 30));
     assert.equal((await day.fetch(new Request('http://x/api/day'))).status, 405);
     const t = await today.fetch(new Request('http://x/api/today')); const daily = await t.json(); valid(daily); assert.match(daily.date, /^\d{4}-\d\d-\d\d$/);
