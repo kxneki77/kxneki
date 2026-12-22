@@ -1,7 +1,8 @@
 // Fills data/library.json with real AI sets by calling the deployed game, then writes public/data/saved.json.
 //   node scripts/make-library.js --url https://example.com [--budget 40] [--pause 20]
 //   node scripts/make-library.js --saved-only      only rewrite public/data/saved.json
-// It saves after every set, skips what it already has, and keeps only sets that live AI made.
+// It saves after every set, skips what it already has, and adds only sets that live AI made. Claude has since rewritten
+// the words of the sets that are there now, so their `model` is Claude's.
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { findProblems, MONTH_TASK, neutral, placeFor, repairSet, unfit } from '../lib/validate.js';
@@ -53,12 +54,12 @@ function writeSaved() {
   for (let stage = 1; stage <= 7; stage++) keep(setKey('month', MONTH_TASK, stage), { place: placeFor('month', stage) });
   const count = Object.keys(real).length;
   writeFileSync(SAVED, `${JSON.stringify({
-    about: count ? 'The live AI in this game wrote the first version of these sets: their strengths, moves and timings are its own. Claude then rewrote the words, objects and theme labels.' : 'PLACEHOLDER for shape only, not AI output.',
+    about: count ? 'The live AI in this game chose the moves, strengths and timings of these sets. Claude then rewrote every name, pitch, bet and cat line, and set the objects and theme labels.' : 'PLACEHOLDER for shape only, not AI output.',
     placeholder: !count,
     general: setKey('yours', GENERAL, 1).slice(0, -2),
     sets: count ? real : { placeholder: repairSet({}, { model: 'placeholder' }).set },
   })}\n`);
-  console.log(`public/data/saved.json: ${count ? `${count} real sets` : 'placeholder only'}`);
+  console.log(`public/data/saved.json: ${count ? `${count} sets` : 'placeholder only'}`);
 }
 
 /** Later days need a yesterday. This simulated player falls for the two strongest ideas. */

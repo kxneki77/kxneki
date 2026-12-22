@@ -54,18 +54,23 @@ test('every saved line the player reads is there, fits and is used once', () => 
   };
   for (const [key, set] of Object.entries(saved.sets)) {
     check(key, 'read', set.read, 90);
+    assert.doesNotMatch(set.read, /[A-Z]{2,}/, `${key}: the cat shouts`);
+    assert.match(set.model, /^claude/, `${key}: Claude wrote these words, so Claude is credited`);
     for (const { name, pitch } of [...set.ideas, set.boss]) { check(key, 'name', name, 26); check(key, 'pitch', pitch, 52); }
     for (const line of set.boss.lines) check(key, 'cat line', line, 40);
   }
 });
-test('the example tasks on the title screen never spend a call on day 1', async () => {
+test('an example task asks the live AI on day 1, and gets its own saved set only when every model fails', async () => {
   const examples = readFileSync(new URL('../public/js/main.js', import.meta.url), 'utf8').match(/const EXAMPLES = \[(.*?)\]/)[1].match(/'[^']+'/g).map((t) => t.slice(1, -1));
   assert.equal(examples.length, 3);
   for (const task of examples) {
+    let asked = 0;
     const { set, how } = await makeDay({ mode: 'yours', task, day: 1, history: { caught: [], parked: [], ignored: [], lost: false } },
-      { visitor: 'example', cache: memory(), ask: () => assert.fail(`${task} asked the AI`) });
-    assert.equal(how, 'saved');
+      { visitor: 'example', cache: memory(), ask: async () => { asked += 1; return { result: null, attempts: [] }; } });
+    assert.equal(asked, 1, task);
+    assert.equal(how, 'down');
     assert.equal(set.source, 'saved', 'a saved set is never shown as live');
+    assert.ok(Object.values(saved.sets).some((s) => s.read === set.read), `${task} has its own saved bet`);
   }
 });
 test('a refused call logs which limit it was, in numbers only', async () => {
