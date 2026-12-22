@@ -13,8 +13,10 @@ export const RULES = {
   pullDay: 2.1, pullStep: 0.8, catDayOne: 3.4, catStep: 0.2, catLate: 27, catEase: 0.5,
   cold: 50, gold: 300, win: 500, perSecond: 10,
   // momentum: each clean park in a row makes you faster and every point worth more, until something gets hold of you
-  parked: 100, close: 2, closeGap: 24, passed: 25, multMax: 5, stride: 0.08, slipMs: 250,
+  parked: 100, paw: 200, close: 2, closeGap: 24, passed: 25, multMax: 5, stride: 0.08, slipMs: 250,
   // small steps: a trail of stones that runs close to the ideas, worth a little each
+  // rain: your feet slide, so nothing pulls quite as hard
+  wetGrip: 5, wetPull: 0.88,
   stepGap: 58, stepReach: 24, stepPoint: 10, stepFocus: 0.6, stepLean: 58,
 };
 const R = RULES;
@@ -49,8 +51,8 @@ export function createDay({ set, day = 1 }) {
     x: R.centre, y: 0, vx: 0, vy: 0, px: 0, py: 0, // px,py: how hard you are being dragged
     focus: R.focus, onPath: true, usedX: false, held: 0, pushing: false, winded: false, touching: null,
     ideas: [], jar: [], parkWait: 0, score: 0, streak: 0, bestStreak: 0, mult: 1, over: null, by: null,
-    boss: { ...set.boss, on: false, x: R.centre, y: R.length - 40, side: 1, spot: 0, beat: 0, wave: 0, tell: 0, line: '', t: 0 },
-    stats: { cold: 0, gold: 0, parked: 0, close: 0, steps: 0 },
+    boss: { ...set.boss, on: false, x: R.centre, y: R.length - 40, side: 1, spot: 0, beat: 0, wave: 0, tell: 0, line: '', t: 0, heldMs: 0, passed: -1 },
+    stats: { cold: 0, gold: 0, parked: 0, close: 0, steps: 0, paws: 0 },
     events: [],
   };
   const ys = set.ideas.map((i) => i.at * R.length);
@@ -80,10 +82,12 @@ export function createDay({ set, day = 1 }) {
   return s;
 }
 
-// the trail swings towards every idea, just out of its reach, and back to the middle for the cat
+// the trail swings towards every idea, just out of its reach, and leans away from each of the cat's seats
 function layTrail(s, rand) {
   const steps = [], wide = s.half - 26, swing = rand() * 6.28;
-  for (let y = 150; y < R.length * (R.bossFrom - 0.02); y += R.stepGap) {
+  const cat = R.length * R.bossFrom, seat = (R.length - cat) / 3;
+  for (let y = 150; y < R.length - 50; y += R.stepGap) {
+    if (y > cat - 30) { steps.push({ x: R.centre + (Math.floor(Math.max(0, y - cat) / seat) % 2 ? 1 : -1) * 28, y, got: false }); continue; }
     let x = Math.sin(y / 170 + swing) * 26;
     for (const i of s.ideas) x += Math.sign(i.homeX - R.centre) * R.stepLean * Math.max(0, 1 - Math.abs(i.homeY - y) / 105);
     steps.push({ x: R.centre + clamp(x, -wide, wide), y, got: false });
@@ -136,7 +140,7 @@ function moveIdea(s, i) {
 
 function pulls(s) {
   const ramp = (1 + (R.rampTo - 1) * clamp(s.y / s.length, 0, 1)) * (1 + R.dayGrowth * Math.min(8, s.day - 1))
-    * (s.place === 'stairs' ? 0.85 : 1); // narrow and slow is hard enough
+    * (s.place === 'stairs' ? 0.85 : s.place === 'rain' ? R.wetPull : 1); // narrow and slow is hard enough, and so is wet
   let fx = 0, fy = 0, touch = null;
   for (const i of s.ideas) {
     i.force = 0;
@@ -187,7 +191,7 @@ function stepBoss(s) {
     b.x = R.centre + b.side * (s.half - 14);
     b.y = s.length * R.bossFrom + (zone / 3) * (spot + 1) - 20;
     b.line = b.lines[spot];
-    b.t = -0.7;
+    b.t = -0.7; b.heldMs = 0;
     s.events.push({ type: 'line', text: b.line });
   }
   b.t += DT;
@@ -251,9 +255,11 @@ function park(s) {
   const clean = !(i.touching && i.hold > R.slipMs), close = clean && Math.hypot(i.x - s.x, i.y - s.y) < i.r + R.playerR + R.closeGap;
   i.state = 'parked'; i.touching = false;
   s.stats.parked++;
-  if (clean) setStreak(s, s.streak + 1);
   if (close) s.stats.close++;
-  const points = clean ? earn(s, R.parked * (close ? R.close : 1)) : 0;
+  // one that already had you still pays, and gets you going again, but only a clean one builds on a streak
+  let points;
+  if (clean) { setStreak(s, s.streak + 1); points = earn(s, R.parked * (close ? R.close : 1)); }
+  else { points = R.parked; s.score += points; setStreak(s, Math.max(1, s.streak)); }
   s.jar.push({ name: i.name, theme: i.theme, shape: i.shape, worth: i.worth, left: R.cool, x: i.x, y: i.y });
   s.events.push({ type: 'park', idea: i, slot: s.jar.length - 1, points, mult: s.mult, close, clean });
 }
@@ -284,7 +290,7 @@ function step(s, input) {
   s.px = dragX; s.py = dragY;
 
   const want = clamp(input.steer || 0, -1, 1) * R.steer;
-  const grip = s.place === 'rain' ? 3.2 : 11;
+  const grip = s.place === 'rain' ? R.wetGrip : 11;
   s.vx += (want - s.vx) * Math.min(1, grip * DT);
   s.x = clamp(s.x + (s.vx + dragX) * DT, 22, 378);
 
@@ -297,6 +303,16 @@ function step(s, input) {
   if (b.on && b.wave) v *= push ? 0.75 : 0.45;
   s.vy = Math.max(v * 0.35, v + dragY);
   s.y = Math.min(s.length, s.y + s.vy * DT);
+
+  // the cat: held, and your streak goes; past a seat with no paw on you, and it pays like nothing else on the road
+  if (inPaw) {
+    b.heldMs += DT * 1000;
+    if (b.heldMs > R.slipMs && s.streak) { s.events.push({ type: 'slip', lost: s.streak, idea: null, cat: true }); setStreak(s, 0); }
+  }
+  if (b.on && b.spot > b.passed && s.y >= b.y) {
+    b.passed = b.spot;
+    if (b.heldMs <= R.slipMs) { s.stats.paws++; setStreak(s, s.streak + 1); s.events.push({ type: 'paw', seat: b.spot, points: earn(s, R.paw), mult: s.mult }); }
+  }
 
   // on day 1 an idea is gentle until you have used X once, but it tightens if you never do
   if (touch) {

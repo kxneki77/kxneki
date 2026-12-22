@@ -74,3 +74,25 @@ test('a streak makes the walk faster', () => {
   const pace = (mult) => { const s = createDay({ set: calm, day: 1 }); s.ideas.length = 0; s.mult = mult; for (let i = 0; i < 120; i++) s.step(idle()); return s.y; };
   assert.ok(pace(5) > pace(1) * 1.2);
 });
+test('parking an idea that already had you still pays the base and starts you off again', () => {
+  const s = createDay({ set: calm, day: 1 }), i = s.ideas[0];
+  for (let n = 0; n < 0.5 / DT; n++) { s.x = i.x; s.y = i.y; s.step(idle()); }
+  s.events.length = 0;
+  const before = s.score;
+  s.step({ steer: 0, k: false, x: true });
+  const e = s.events.find((v) => v.type === 'park');
+  assert.deepEqual([e.clean, e.points, s.streak, s.mult], [false, 100, 1, 2]);
+  assert.ok(s.score - before >= 100);
+});
+test('each of the cat\'s seats pays once, and only if the paw never held you', () => {
+  const run = (x) => {
+    const s = createDay({ set: calm, day: 2 }), seen = [];
+    s.ideas.length = 0; s.y = s.length * 0.79; s.time = 0;
+    for (let n = 0; n < 40 / DT && !s.over; n++) { s.focus = 100; s.time = 1; if (s.boss.on) s.x = x(s); s.step(idle()); seen.push(...s.events); s.events.length = 0; }
+    return seen;
+  };
+  const clear = run((s) => 200 - s.boss.side * 30).filter((e) => e.type === 'paw');
+  assert.deepEqual(clear.map((e) => [e.seat, e.points]), [[0, 400], [1, 600], [2, 800]]);
+  const held = run((s) => s.boss.x);
+  assert.equal(held.filter((e) => e.type === 'paw').length, 0);
+});
