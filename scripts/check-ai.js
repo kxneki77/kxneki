@@ -35,7 +35,7 @@ const memory = () => {
   return { map, get: async (k) => structuredClone(map.get(k)) ?? null, set: async (k, v) => { map.set(k, structuredClone(v)); } };
 };
 const asker = (doFetch, options = {}) => (messages, accept, how) => askProviders(messages, accept, { ...how, fetch: doFetch, env: ENV, rest: new Map(), ...options });
-const ask = (task = 'email my professor', extra = {}) => readRequest({ mode: 'yours', task, day: 1, ...extra });
+const ask = (task = 'email my tutor', extra = {}) => readRequest({ mode: 'yours', task, day: 1, ...extra });
 const take = (raw) => raw;
 const msgs = buildMessages({ mode: 'yours', task: 'x y', day: 1, learned: null });
 
@@ -237,15 +237,15 @@ await test('a slow provider is cut off and the total time is limited', async () 
 // ---------- the day ----------
 await test('all providers down gives a saved set, never marked live', async () => {
   for (const mode of ['yours', 'month']) for (let day = 1; day <= 9; day++) {
-    const { set, how } = await makeDay(readRequest({ mode, task: 'email my professor', day }), { cache: memory(), visitor: `down${mode}`, ask: asker(async () => http('', 503)) });
+    const { set, how } = await makeDay(readRequest({ mode, task: 'email my tutor', day }), { cache: memory(), visitor: `down${mode}`, ask: asker(async () => http('', 503)) });
     valid(set); assert.equal(how, 'down'); assert.equal(set.source, 'saved');
   }
 });
 await test('results are shared between players, keyed without the player text', async () => {
   const cache = memory(); let calls = 0;
   const options = { cache, ask: asker(async (url) => { calls++; return answer(url, reply()); }) };
-  await makeDay(ask('Email my professor!'), { ...options, visitor: 'a' });
-  const second = await makeDay(ask('email the PROFESSOR'), { ...options, visitor: 'b' });
+  await makeDay(ask('Email my tutor!'), { ...options, visitor: 'a' });
+  const second = await makeDay(ask('email the TUTOR'), { ...options, visitor: 'b' });
   assert.equal(second.how, 'shared'); assert.equal(calls, 1);
   assert.ok([...cache.map.keys()].every((k) => !/prof/i.test(k)));
   await Promise.all(Array.from({ length: 5 }, (_, i) => makeDay(ask('water the plants'), { ...options, visitor: `c${i}` })));

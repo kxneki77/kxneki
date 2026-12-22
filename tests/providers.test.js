@@ -1,6 +1,7 @@
 // What a player gets when an AI provider is slow, broken, full or gone. No real calls.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { makeDay } from '../lib/day.js';
 import { askProviders } from '../lib/providers.js';
 import { findProblems } from '../lib/validate.js';
@@ -38,4 +39,36 @@ test('a second provider is tried when the first one fails', async () => {
   const seen = new Set();
   await day(async (url) => { seen.add(new URL(url).host); return say(503, {}); });
   assert.ok(seen.size >= 2, [...seen].join(', '));
+});
+
+const saved = JSON.parse(readFileSync(new URL('../public/data/saved.json', import.meta.url)));
+test('every saved line the player reads is there, fits and is used once', () => {
+  assert.equal(Object.keys(saved.sets).length, 23);
+  const seen = new Map();
+  const check = (where, kind, line, max) => {
+    assert.ok(typeof line === 'string' && line.trim().length > 1, `${where}: empty ${kind}`);
+    assert.ok(line.length <= max, `${where}: ${kind} is ${line.length} characters, ${max} at most: ${line}`);
+    const id = `${kind}: ${line.toLowerCase()}`;
+    assert.ok(!seen.has(id), `${where} repeats a ${kind} from ${seen.get(id)}: ${line}`);
+    seen.set(id, where);
+  };
+  for (const [key, set] of Object.entries(saved.sets)) {
+    check(key, 'read', set.read, 90);
+    for (const { name, pitch } of [...set.ideas, set.boss]) { check(key, 'name', name, 26); check(key, 'pitch', pitch, 52); }
+    for (const line of set.boss.lines) check(key, 'cat line', line, 40);
+  }
+});
+test('the example tasks on the title screen never spend a call on day 1', async () => {
+  const examples = readFileSync(new URL('../public/js/main.js', import.meta.url), 'utf8').match(/const EXAMPLES = \[(.*?)\]/)[1].match(/'[^']+'/g).map((t) => t.slice(1, -1));
+  assert.equal(examples.length, 3);
+  for (const task of examples) {
+    const { set, how } = await makeDay({ mode: 'yours', task, day: 1, history: { caught: [], parked: [], ignored: [], lost: false } },
+      { visitor: 'example', cache: memory(), ask: () => assert.fail(`${task} asked the AI`) });
+    assert.equal(how, 'saved');
+    assert.equal(set.source, 'saved', 'a saved set is never shown as live');
+  }
+});
+test('a refused call logs which limit it was, in numbers only', async () => {
+  const { attempts } = await day(async () => say(429, { error: { code: 'rate_limit_exceeded' } }, { 'retry-after': '7', 'x-ratelimit-remaining-requests': '61', 'x-ratelimit-remaining-tokens': '120' }));
+  assert.deepEqual(attempts[0].limit, { wait: 7, requestsLeft: 61, tokensLeft: 120 });
 });
