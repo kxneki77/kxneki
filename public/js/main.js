@@ -240,7 +240,7 @@ function play(set, day) {
   view.reset(G.sim);
   const [name, effect] = PLACES[set.place];
   const title = G.mode === 'month' ? `${STAGES[day - 1]} 2026` : G.mode === 'today' ? 'Today' : `Day ${day}`;
-  view.banner = { title: `${title}: ${name.toLowerCase()}`, text: effect || set.read };
+  view.banner = { title: `${title}: ${set.door}`, text: effect ? `${name}. ${effect}.` : set.read };
   render();
   if (frozen) paint(0);
 }

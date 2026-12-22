@@ -2,10 +2,10 @@
 // same inputs always give the same run. Units: world width 400, y grows forward.
 export const DT = 1 / 60;
 export const RULES = {
-  length: 2400, centre: 200, dayTime: 45, walk: 60, offPath: 0.4, steer: 170,
+  length: 2400, centre: 200, dayTime: 50, walk: 60, offPath: 0.4, steer: 170,
   half: 46, halfStep: 2, halfMin: 28,
-  focus: 100, refill: 6, drain: 22,
-  pullRange: 170, pullForce: 30, pullCap: 150, rampTo: 1.8, dayGrowth: 0.05,
+  focus: 100, refill: 6, drain: 34, stuck: 0.4,
+  pullRange: 170, pullForce: 26, pullCap: 150, rampTo: 1.8, dayGrowth: 0.1,
   kSpeed: 1.8, kPull: 0.5, kCost: 14, kFloor: 5,
   parkRange: 130, parkEvery: 0.5, jar: 3, cool: 14,
   bossFrom: 0.8, playerR: 10,
@@ -35,7 +35,7 @@ const RHYTHM = {
 export function createDay({ set, day = 1 }) {
   const rand = seeded(JSON.stringify([set.door, set.ideas, day]));
   const stairs = set.place === 'stairs';
-  const half = Math.max(R.halfMin, R.half - R.halfStep * (day - 1)) * (stairs ? 0.85 : 1);
+  const half = Math.max(R.halfMin, R.half - R.halfStep * (day - 1)) * (stairs ? 0.92 : 1);
   const s = {
     set, day, place: set.place, length: R.length, half,
     total: R.dayTime + (stairs ? 5 : 0), time: 0,
@@ -57,7 +57,7 @@ export function createDay({ set, day = 1 }) {
   }
   set.ideas.forEach((idea, i) => {
     s.ideas.push(makeIdea(idea, {
-      id: i, x: R.centre + sides[i] * (half + 26 + rand() * 34), y: ys[i], dir: sides[i], phase: rand() * 6.28,
+      id: i, x: R.centre + sides[i] * (Math.max(half, 44) + 28 + rand() * 34), y: ys[i], dir: sides[i], phase: rand() * 6.28,
     }));
   });
   s.nextId = s.ideas.length;
@@ -111,7 +111,8 @@ function moveIdea(s, i) {
 }
 
 function pulls(s) {
-  const ramp = (1 + (R.rampTo - 1) * clamp(s.y / s.length, 0, 1)) * (1 + R.dayGrowth * Math.min(8, s.day - 1));
+  const ramp = (1 + (R.rampTo - 1) * clamp(s.y / s.length, 0, 1)) * (1 + R.dayGrowth * Math.min(8, s.day - 1))
+    * (s.place === 'stairs' ? 0.85 : 1); // narrow and slow is hard enough
   let fx = 0, fy = 0, touch = null;
   for (const i of s.ideas) {
     i.force = 0;
@@ -249,6 +250,7 @@ function step(s, input) {
   s.x = clamp(s.x + (s.vx + dragX) * DT, 22, 378);
 
   let v = s.walk * (s.onPath ? 1 : R.offPath) * (push ? R.kSpeed : 1);
+  if (touch) v *= push ? 0.8 : R.stuck; // it has hold of you
   if (b.on && b.wave) v *= push ? 0.75 : 0.45;
   s.vy = Math.max(v * 0.35, v + dragY);
   s.y = Math.min(s.length, s.y + s.vy * DT);

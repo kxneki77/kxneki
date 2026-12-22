@@ -32,13 +32,13 @@ export function createView(canvas) {
   v.onEvent = (e, s) => {
     const i = e.idea;
     if (FX[e.type]) fx(FX[e.type], ...(e.type === 'win' ? [200, s.length] : i && e.type !== 'cold' && e.type !== 'gold' && e.type !== 'free' ? [i.x, i.y] : [s.x, s.y]));
-    if (e.type === 'caught') { v.shake = 9; word(s.x, s.y + 46, 'Caught!', 'red', true); }
+    if (e.type === 'caught') { v.shake = 9; word(s.x, s.y + 70, 'Caught!', 'red', true); }
     if (e.type === 'park') { v.shake = 4; word(i.x, i.y + 20, 'Parked for 14 days'); v.flying = { x: sx(i.x), y: sy(i.y), slot: e.slot, idea: i, age: 0 }; }
     if (e.type === 'split') { v.shake = 5; word(i.x, i.y + 30, 'It became two!', 'red', true); }
-    if (e.type === 'full') { v.jarShake = 1; word(s.x, s.y + 46, 'The jar is full', 'red', true); }
-    if (e.type === 'nothing') word(s.x, s.y + 40, e.boss ? 'The cat won\'t fit' : 'Nothing close enough');
-    if (e.type === 'cold') word(s.x, s.y + 56, `${i.name} went cold  +50`);
-    if (e.type === 'gold') { v.flash = 0.5; v.flashColor = C.gold; word(s.x, s.y + 64, `${i.name} is still good!  +300`, 'dark', true); }
+    if (e.type === 'full') { v.jarShake = 1; word(s.x, s.y + 70, 'The jar is full', 'red', true); }
+    if (e.type === 'nothing') word(s.x, s.y + 66, e.boss ? 'The cat won\'t fit' : 'Nothing close enough');
+    if (e.type === 'cold') word(s.x, s.y + 74, `${i.name} went cold  +50`);
+    if (e.type === 'gold') { v.flash = 0.5; v.flashColor = C.gold; word(s.x, s.y + 80, `${i.name} is still good!  +300`, 'dark', true); }
     if (e.type === 'tell') fx('wave', s.boss.x, s.boss.y);
     if (e.type === 'wave') v.shake = 6;
     if (e.type === 'line') { v.bubble = { text: e.text, age: 0 }; fx('hit', s.boss.x, s.boss.y); }
