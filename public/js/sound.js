@@ -43,6 +43,7 @@ function env(t, g, a, d) { const n = ac.createGain(); n.gain.setValueAtTime(0.00
 function osc(type, f, t, dur, dest, f2, glide) { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + (glide || dur)); o.connect(dest); o.start(t); o.stop(t + dur * 2.2 + 0.05); return o; }
 function hiss(t, dur, type, f, q, g, f2, a = 0.002) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(); s.buffer = noise; b.type = type; b.frequency.setValueAtTime(f, t); if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + dur); b.Q.value = q; s.connect(b).connect(env(t, g, a, dur)); s.start(t, (t * 7.3) % 0.5); s.stop(t + dur * 2.2 + a + 0.05); }
 function wood(t, f, g = 0.5, d = 0.07) { osc('sine', f * 1.08, t, d + 0.05, env(t, g, 0.001, d), f, 0.02); osc('sine', f * 2.42, t, 0.05, env(t, g * 0.35, 0.001, 0.03)); hiss(t, 0.012, 'bandpass', f * 3, 2, g * 0.5); }
+function knock(t, f, g = 0.8) { osc('sine', f * 1.25, t, 0.13, env(t, g, 0.002, 0.1), f, 0.025); osc('sine', f * 1.83, t, 0.06, env(t, g * 0.3, 0.001, 0.05)); hiss(t, 0.03, 'lowpass', 520, 0.6, g * 0.8); } // a dull blow on thick wood
 function bell(t, f, g = 0.22, d = 1.1) { osc('sine', f, t, d, env(t, g, 0.002, d)); osc('sine', f * 2.76, t, d * 0.5, env(t, g * 0.42, 0.001, d * 0.45)); osc('sine', f * 5.4, t, 0.2, env(t, g * 0.18, 0.001, 0.14)); }
 function drum(t, f = 62, g = 0.9, d = 0.42) { osc('sine', f * 2.1, t, d + 0.05, env(t, g, 0.002, d), f, 0.09); hiss(t, 0.05, 'lowpass', 700, 0.5, g * 0.4); }
 function paper(t, d = 0.16, g = 0.22) { hiss(t, d * 0.45, 'bandpass', 2600, 0.8, g, 3800, 0.01); hiss(t + d * 0.4, d * 0.6, 'bandpass', 3400, 0.9, g * 0.8, 1500, 0.01); }
@@ -63,16 +64,17 @@ const PENTA = [392, 440, 523, 587, 698, 784];
 const VOICE = {
   step(t, o) { wood(t, (o.alt ? 310 : 270) * (o.pushing ? 1.12 : 1), o.pushing ? 0.2 : 0.12, 0.035); },
   pull(t, o) { tension(Math.min(1, Math.max(0, o.progress ?? 0)), 0.05 + 0.16 * Math.min(1, o.force ?? 0.5)); },
-  caught(t) { drum(t, 82, 0.5, 0.14); wood(t + 0.02, 208, 0.35, 0.06); },
-  park(t) { paper(t, 0.14, 0.26); wood(t + 0.1, 520, 0.5, 0.06); wood(t + 0.17, 780, 0.38, 0.06); },
+  caught(t) { knock(t, 148, 0.95); knock(t + 0.055, 118, 0.4); },
+  park(t) { hiss(t, 0.17, 'bandpass', 620, 1.1, 0.5, 1050, 0.03); hiss(t, 0.15, 'lowpass', 240, 0.7, 0.4, 340, 0.03); wood(t + 0.19, 330, 0.62, 0.05); knock(t + 0.2, 190, 0.4); wood(t + 0.245, 410, 0.26, 0.035); },
   jarFull(t) { wood(t, 240, 0.45, 0.05); wood(t + 0.06, 225, 0.4, 0.05); wood(t + 0.12, 240, 0.32, 0.05); },
-  cold(t) { osc('triangle', 392, t, 0.4, env(t, 0.28, 0.01, 0.34), 247, 0.3); paper(t + 0.05, 0.2, 0.08); },
+  cold(t) { paper(t, 0.2, 0.16); knock(t + 0.12, 132, 0.4); },
   gold(t) { [0, 2, 3, 5].forEach((n, i) => bell(t + i * 0.075, PENTA[n] * 2, 0.17, 0.9)); drum(t, 70, 0.4, 0.3); },
   push(t) { drum(t, 74, 0.55, 0.2); hiss(t, 0.18, 'bandpass', 500, 0.8, 0.16, 1500, 0.02); },
-  // two rising blocks and a small bell: heard as the paw starts to fall, before the pull lands
-  wave(t) { wood(t, 660, 0.5, 0.05); wood(t + 0.1, 880, 0.55, 0.05); bell(t + 0.2, 1175, 0.2, 0.5); hiss(t + 0.12, 0.26, 'bandpass', 1500, 1.2, 0.14, 420, 0.06); },
-  win(t) { drum(t, 60, 0.9, 0.5); drum(t + 0.16, 60, 0.6, 0.3); [0, 1, 2, 3, 5].forEach((n, i) => { wood(t + 0.1 + i * 0.09, PENTA[n], 0.4, 0.08); bell(t + 0.1 + i * 0.09, PENTA[n] * 2, 0.13, 1.1); }); },
-  lose(t) { drum(t, 58, 0.9, 0.7); [4, 2, 1, 0].forEach((n, i) => wood(t + 0.12 + i * 0.15, PENTA[n] / 2, 0.42, 0.12)); osc('triangle', 196, t + 0.1, 0.9, env(t + 0.1, 0.12, 0.05, 0.8), 98); },
+  // one small brass bell, struck twice: heard as the paw starts to fall, before the pull lands
+  wave(t) { for (const [d, g] of [[0, 0.26], [0.13, 0.17]]) { hiss(t + d, 0.012, 'bandpass', 3400, 1.5, g * 0.8); bell(t + d, 932, g, 1); osc('sine', 938, t + d, 0.9, env(t + d, g * 0.5, 0.002, 0.8)); } },
+  // the bar lifts, the door swings, and there is air on the other side
+  win(t) { knock(t, 96, 1); hiss(t + 0.02, 0.03, 'bandpass', 1900, 3, 0.3); knock(t + 0.17, 74, 0.9); hiss(t + 0.22, 0.4, 'bandpass', 210, 5, 0.5, 330, 0.12); hiss(t + 0.4, 0.95, 'lowpass', 320, 0.4, 0.42, 2400, 0.55); hiss(t + 0.6, 0.9, 'bandpass', 900, 0.5, 0.16, 2600, 0.5); },
+  lose(t) { drum(t, 58, 0.9, 0.7); [4, 2, 1, 0].forEach((n, i) => wood(t + 0.12 + i * 0.15, PENTA[n] / 2, 0.42, 0.12)); },
   tap(t) { wood(t, 590, 0.36, 0.045); },
 };
 export function play(name, opts) {

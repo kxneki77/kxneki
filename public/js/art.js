@@ -159,8 +159,8 @@ export function drawLantern(ctx, { w, h, x, y, r = 120, t = 0 }) {
 
 // ---------- the walker ----------
 let wPhase = 0, wLast = 0, wLean = 0, wPush = 0;
-export function drawWalker(ctx, { x, y, t = 0, pushing, heldBy, focus = 100, scale = 1 }) {
-  labelWalker(ctx, x, y, t, pushing, heldBy, focus, scale);
+export function drawWalker(ctx, { x, y, t = 0, pushing, heldBy, caught, focus = 100, scale = 1 }) {
+  labelWalker(ctx, x, y, t, pushing, heldBy, focus, scale, caught);
 }
 
 // ---------- the ideas ----------
@@ -212,10 +212,8 @@ export function drawCat(ctx, o) { onLabel(() => paintCat(ctx, o)); }
 function paintCat(ctx, { x, y, t = 0, paw = 0, waving, scale = 1 }) {
   const m = calm(), p = clamp(paw, 0, 1), br = Math.sin(t * 2.2) * 0.012 * m;
   ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
-  if (waving) { // printed rays: the warning, seen before the pull lands
-    const q = lerp(112, 140, p); ctx.beginPath();
-    for (let i = 0; i < 13; i++) { const a = Math.PI * (0.97 + (i / 12) * 1.06), d = 0.06; ctx.moveTo(Math.cos(a - d * 0.4) * 82, -92 + Math.sin(a - d * 0.4) * 82); ctx.lineTo(Math.cos(a - d) * q, -92 + Math.sin(a - d) * q); ctx.lineTo(Math.cos(a + d) * q, -92 + Math.sin(a + d) * q); ctx.lineTo(Math.cos(a + d * 0.4) * 82, -92 + Math.sin(a + d * 0.4) * 82); ctx.closePath(); }
-    ctx.fillStyle = PAL.key; ctx.fill();
+  if (waving) { // the warning, seen before the pull lands: a thin printed ring behind the head
+    ctx.strokeStyle = PAL.key; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.arc(0, -98, lerp(74, 84, p), 0, TAU); ctx.stroke(); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0, -98, lerp(79, 92, p), 0, TAU); ctx.stroke();
   }
   ctx.save(); ctx.scale(1 + br, 1 - br); put(ctx, catBody(), 0, 0); ctx.restore();
   ctx.save(); ctx.translate(0, -80); ctx.rotate(waving ? 0.1 * p : Math.sin(t * 1.1) * 0.03 * m); put(ctx, catHead(!!waving), 0, 0); ctx.restore();
@@ -246,6 +244,7 @@ function paintDoor(ctx, { x, y, t = 0, label = '', open = 0 }) {
     for (const y of [-100, -26]) { g.fillStyle = PAL.key; g.fill(svg(`M0 ${y - 7}L66 ${y - 6}Q74 ${y - 9} 80 ${y}Q74 ${y + 9} 66 ${y + 6}L0 ${y + 7}Z`)); g.fillStyle = PAL.light; for (let i = 0; i < 4; i++) g.fill(blob(9 + i * 17, y, 2.3, 2.3, i)); }
     g.strokeStyle = PAL.key; g.lineWidth = 8; g.beginPath(); g.arc(69, -56, 8, 0, TAU); g.stroke(); g.strokeStyle = PAL.light; g.lineWidth = 2.6; g.beginPath(); g.arc(69, -56, 8, 0, TAU); g.stroke(); g.fillStyle = PAL.key; g.fill(blob(69, -65, 5, 5, 2));
   });
+  if (place === 1 || place === 3) put(ctx, sprite(1542, 210, 196, 105, 180, (g) => { g.fillStyle = PAL.light; g.fill(svg('M-77 12L-71 -127L-91 -134Q-97 -155 -88 -171Q0 -156 90 -171Q98 -155 92 -134L73 -127L82 12Z')); }), x, y); // clear stock behind it where the print is busy
   put(ctx, back, x, y);
   if (o < 0.98) { ctx.save(); ctx.translate(x - 41, y - 1); ctx.transform(1 - o * 0.88, o * 0.1, 0, 1, 0, 0); put(ctx, leaf, 0, 0); ctx.restore(); }
   if (label + INKS !== doorLabel || doorS !== S || !doorSign) {
@@ -341,11 +340,14 @@ function bold(g, p, w = 4) { line(g, PAL.key, p, w); g.save(); g.translate(1.5, 
 function blades(g, L, q, n, spread, tall, thin) { for (let i = 0; i < n; i++) { const k = (i - (n - 1) / 2) / (n / 2), x = k * spread * 0.6 + q() * 2, y = 3.5 - k * k * 3, l = (1 - k * k * 0.5) * (tall * 0.62 + q() * tall * 0.38), d = k * spread + q() * 5 - 2, o = new Path2D(); o.moveTo(x, y); o.quadraticCurveTo(x + d * 0.1 - thin, y - l * 0.55, x + d, y - l); o.quadraticCurveTo(x + d * 0.35 + thin, y - l * 0.5, x, y); g.fillStyle = i % 4 === 2 ? L.red : L.key; g.fill(o); } }
 const GROUND = { // side: things on the verge, plain: marks out in the field, each [width, height, draw]
   grass: { every: 25, skip: 0.36, side: [1, 2, 3].map((i) => [56, 40, (g, L) => blades(g, L, rng(i + 31), 9, 13, 28, 2.6)]), plain: [1, 2, 3].map((i) => [70, 20, (g, L) => { const q = rng(i + 60); for (let n = 0; n < 11; n++) { const x = -26 + n * 5 + q() * 3, e = 1 - Math.abs(n - 5) / 7; lens(g, L.key, x, 2 + q() * 2, x + q() * 4 - 1, 2 - (5 + q() * 8) * e, 0.9); } }]) },
-  stalls: { every: 62, skip: 0.25, out: 34, side: [
+  stalls: { every: 62, skip: 0.22, turn: 1, out: [34, 4, 40, 14, 24], side: [
     [56, 104, (g, L) => { const f = svg('M-9 -92Q2 -96 14 -91L15 -34Q4 -31 -8 -36Z'); g.fillStyle = L.key; g.fill(cut(-13, 3, -14, -99, -10, -99, -9, 3)); line(g, L.key, f, 3.4); ink(g, L.red, f, 0.8, 0.6, 0.7); strokes(g, L.paper, [[-6, -84, 11, -84, 1, 2.6], [2, -88, 2, -66, 0, 2.4], [-5, -72, 10, -70, -1, 2.4], [-4, -58, 9, -58, 1, 2.4], [2, -60, 1, -42, 1, 2.4]]); strokes(g, L.key, [[13, -88, 13, -38, 2, 1.8]]); }],
-    [56, 44, (g, L) => { for (const [x, y] of [[-11, -20], [1, -23], [12, -19], [-5, -15], [7, -14]]) { g.fillStyle = L.key; g.fill(blob(x + 0.8, y + 0.8, 8, 8, x + 20)); ink(g, L.gold, blob(x, y, 6.4, 6.4, x + 20), 0, 0, 0.5); lens(g, L.paper, x - 3.6, y + 1, x - 1, y - 4, 1.2, 1); } const b = cut(-22, -13, 23, -14, 18, 5, -17, 5); g.fillStyle = L.key; g.fill(b); strokes(g, L.paper, [[-18, -8, 19, -9, 0, 1.5], [-16, -3, 17, -4, 0, 1.5], [-11, -12, -9, 4, 0, 1.2], [1, -12, 1, 4, 0, 1.2], [12, -12, 11, 4, 0, 1.2]]); }]], plain: [] },
+    [56, 44, (g, L) => { for (const [x, y] of [[-11, -20], [1, -23], [12, -19], [-5, -15], [7, -14]]) { g.fillStyle = L.key; g.fill(blob(x + 0.8, y + 0.8, 8, 8, x + 20)); ink(g, L.gold, blob(x, y, 6.4, 6.4, x + 20), 0, 0, 0.5); lens(g, L.paper, x - 3.6, y + 1, x - 1, y - 4, 1.2, 1); } const b = cut(-22, -13, 23, -14, 18, 5, -17, 5); g.fillStyle = L.key; g.fill(b); strokes(g, L.paper, [[-18, -8, 19, -9, 0, 1.5], [-16, -3, 17, -4, 0, 1.5], [-11, -12, -9, 4, 0, 1.2], [1, -12, 1, 4, 0, 1.2], [12, -12, 11, 4, 0, 1.2]]); }],
+    [70, 74, (g, L) => { const f = svg('M-27 -60Q0 -56 28 -61L27 -33L15 -36L14 -28L1 -33L0 -26L-13 -33L-14 -27L-26 -33Z'); g.fillStyle = L.key; g.fill(join(cut(-31, 3, -31, -66, -27, -66, -27, 3), cut(27, 3, 28, -66, 32, -66, 31, 3), cut(-34, -61, 35, -62, 35, -66, -34, -65))); line(g, L.key, f, 3.2); ink(g, L.gold, f, 0.8, 0.6, 0.7); g.fillStyle = L.paper; g.fill(blob(0, -46, 7.5, 7.5, 4)); strokes(g, L.key, [[-13.5, -56, -13.5, -32, 0, 1.4], [14.5, -57, 14.5, -31, 0, 1.4], [-23, -55, -22, -38, 0, 1.2]]); }],
+    [60, 60, (g, L) => { const o = join(cut(-23, 4, -22, -18, 3, -18, 3, 4), cut(4, 4, 5, -15, 25, -15, 24, 4), cut(-13, -19, -12, -38, 14, -38, 13, -19)); line(g, L.key, o, 5.5); ink(g, L.paper, o, 0.6, 0.5, 0.5); strokes(g, L.key, [[-21, -11, 2, -11, 0, 1.6], [-21, -4, 2, -4, 0, 1.6], [6, -8, 23, -8, 0, 1.6], [6, -1, 23, -1, 0, 1.4], [-11, -31, 12, -31, 0, 1.6], [-11, -25, 12, -25, 0, 1.4], [-10, -17, -10, 3, 0, 1.4], [6, -37, 6, -20, 0, 1.4]]); }],
+    [48, 60, (g, L) => { const o = svg('M-13 3Q-22 -14 -11 -30L-7 -38L8 -38L12 -30Q22 -14 14 3Z'); line(g, L.key, o, 3.6); ink(g, L.red, o, 0.8, 0.6, 0.7); g.fillStyle = L.key; g.fill(cut(-10, -37, -9, -44, 10, -44, 10, -37)); strokes(g, L.paper, [[-11, -8, -8, -26, 1, 2], [-3, -20, 9, -20, 0, 2.2], [3, -26, 3, -8, 0, 2.2], [-3, -11, 9, -11, 0, 2.2]]); strokes(g, L.key, [[13, -24, 11, -2, -2, 1.8]]); }]], plain: [] },
   reeds: { every: 30, skip: 0.42, side: [1, 2, 3].map((i) => [70, 74, (g, L) => { const q = rng(i + 90); blades(g, L, q, 8, 15, 56, 2.2); for (let n = 0; n < 2; n++) { const x = -5 + n * 12, y = -44 - q() * 14; lens(g, L.key, x * 0.4, 2, x, y, 0.9, 1); lens(g, L.key, x - 0.5, y + 13, x + 1, y - 5, 2.7); } }]), plain: [1, 2].map((i) => [70, 20, (g, L) => { const q = rng(i + 80); strokes(g, L.red, [[-28, 0, 4, 1, 1, 1.6], [-8, 5, 26, 5, 1, 1.4], [6, -4, 24, -4, 1, 1]]); lens(g, L.key, -14 + q() * 6, 3, 10, 3, 0.9, 1); }]) },
-  stones: { every: 74, skip: 0.3, side: [
+  stones: { every: 74, skip: 0.3, turn: 1, side: [
     [60, 84, (g, L) => { const top = svg('M-22 -56Q-8 -62 -3 -72L4 -72Q9 -62 23 -56L18 -49L-17 -49Z'), body = join(cut(-12, -50, 13, -50, 11, -32, -10, -32), cut(-17, -33, 18, -33, 14, -25, -13, -25), cut(-6, -26, 7, -26, 8, -4, -7, -4), cut(-15, -5, 16, -5, 19, 4, -18, 4)); g.fillStyle = L.key; g.fill(top); g.fill(body); g.fillStyle = L.gold; g.fill(cut(-7, -47, 8, -47, 7, -35, -6, -35)); strokes(g, L.paper, [[-17, -54, -3, -67, -1, 1.5], [-4, -23, -5, -7, 0, 1.4], [-12, -2, 6, -2, 0, 1.2], [-13, -30, 2, -30, 0, 1.2]]); strokes(g, L.key, [[0.5, -48, 0.5, -34, 0, 1.4]]); }],
     [60, 50, (g, L) => blades(g, L, rng(7), 8, 15, 36, 2.4)]], plain: [1, 2].map((i) => [70, 20, (g, L) => { strokes(g, L.key, [[-24, 0, 2, 1, 1, 1], [-4, 5, 20, 4, 1, 1]]); }]) },
   leaves: { every: 24, skip: 0.4, side: [1, 2, 3].map((i) => [50, 44, (g, L) => { const q = rng(i + 14); for (let n = 0; n < 2; n++) mapleLeaf(g, L, n ? 9 : -6, n ? -4 : -10, n ? 8 : 12, q() * 6, n); }]), plain: [1, 2].map((i) => [60, 34, (g, L) => { mapleLeaf(g, L, 0, -4, 8, i * 2, i % 2); strokes(g, L.key, [[-24, 6, -6, 7, 1, 1.1], [6, 9, 22, 8, 1, 1.1]]); }]) },
@@ -386,7 +388,7 @@ function laneWorld(ctx, w, h, camY, light, px, half, t) {
   const D = G.every; for (let i = Math.floor(hi / D); i * D > lo; i--) for (let s = -1; s < 2; s += 2) {
     const q = hash(i, s, 4), d = i * D - W0 + q * D * 0.5, y = Y(d); if (y > h + 90 || y < hz + 4) continue; const z = Z(y), x = px + bend(y);
     if (lane.plain.length) { const e = hash(i, s, 11); if (e > 0.45) put(ctx, lane.plain[(e * 89 | 0) % lane.plain.length], x + s * (wide(y) + (26 + e * 60) * z), y, z * (0.8 + e * 0.4)); }
-    const n = (q * 97 | 0) % lane.side.length; if (q > G.skip) put(ctx, lane.side[n], x + s * (wide(y) + (7 + (n ? 0 : G.out || 0) + (q - 0.3) * 16) * z), y, z * (0.72 + q * 0.4));
+    const c = lane.side.length, n = G.turn ? (((i + (s > 0 ? c >> 1 : 0)) % c) + c) % c : (q * 97 | 0) % c; if (q > G.skip) put(ctx, lane.side[n], x + s * (wide(y) + (7 + (G.out ? G.out[n] : 0) + (q - 0.3) * 16) * z), y, z * (G.turn ? 0.62 + q * 0.6 : 0.72 + q * 0.4));
   }
   if (L.ground === 'reeds') { // the shower, cut in long strokes
     const f = Math.floor(t * 14 * calm()); ctx.strokeStyle = L.key; ctx.lineWidth = 0.9; ctx.beginPath(); for (let i = 0; i < 34; i++) { const x = hash(i, f, 1) * (w + 40) - 10, y = hash(i, f, 2) * h * 1.1 - 20, l = 26 + hash(i, 3, 3) * 44; ctx.moveTo(x, y); ctx.lineTo(x - l * 0.14, y + l); } ctx.stroke();
@@ -513,21 +515,58 @@ function leg(ctx, L, side, ph) { // forward foot is higher on the page, the lift
   ctx.strokeStyle = L.paper; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.moveTo(lerp(kx, x1, 0.25), lerp(ky, y1, 0.25)); ctx.lineTo(x1, y1 - 2); ctx.stroke();
   ctx.fillStyle = L.key; ctx.beginPath(); ctx.ellipse(x1 + side * 0.8, y1 + 2.5 - up * 0.5, 5.2, 3.2 + up * 2.6, side * 0.15, 0, TAU); ctx.fill(); if (up > 0.35) { ctx.fillStyle = L.gold; ctx.beginPath(); ctx.ellipse(x1 + side * 0.8, y1 + 2.2, 3, 3.2 * up, side * 0.15, 0, TAU); ctx.fill(); }
 }
-function labelWalker(ctx, x, y, t, pushing, heldBy, focus, scale) {
-  const L = lbl(place), dt = clamp(t - wLast, 0, 0.05); wLast = t; wPush += ((pushing ? 1 : 0) - wPush) * Math.min(1, dt * 12); wPhase += dt * lerp(7.4, 13.5, wPush);
-  let pull = 0; const held = heldBy && typeof heldBy === 'object'; if (held) pull = clamp((heldBy.x - x) / (70 * scale), -1, 1);
-  wLean += (pull - wLean) * Math.min(1, dt * 9); const s = Math.sin(wPhase), hop = Math.abs(Math.cos(wPhase)), look = wLean;
-  if (held) { ctx.strokeStyle = L.key; ctx.lineWidth = 2.2; ctx.beginPath(); const mx = (x + heldBy.x) / 2, my = Math.max(y, heldBy.y) + 4; ctx.moveTo(x + Math.sign(pull || 1) * 18 * scale, y - 8 * scale); const rx = mx - heldBy.x, ry = my - heldBy.y, rl = Math.hypot(rx, ry) || 1, e = Math.min(28, rl * 0.6); ctx.quadraticCurveTo(mx, my, heldBy.x + rx / rl * e, heldBy.y + ry / rl * e); ctx.stroke(); }
+let wHeld = 0, wSide = 1;
+function arm(ctx, L, x0, y0, x1, y1) { // sleeve, then a fist
+  ctx.lineCap = 'round'; ctx.strokeStyle = L.key; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.strokeStyle = L.red; ctx.lineWidth = 6.4; ctx.stroke();
+  const l = Math.hypot(x1 - x0, y1 - y0) || 1, hx = x1 + (x1 - x0) / l * 4, hy = y1 + (y1 - y0) / l * 4; ctx.fillStyle = L.key; ctx.beginPath(); ctx.arc(hx, hy, 4.4, 0, TAU); ctx.fill(); ctx.fillStyle = L.paper; ctx.beginPath(); ctx.arc(hx, hy, 2.9, 0, TAU); ctx.fill();
+}
+function face(ctx, L, q, e, yell) {
+  ctx.fillStyle = L.key; ctx.beginPath(); ctx.ellipse(q * 5 * e, -27, 8.4, 8.4, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = L.paper; ctx.beginPath(); ctx.moveTo(q * 6 * e, -33); ctx.quadraticCurveTo(q * 13 * e, -32, q * 12.6 * e, -27); ctx.lineTo(q * 15 * e, -24.6); ctx.lineTo(q * 12 * e, -23.4); ctx.quadraticCurveTo(q * 11 * e, -19.6, q * 6.4 * e, -20.4); ctx.fill();
+  ctx.fillStyle = L.key; ctx.fillRect(q * 10 * e - 0.9, -28.4, 1.9, 2.4); if (yell) { ctx.beginPath(); ctx.ellipse(q * 9.6, -22.4, 1.9, 1.5, 0, 0, TAU); ctx.fill(); }
+}
+// held: a tug of war. Heels in, body thrown back from the idea, one arm straight down the line. q = the idea's side.
+function tug(ctx, L, x, y, t, heldBy, scale, q, h, pushing) {
+  const m = calm(), j = Math.sin(t * (pushing ? 34 : 23)) * (pushing ? 1.1 : 0.6) * m, a = -q * (0.3 + 0.1 * h + (pushing ? 0.06 : 0)), hx = -q * 4 + j, hy = 3;
+  const at = (u, v) => [hx + Math.cos(a) * u - Math.sin(a) * v, hy + Math.sin(a) * u + Math.cos(a) * v];
+  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+  // two skids behind the heels, a little earth pushed up in front of them
+  lens(ctx, L.key, q * 15, 27, -q * 20, 29, 2.6, 1); lens(ctx, L.key, q * 6, 32, -q * 30, 34, 2.6, 1);
+  strokes(ctx, L.key, [[q * 24, 25, q * 29, 18, 0, 1.6], [q * 26, 28, q * 34, 25, 0, 1.6], [q * 17, 33, q * 25, 32, 0, 1.4]]);
+  for (const [fx, fy, k] of [[17, 22, 4], [8, 27, -4]]) {
+    ctx.lineCap = 'round'; ctx.strokeStyle = L.key; ctx.lineWidth = 8.4; ctx.beginPath(); ctx.moveTo(hx + q * k, 8); ctx.lineTo(q * fx, fy); ctx.stroke(); ctx.strokeStyle = L.paper; ctx.lineWidth = 4.4; ctx.beginPath(); ctx.moveTo(lerp(hx + q * k, q * fx, 0.55), lerp(8, fy, 0.55)); ctx.lineTo(q * (fx - 1), fy - 1); ctx.stroke();
+    ctx.save(); ctx.translate(q * fx, fy); ctx.rotate(-q * 0.75); ctx.fillStyle = L.key; ctx.beginPath(); ctx.ellipse(q * 3.4, 1, 7, 3.7, 0, 0, TAU); ctx.fill(); ctx.restore();
+  }
+  // the far hand braces on the staff
+  const f0 = at(-q * 10, -18), f1 = [f0[0] - q * 11, f0[1] + 9]; ctx.strokeStyle = L.key; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(f1[0] + q * 2, f1[1] - 17); ctx.lineTo(f1[0] - q * 9, 28); ctx.stroke(); arm(ctx, L, ...f0, ...f1);
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(a); put(ctx, backSprite(L), 0, 0); ctx.restore();
+  // the line is tight, so it is straight
+  const n0 = at(q * 9, -19), tx = (heldBy.x - x) / scale, ty = (heldBy.y - y) / scale, dl = Math.hypot(tx - n0[0], ty - n0[1]) || 1, ux = (tx - n0[0]) / dl, uy = (ty - n0[1]) / dl, r = Math.min(24, dl * 0.6), e = dl - Math.min(32, dl * 0.42);
+  if (e > r) { ctx.strokeStyle = L.key; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(n0[0] + ux * r, n0[1] + uy * r); ctx.lineTo(n0[0] + ux * e, n0[1] + uy * e); ctx.stroke(); }
+  arm(ctx, L, ...n0, n0[0] + ux * r, n0[1] + uy * r);
+  ctx.translate(hx, hy - 3); ctx.rotate(a); face(ctx, L, q, 1, true); ctx.translate(-q * 7, -35); ctx.rotate(-q * 0.42); put(ctx, hatSprite(L), 0, 0);
+  ctx.restore();
+}
+function labelWalker(ctx, x, y, t, pushing, heldBy, focus, scale, caught) {
+  const L = lbl(place), dt = clamp(t - wLast, 0, 0.05), held = heldBy && typeof heldBy === 'object'; wLast = t;
+  wPush += ((pushing ? 1 : 0) - wPush) * Math.min(1, dt * 12); wPhase += dt * lerp(7.4, 13.5, wPush); wHeld += ((held ? clamp(+(caught ?? 1), 0, 1) : 0) - wHeld) * Math.min(1, dt * 16);
+  let pull = 0; if (held) { const d = heldBy.x - x; pull = clamp(d / (70 * scale), -1, 1); if (Math.abs(d) > 8 * scale) wSide = Math.sign(d); }
+  wLean += (pull - wLean) * Math.min(1, dt * 9);
+  if (held && wHeld > 0.35) { tug(ctx, L, x, y, t, heldBy, scale, wSide, wHeld, pushing); return; }
+  const s = Math.sin(wPhase), hop = Math.abs(Math.cos(wPhase)), look = wLean, p = wPush, m = calm();
+  if (held) { ctx.strokeStyle = L.key; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + wSide * 18 * scale, y - 8 * scale); ctx.lineTo(lerp(x, heldBy.x, 0.7), lerp(y, heldBy.y, 0.7)); ctx.stroke(); }
   ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
   ctx.fillStyle = L.key; ctx.beginPath(); for (let i = 0; i < 4; i++) { const q = 15 - i * 3; ctx.rect(-q + 3, 24 + i * 2.1, q * 2, 1.1); } ctx.fill(); // shadow as cut lines
+  if (p > 0.3) strokes(ctx, L.key, [[-24, 24, -40, 31, 0, 1.6 * p], [-20, 31, -33, 38, 0, 1.4 * p]]);
   leg(ctx, L, -1, wPhase); leg(ctx, L, 1, wPhase + Math.PI);
-  ctx.translate(s * 1.1, -2 - hop * 2.4); ctx.rotate(look * 0.17 + s * 0.03 + (focus < 30 ? Math.sin(t * 31) * 0.03 * calm() : 0)); ctx.scale(1, 1 - wPush * 0.07);
-  // staff and arms swing against the legs
-  ctx.strokeStyle = L.key; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(19, -20 - s * 3); ctx.lineTo(23 + s * 1.5, 25 - Math.max(0, s) * 6); ctx.stroke();
-  for (let q = -1; q < 2; q += 2) { const hy = -4 - q * s * 3.6; ctx.strokeStyle = L.key; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(q * 10, -19); ctx.lineTo(q * 17, hy - 5); ctx.stroke(); ctx.strokeStyle = L.red; ctx.lineWidth = 6.4; ctx.stroke(); ctx.fillStyle = L.key; ctx.beginPath(); ctx.arc(q * 18.4, hy - 0.5, 3.6, 0, TAU); ctx.fill(); ctx.fillStyle = L.paper; ctx.beginPath(); ctx.arc(q * 18.4, hy - 0.5, 2.3, 0, TAU); ctx.fill(); }
+  // pushing: the whole body goes into the road, staff planted ahead, coat streaming behind
+  ctx.translate(s * 1.1 + p * 3, -2 - hop * 2.4 + p * 3); ctx.rotate(look * 0.17 + s * 0.03 + p * 0.3 + (focus < 30 ? Math.sin(t * 31) * 0.03 * m : 0)); ctx.scale(1, 1 - p * 0.08);
+  ctx.strokeStyle = L.key; ctx.lineWidth = 2.6 + p * 0.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(lerp(19, 17, p), lerp(-20 - s * 3, -33, p)); ctx.lineTo(lerp(23 + s * 1.5, 42, p), lerp(25 - Math.max(0, s) * 6, 13 + s * 2, p)); ctx.stroke();
+  if (p > 0.25) { const w = Math.sin(t * 17) * 3 * m, k = p; for (const [x0, y0, x1, y1, d] of [[-9, 4, -40, 17 + w, 9], [-6, 11, -31, 31 - w, 9]]) { const X = lerp(x0, x1, k), Y = lerp(y0, y1, k), o = new Path2D(); o.moveTo(x0 + 3, y0 - d); o.quadraticCurveTo((x0 + X) / 2, y0 - d + 3 + w, X, Y); o.quadraticCurveTo((x0 + X) / 2 + 5, (y0 + Y) / 2 + 7, x0 + 9, y0 + d); o.closePath(); line(ctx, L.key, o, 4); ctx.fillStyle = L.red; ctx.fill(o); lens(ctx, L.key, x0, y0, lerp(x0, X, 0.8), lerp(y0, Y, 0.8), 1.4, 2); } }
+  for (let q = -1; q < 2; q += 2) { const hy = -4 - q * s * 3.6, g = q > 0 ? p : 0; arm(ctx, L, q * 10, -19, lerp(q * 17, 20, g), lerp(hy - 5, -18, g)); }
   put(ctx, backSprite(L), 0, 3);
-  if (Math.abs(look) > 0.18) { const q = Math.sign(look), e = Math.min(1, (Math.abs(look) - 0.18) * 2); ctx.fillStyle = L.key; ctx.beginPath(); ctx.ellipse(q * 5 * e, -27, 8.4, 8.4, 0, 0, TAU); ctx.fill(); ctx.fillStyle = L.paper; ctx.beginPath(); ctx.moveTo(q * 6 * e, -33); ctx.quadraticCurveTo(q * 13 * e, -32, q * 12.6 * e, -27); ctx.lineTo(q * 15 * e, -24.6); ctx.lineTo(q * 12 * e, -23.4); ctx.quadraticCurveTo(q * 11 * e, -19.6, q * 6.4 * e, -20.4); ctx.fill(); ctx.fillStyle = L.key; ctx.fillRect(q * 10 * e - 0.9, -28.4, 1.9, 2.4); } else { ctx.fillStyle = L.key; ctx.beginPath(); ctx.ellipse(0, -27, 7.6, 7.6, 0, 0, TAU); ctx.fill(); }
-  ctx.translate(look * 4, -35 - s * 0.5); ctx.rotate(look * 0.16); put(ctx, hatSprite(L), 0, 0); ctx.restore();
+  if (Math.abs(look) > 0.18) face(ctx, L, Math.sign(look), Math.min(1, (Math.abs(look) - 0.18) * 2)); else { ctx.fillStyle = L.key; ctx.beginPath(); ctx.ellipse(0, -27, 7.6, 7.6, 0, 0, TAU); ctx.fill(); }
+  ctx.translate(look * 4 + p * 3, -35 - s * 0.5 + p * 4); ctx.rotate(look * 0.16 + p * 0.1); put(ctx, hatSprite(L), 0, 0); ctx.restore();
 }
 function labelIdea(ctx, x, y, t, shape, size, theme, move, pull, state, alpha, scale) {
   const L = lbl(place), cold = state === 'cold', gold = state === 'gold', parked = state === 'parked', touch = state === 'caught', m = calm(); let k = (ideaRadius(size) / 27) * scale, rot = 0, sx = 1, sy = 1, dy = 0;
