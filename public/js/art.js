@@ -287,6 +287,12 @@ let jarFs = 0, jarFont = '';
 // ---------- hits ----------
 // kind: caught, park, cold, gold, wave, push, win, lose, hit. age in seconds, gone after about 0.6
 function splat(id, col) { return sprite(id, 120, 120, 60, 60, (g) => { const r = rng(id), p = [], n = 15; for (let i = 0; i < n * 2; i++) { const a = (i / (n * 2)) * TAU, q = i % 2 ? 20 + r() * 6 : 32 + r() * 20; p.push(Math.cos(a) * q, Math.sin(a) * q); } const a = cut(...p), d = new Path2D(); for (let i = 0; i < 9; i++) { const q = r() * TAU, e = 44 + r() * 11; d.addPath(blob(Math.cos(q) * e, Math.sin(q) * e, 2 + r() * 3, 2 + r() * 2, i)); } line(g, PAL.key, a, 3.4); ink(g, col, join(a, d)); }); }
+// one carved speed line on the road, thin at both ends and heavier towards us. a = near end, b = far end, w = width at the near end
+export function drawStreak(ctx, { ax, ay, bx, by, w = 3 }) {
+  const L = lbl(place), x = lerp(ax, bx, 0.3), y = lerp(ay, by, 0.3), l = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / l * w / 2, ny = (bx - ax) / l * w / 2;
+  ctx.fillStyle = L.key; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(x + nx, y + ny); ctx.lineTo(bx, by); ctx.lineTo(x - nx, y - ny); ctx.fill();
+}
+
 // ---------- small steps: flat stones laid along the road ----------
 export function drawStep(ctx, o) { onLabel(() => paintStep(ctx, o)); }
 function paintStep(ctx, { x, y, n = 0, age }) {
@@ -589,12 +595,14 @@ function tug(ctx, L, x, y, t, heldBy, scale, q, h, pushing) {
 }
 function labelWalker(ctx, x, y, t, pushing, heldBy, focus, scale, caught, fast = 0) {
   const L = lbl(place), dt = clamp(t - wLast, 0, 0.05), held = heldBy && typeof heldBy === 'object'; wLast = t;
-  wPush += ((pushing ? 1 : 0) - wPush) * Math.min(1, dt * 12); wRun += ((held && wHeld > 0.35 ? 0 : fast) - wRun) * Math.min(1, dt * 8); wPhase += dt * lerp(7.4 + wRun * 2.6, 13.5, wPush); wHeld += ((held ? clamp(+(caught ?? 1), 0, 1) : 0) - wHeld) * Math.min(1, dt * 16);
+  wPush += ((pushing ? 1 : 0) - wPush) * Math.min(1, dt * 12); wRun += ((held && wHeld > 0.35 ? 0 : fast) - wRun) * Math.min(1, dt * 8); wPhase += dt * lerp(7.4 + wRun * 2.6, 13.5, wPush); wHeld += ((held ? clamp(+(caught ?? 1), 0, 1) : 0) - wHeld) * clamp(dt * 16, 0.2, 1); // t runs slow in the lessons, being grabbed must not
   let pull = 0; if (held) { const d = heldBy.x - x; pull = clamp(d / (70 * scale), -1, 1); if (Math.abs(d) > 8 * scale) wSide = Math.sign(d); }
   wLean += (pull - wLean) * Math.min(1, dt * 9);
   if (held && wHeld > 0.35) { tug(ctx, L, x, y, t, heldBy, scale, wSide, wHeld, pushing); return; }
   const s = Math.sin(wPhase), look = wLean, p = wPush, m = calm(), n = wRun, u = n * (1 - p), hop = Math.abs(Math.cos(wPhase)), fly = hop * hop * u * 7; // fly: both feet off the road
-  if (held) { ctx.strokeStyle = L.key; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + wSide * 18 * scale, y - 8 * scale); ctx.lineTo(lerp(x, heldBy.x, 0.7), lerp(y, heldBy.y, 0.7)); ctx.stroke(); }
+  if (held) { // a first tug from afar: a thin line that starts clear of the hat
+    const ox = x, oy = y - 16 * scale, dx = heldBy.x - ox, dy = heldBy.y - oy, d = Math.hypot(dx, dy) || 1, a = 52 * scale / d; if (a < 0.6) lens(ctx, L.key, ox + dx * a, oy + dy * a, ox + dx * 0.78, oy + dy * 0.78, 1.3);
+  }
   ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
   ctx.fillStyle = L.key; ctx.beginPath(); for (let i = 0; i < 4; i++) { const q = 15 - i * 3 - fly * 0.4; ctx.rect(-q + 3, 24 + i * 2.1 + u * 3, q * 2, 1.1); } ctx.fill(); // shadow as cut lines
   if (p > 0.3) strokes(ctx, L.key, [[-24, 24, -40, 31, 0, 1.6 * p], [-20, 31, -33, 38, 0, 1.4 * p]]);
@@ -603,7 +611,7 @@ function labelWalker(ctx, x, y, t, pushing, heldBy, focus, scale, caught, fast =
   for (const q of [-1, 1]) if (!(back && q === kick)) leg(ctx, L, q, wPhase + (q > 0 ? Math.PI : 0), u);
   // pushing: the whole body goes into the road, staff planted ahead, coat streaming behind
   // running: chest down, elbows out, staff carried level, coat and hat cords blown back towards us
-  ctx.translate(s * (1.1 + u * 1.6) + p * 3, -2 - hop * 2.4 * (1 - u) + p * 3 + u * 2); ctx.rotate(look * 0.17 + s * (0.03 + u * 0.09) + p * 0.3 + u * 0.2 + (focus < 30 ? Math.sin(t * 31) * 0.03 * m : 0)); ctx.scale(1 + u * 0.04, 1 - p * 0.08 - u * 0.1);
+  ctx.translate(s * (1.1 + u * 1.6) + p * 3, -2 - hop * 2.4 * (1 - u) + p * 3 + u * 2); ctx.rotate(look * (0.17 - u * 0.1) + s * (0.03 + u * 0.06) + p * 0.3 + u * 0.2 + (focus < 30 ? Math.sin(t * 31) * 0.03 * m : 0)); ctx.scale(1 + u * 0.04, 1 - p * 0.08 - u * 0.1);
   const hand = [lerp(19, 17, p), lerp(-20 - s * 3, -33, p)], foot = [lerp(23 + s * 1.5, 42, p), lerp(25 - Math.max(0, s) * 6, 13 + s * 2, p)], ry = -9 + s * 5;
   ctx.strokeStyle = L.key; ctx.lineWidth = 2.6 + p * 0.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(lerp(hand[0], 37, u), lerp(hand[1], ry - 13, u)); ctx.lineTo(lerp(foot[0], -31, u), lerp(foot[1], ry + 9, u)); ctx.stroke();
   const tail = (x0, y0, x1, y1, d, k, w) => { const X = lerp(x0, x1, k), Y = lerp(y0, y1, k), o = new Path2D(); o.moveTo(x0 + 3, y0 - d); o.quadraticCurveTo((x0 + X) / 2, y0 - d + 3 + w, X, Y); o.quadraticCurveTo((x0 + X) / 2 + 5, (y0 + Y) / 2 + 7, x0 + 9, y0 + d); o.closePath(); line(ctx, L.key, o, 4); ctx.fillStyle = L.red; ctx.fill(o); lens(ctx, L.key, x0, y0, lerp(x0, X, 0.8), lerp(y0, Y, 0.8), 1.4, 2); };
