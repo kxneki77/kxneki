@@ -4,13 +4,13 @@ Every number here comes from `RULES` at the top of [`public/js/sim.js`](public/j
 
 ## The real problem
 
-Between 27 September and 25 October 2026 I switched projects 7 times in 28 days, each time just before the hard step: talking to a customer. That is one switch every 4 days. A new idea pulled me away.
+Between 27 September and 23 October 2026 I switched projects 7 times, each time shortly before the hard step: talking to a customer. A new idea pulled me away.
 
-What works for me: park the new idea, let it cool for 14 days, and keep walking. Most ideas go cold. A few are still good.
+My rule: park the new idea, let it cool for 14 days, and keep going. The game is that rule.
 
 ## The name
 
-**K** = keep going. **X** = park the idea. **neki** = the cat, from maneki-neko, the Japanese beckoning cat, that waves you off your path. The name is the controls and the villain. A player should be able to say this after one run.
+**K** = keep going. **X** = park the idea. **neki** = the cat, from maneki-neko, the Japanese beckoning cat, that waves you off your path. So the address, kxneki.app, already tells you how to play: K, X, and watch out for the cat.
 
 ## The game in one paragraph
 
@@ -27,7 +27,7 @@ The rules run at a fixed 60 updates a second. The world is 400 units wide, the m
 | Walking | 58 units/s by itself, 40% of that off the road |
 | Steering | 170 units/s sideways: arrow keys, A and D, or a drag on a phone |
 | Half the road's width | 112 units on day 1, 4 less each day, never under 84 |
-| Focus | 0 to 100, starts full. Comes back at 8/s while you are on the road, not pushing, and nothing has hold of you |
+| Focus | 0 to 100, starts full. On screen it is a match that burns down: the flame. Comes back at 8/s while you are on the road, not pushing, and nothing has hold of you |
 
 Walking alone takes 32.8 s. From day 3 the sun sets sooner than that, so you will want a streak, or K.
 
@@ -96,24 +96,22 @@ It waits in the last fifth of the road, in three seats, each closer to the door 
 |---|---|
 | Won | You are at the door, in the middle of the road, before sunset |
 | Switched | Your focus reaches 0 while an idea or the cat has hold of you |
-| Sunset | The time runs out. The card names the idea that held you longest, if one did |
+| Sunset | The time runs out. The card names an idea only if it held you long enough to cost you the day |
 
 K, X, R, Enter or Space starts the next go from the end card.
 
 ### Fair play
 
-- The first idea of day 1 always stands still, whatever the AI asked for.
+- The first idea of day 1 always stands still, whatever the AI asked for. Until you have parked your first idea ever, it also waits a little further up the road, so you can learn to steer first.
 - The AI says which ideas are strong. The day says how strong strong is, so no set is far stronger than another.
 - Tests check that a robot player who steers, parks and pushes wins every saved set on day 1, and that doing nothing, or only holding K, loses the built-in set on days 1 to 3.
 - Chance in the rules comes from a seeded generator: the same set and the same keys give the same run.
 
 ## Ways to play
 
-1. **Your own task**, up to 60 characters. Endless days, each one built from what caught you the day before. After a loss you go back to day 1, and if the AI answers in time that road is new too, built from what beat you. Your best score and most days are kept in your browser.
+1. **Your own task**, up to 60 characters. Endless days, each one built from what caught you the day before. After a loss you go back to day 1, and if the AI answers in time that road is new too, built from what beat you. If it doesn't, you walk your first day again, or a live one that came too late for your first go. Your best score and most days are kept in your browser.
 2. **Today.** One task and one set of ideas for everyone, new at midnight in India. It counts the days you play in a row.
-3. **My month.** Seven stages with the real dates of my seven switches: 27 Sep, 6 Oct, 11 Oct, 12 Oct, 13 Oct, 17 Oct and 23 Oct 2026. The task is always "Talk to a customer". The dates are real. The ideas are made up by AI, and the game says so.
-
-The score to beat is mine: 4 days.
+3. **My month.** Seven stages with the real dates of my seven switches: 27 Sep, 6 Oct, 11 Oct, 12 Oct, 13 Oct, 17 Oct and 23 Oct 2026. The task is always "Talk to a customer". The dates are real. The ideas are made up by AI, and the game says so. You can open any of them first, so the rules never get harder there than on day 3.
 
 | Place | What it changes |
 |---|---|
@@ -189,7 +187,7 @@ The AI writes the words, the theme, the move, the strength and the shape. Code c
 
 **How ideas move.** `wait` stays put. `chase` comes after you. `orbit` circles you. `zigzag` crosses the road. `sneak` is faint until you are close, then rushes. `split` becomes two smaller ones the first time you park it, and that first press takes no place in the matchbox.
 
-**What the tag says.** `live AI` with the name of the model that wrote it, a tag that says the set is saved, or `built-in set` for one written by hand. A saved set is never shown as live. In the 24 saved sets the game's AI chose the moves and strengths. Claude rewrote the names, pitches, bets and cat lines, and set the objects and theme labels. A saved set is used only when no live one arrives in time, or when one visitor asks for more than 12 a minute.
+**What the tag says.** `live AI` with the name of the model that wrote it, `saved set · words by Claude`, or `built-in set` for one written by hand. A saved set is never shown as live. In the 24 saved sets the game's AI chose the moves and strengths. Claude rewrote the names, pitches, bets and cat lines, and set the objects and theme labels. A saved set is used only when no live one arrives in time, or when one visitor asks for more than 12 a minute.
 
 ## Test hook
 

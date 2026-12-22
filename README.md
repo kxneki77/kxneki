@@ -2,11 +2,11 @@
 
 **Play it: https://kxneki.app** (laptop or phone, no sign-up)
 
-This autumn I switched projects 7 times in 28 days, each time shortly before I had to talk to a customer. A new idea never felt like avoiding work. It felt like a better plan.
+This autumn I switched projects 7 times in less than a month, each time shortly before I had to talk to a customer. A new idea never felt like avoiding work. It felt like a better plan.
 
-One rule works for me: park the idea for 14 days and keep going. Most ideas go cold. A few are still good. kxneki is that rule as a game. A day takes about half a minute.
+My rule is to park a new idea for 14 days and keep going. kxneki is that rule as a game. A day takes about half a minute.
 
-**The name is the controls and the villain.** **K** keeps you going. **X** parks the idea. **neki** is the cat, from maneki-neko, the Japanese beckoning cat, that waves you away from your own door.
+**K** keeps you going. **X** parks the idea. **neki** is the cat, from maneki-neko, the Japanese beckoning cat, that waves you away from your own door. So the address, kxneki.app, already tells you how to play: K, X, and watch out for the cat.
 
 ## How to play
 
@@ -16,9 +16,9 @@ Type the thing you are avoiding. It becomes a door at the end of a road. Get the
 |---|---|
 | Arrow keys, or drag on a phone | Steer |
 | **X** | Park the nearest idea in the matchbox for 14 days. It holds three |
-| **K**, held down | Push through the pull. It costs focus |
+| **K**, held down | Push through the pull. It burns your flame |
 
-Park an idea before it gets hold of you and you walk faster, and nearly every point is worth more, up to x5. Leave it until it almost has you and it pays double. Let one hold you for more than a quarter of a second and you are back to x1. After a loss, one key starts the next go.
+Park an idea before it gets hold of you and you walk faster, and nearly every point is worth more, up to x5. Leave it until it almost has you and it pays double. Let one hold you for more than a quarter of a second and you are back to x1. Your focus is a flame. Pushing burns it down, and so does an idea that has hold of you. If it dies, you stop. One key starts the next go.
 
 There are three ways to play: your own task, one shared task a day, and "My month", which replays my seven real switches with their real dates.
 
@@ -28,10 +28,10 @@ There are three ways to play: your own task, one shared task a day, and "My mont
 |---|---|---|
 | **The door** | The hard thing I put off, in plain words | One door, in sight from the first step |
 | **The pull** | A new idea does not ask. It drags me, and hardest just before the hard step, so the pull grows to 1.8 times by the door | Steer early, before it has you |
-| **X and the matchbox** | Every idea feels urgent today | Park it for 14 days. Most go cold. One turns out still good, and gives you all your focus back |
+| **X and the matchbox** | Every idea feels urgent today | Park it for 14 days. In the game most go cold. One turns out still good, and your flame is full again |
 | **The streak** | One idea that gets hold of you costs you your pace | Park them cleanly, one after another. Each one makes you faster |
 | **The small steps** | The work moves in small pieces, and the ideas stand right beside them | Collect the stones without getting caught |
-| **K and focus** | Pushing works, but not for long | Push in short bursts. Focus comes back while nothing has hold of you |
+| **K and the flame** | Pushing works, but not for long | Push in short bursts. The flame grows back while nothing has hold of you |
 | **The cat** | The last and best offer comes at the door | Wait while its paw is down. Go when it lifts |
 
 Every number is in [GAME.md](GAME.md).
@@ -49,8 +49,8 @@ It writes the road you are about to walk. Here is what Qwen wrote for "Email my 
 | The cat, at the door | "Your draft is blank. I am soft." |
 
 1. **It writes seven ideas for your exact task.** Six are detours. One is a small first step that would really help. It also decides how each idea moves (some wait, some chase you, some hide until you are close) and which ones pull hardest.
-2. **It learns what catches you.** After a day it is told which ideas caught you, longest first, which you parked and which kinds you walked past. Win, and the cat shows its file on you: what you fall for, what you walk past, and how many of the next seven ideas are built on that.
-3. **It changes the road when you lose, too.** If the AI answers in time, the next first day is built from what beat you, and the cat opens with what it remembers.
+2. **It learns what catches you.** After a day it is told which ideas caught you, longest first, which you parked and which kinds you walked past. Win, and the cat shows its file on you: what you fall for, what you walk past and, once the AI has answered, how many of the next seven ideas are built on that.
+3. **It changes the road when you lose, too.** If the AI answers in time, the next first day is built from what beat you, and the cat opens with what it remembers. If it doesn't, you walk your first day again, or a live one that came too late for your first go.
 
 It is told your task, the day, whether you won and that short list. Nothing else about you.
 
@@ -58,12 +58,12 @@ It is told your task, the day, whether you won and that short list. Nothing else
 
 The game runs on free AI plans, so this does happen.
 
-1. `qwen3.8-27b` on Groq goes first, because it writes the funnier cat. Then `gpt-oss-120b` and `gpt-oss-20b`, also on Groq, then Google's `gemini-helium`. OpenRouter is one more step when its key is set.
+1. `gpt-oss-120b` and `qwen3.8-27b` on Groq are asked first. Then `gpt-oss-20b`, also on Groq, then Google's `gemini-helium`. OpenRouter is one more step when its key is set.
 2. A model that says "too many requests" is left alone for a while, and the next one answers.
 3. If nobody answers within 12 seconds, you get one of 24 saved sets. In those, the game's AI chose how each idea moves and how hard it pulls. Claude rewrote the names, pitches, bets and cat lines, and set the objects and theme labels.
 4. Your browser waits 6 seconds at most for the first day, then starts you on a saved one. A live answer that comes later is kept for your next go.
 
-While you play, the corner of the screen says which you got. `live AI` comes with the name of the model that wrote it. A saved set says it is saved, and `built-in set` means one written by hand.
+While you play, the corner of the screen says which you got. `live AI` comes with the name of the model that wrote it. `saved set · words by Claude` is one of the 24, and `built-in set` is written by hand.
 
 ### Keeping it fair and kind
 
