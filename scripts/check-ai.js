@@ -101,6 +101,10 @@ await test('the cat is no advert, and no scene comes twice in a row', () => {
   assert.deepEqual(scenes('month', 7), ['lane', 'rain', 'market', 'night', 'stairs', 'rain', 'night']);
   assert.deepEqual(scenes('yours', 6), ['lane', 'market', 'rain', 'night', 'stairs', 'market']);
 });
+await test('a live set always has a verdict of its own', async () => {
+  const stuck = await makeDay(ask(), { cache: memory(), visitor: 'v1', ask: asker(async (url) => answer(url, reply({ read: 'Nice orbit.' }))) });
+  assert.equal(stuck.set.source, 'saved');
+});
 await test('the useful idea is written apart and hides among the detours', async () => {
   const raw = reply(); raw.help = { ...raw.ideas[0], name: 'Write one line', pitch: 'Then press send.' };
   const { set } = await makeDay(ask(), { cache: memory(), visitor: 'help', ask: asker(async (url) => answer(url, raw)) });

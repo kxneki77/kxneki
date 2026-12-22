@@ -112,3 +112,6 @@ if (!args['saved-only']) {
 }
 write(LIBRARY, library);
 writeSaved();
+const owners = new Map();
+for (const [key, set] of Object.entries(sets)) for (const { name } of set.ideas) owners.set(name.toLowerCase(), [...(owners.get(name.toLowerCase()) ?? []), key]);
+for (const [name, keys] of owners) if (keys.length > 1) console.log(`same name "${name}": ${keys.join(', ')}`);

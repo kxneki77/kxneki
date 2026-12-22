@@ -1,110 +1,5 @@
 {
  "sets": {
-  "yours:email professor:1": {
-   "source": "saved",
-   "model": "gpt-oss-120b",
-   "ok": true,
-   "door": "EMAIL MY PROFESSOR",
-   "read": "You'll probably start by perfecting the subject line forever.",
-   "place": "lane",
-   "ideas": [
-    {
-     "name": "Draft my intro",
-     "pitch": "Just need a perfect opening line",
-     "theme": "comfort",
-     "move": "wait",
-     "pull": 2,
-     "size": 2,
-     "shape": "gem",
-     "worth": false,
-     "at": 0.06,
-     "side": "left"
-    },
-    {
-     "name": "Compose haiku to professor",
-     "pitch": "Poetry beats plain text any day",
-     "theme": "fame",
-     "move": "zigzag",
-     "pull": 2,
-     "size": 3,
-     "shape": "lantern",
-     "worth": false,
-     "at": 0.14,
-     "side": "left"
-    },
-    {
-     "name": "Check citation format",
-     "pitch": "If the refs aren't perfect, why send?",
-     "theme": "tools",
-     "move": "orbit",
-     "pull": 2,
-     "size": 2,
-     "shape": "book",
-     "worth": false,
-     "at": 0.22,
-     "side": "right"
-    },
-    {
-     "name": "Ask a classmate",
-     "pitch": "They'll proofread and maybe help me",
-     "theme": "people",
-     "move": "chase",
-     "pull": 3,
-     "size": 2,
-     "shape": "phone",
-     "worth": false,
-     "at": 0.3,
-     "side": "right"
-    },
-    {
-     "name": "Rewrite the conclusion",
-     "pitch": "A killer ending gets extra credit",
-     "theme": "fame",
-     "move": "split",
-     "pull": 3,
-     "size": 2,
-     "shape": "kite",
-     "worth": false,
-     "at": 0.41,
-     "side": "left"
-    },
-    {
-     "name": "Send one sentence",
-     "pitch": "Write greeting, attach file, hit send",
-     "theme": "comfort",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "box",
-     "worth": true,
-     "at": 0.5,
-     "side": "right"
-    },
-    {
-     "name": "Create tiny research blog",
-     "pitch": "Ads could fund my next semester",
-     "theme": "money",
-     "move": "sneak",
-     "pull": 3,
-     "size": 3,
-     "shape": "fruit",
-     "worth": false,
-     "at": 0.74,
-     "side": "left"
-    }
-   ],
-   "boss": {
-    "name": "Full Thesis Submission",
-    "pitch": "All chapters, polished, ready tomorrow",
-    "lines": [
-     "You'll finally feel you've earned it",
-     "Just skip the email",
-     "Just five minutes?"
-    ],
-    "rhythm": "steady",
-    "pull": 3
-   }
-  },
   "yours:call dentist:1": {
    "source": "saved",
    "model": "gpt-oss-120b",
@@ -415,111 +310,6 @@
      "Imagine a perfect launch tomorrow.",
      "You could delegate everything now.",
      "Just wait, the perfect moment arrives."
-    ],
-    "rhythm": "steady",
-    "pull": 3
-   }
-  },
-  "month:talk customer:1": {
-   "source": "saved",
-   "model": "gpt-oss-120b",
-   "ok": true,
-   "door": "TALK TO CUSTOMER",
-   "read": "Let us see what pulls you off the path.",
-   "place": "lane",
-   "ideas": [
-    {
-     "name": "Review past emails",
-     "pitch": "What if I missed something crucial?",
-     "theme": "tools",
-     "move": "wait",
-     "pull": 2,
-     "size": 2,
-     "shape": "book",
-     "worth": false,
-     "at": 0.06,
-     "side": "left"
-    },
-    {
-     "name": "Ask colleague advice",
-     "pitch": "They'll love hearing my dilemma too.",
-     "theme": "people",
-     "move": "chase",
-     "pull": 2,
-     "size": 2,
-     "shape": "bird",
-     "worth": false,
-     "at": 0.17,
-     "side": "right"
-    },
-    {
-     "name": "Update CRM notes",
-     "pitch": "A clean profile feels like progress.",
-     "theme": "comfort",
-     "move": "orbit",
-     "pull": 2,
-     "size": 2,
-     "shape": "lantern",
-     "worth": false,
-     "at": 0.27,
-     "side": "right"
-    },
-    {
-     "name": "Polish my presentation",
-     "pitch": "If it shines, the call goes smoother.",
-     "theme": "fame",
-     "move": "sneak",
-     "pull": 3,
-     "size": 2,
-     "shape": "gem",
-     "worth": false,
-     "at": 0.41,
-     "side": "left"
-    },
-    {
-     "name": "Say hello, then listen",
-     "pitch": "Just greet, then answer one question.",
-     "theme": "comfort",
-     "move": "wait",
-     "pull": 1,
-     "size": 1,
-     "shape": "phone",
-     "worth": true,
-     "at": 0.5,
-     "side": "right"
-    },
-    {
-     "name": "Launch a webinar series",
-     "pitch": "Customers love webinars, not calls.",
-     "theme": "money",
-     "move": "zigzag",
-     "pull": 3,
-     "size": 3,
-     "shape": "rocket",
-     "worth": false,
-     "at": 0.63,
-     "side": "left"
-    },
-    {
-     "name": "Write a whitepaper draft",
-     "pitch": "That'll impress them before I speak.",
-     "theme": "fame",
-     "move": "split",
-     "pull": 3,
-     "size": 3,
-     "shape": "fruit",
-     "worth": false,
-     "at": 0.74,
-     "side": "left"
-    }
-   ],
-   "boss": {
-    "name": "Ultimate Customer Magnet",
-    "pitch": "All the leads you'll ever need.",
-    "lines": [
-     "We'll host a conference, free tickets.",
-     "Your name on every banner.",
-     "We'll send gifts daily."
     ],
     "rhythm": "steady",
     "pull": 3
@@ -2515,6 +2305,216 @@
      "Imagine a perfectly curated closet.",
      "You could brag about it on socials.",
      "You'll finally stop avoiding it."
+    ],
+    "rhythm": "steady",
+    "pull": 3
+   }
+  },
+  "yours:email professor:1": {
+   "source": "saved",
+   "model": "gpt-oss-120b",
+   "ok": true,
+   "door": "EMAIL MY PROFESSOR",
+   "read": "You'll probably draft a novel before that single email lands.",
+   "place": "lane",
+   "ideas": [
+    {
+     "name": "Proofread my draft",
+     "pitch": "Just one more look, it'll be perfect.",
+     "theme": "comfort",
+     "move": "wait",
+     "pull": 1,
+     "size": 1,
+     "shape": "book",
+     "worth": false,
+     "at": 0.06,
+     "side": "left"
+    },
+    {
+     "name": "Ask a classmate",
+     "pitch": "They'll spot the typo I always miss.",
+     "theme": "people",
+     "move": "chase",
+     "pull": 2,
+     "size": 2,
+     "shape": "bird",
+     "worth": false,
+     "at": 0.17,
+     "side": "right"
+    },
+    {
+     "name": "Format the bibliography",
+     "pitch": "Fancy citations make the professor smile.",
+     "theme": "tools",
+     "move": "orbit",
+     "pull": 3,
+     "size": 2,
+     "shape": "lantern",
+     "worth": false,
+     "at": 0.27,
+     "side": "right"
+    },
+    {
+     "name": "Compose haiku to professor",
+     "pitch": "One poem beats a boring email, right?",
+     "theme": "fame",
+     "move": "zigzag",
+     "pull": 3,
+     "size": 3,
+     "shape": "kite",
+     "worth": false,
+     "at": 0.41,
+     "side": "left"
+    },
+    {
+     "name": "Buy a fancy font",
+     "pitch": "Helvetica looks smarter than my excuses.",
+     "theme": "money",
+     "move": "zigzag",
+     "pull": 3,
+     "size": 3,
+     "shape": "fruit",
+     "worth": false,
+     "at": 0.5,
+     "side": "right"
+    },
+    {
+     "name": "Write one sentence",
+     "pitch": "State the question, hit send, done.",
+     "theme": "comfort",
+     "move": "wait",
+     "pull": 1,
+     "size": 1,
+     "shape": "gem",
+     "worth": true,
+     "at": 0.63,
+     "side": "left"
+    },
+    {
+     "name": "Design mascot for class",
+     "pitch": "A cute owl will get extra credit.",
+     "theme": "newness",
+     "move": "split",
+     "pull": 2,
+     "size": 2,
+     "shape": "rocket",
+     "worth": false,
+     "at": 0.74,
+     "side": "left"
+    }
+   ],
+   "boss": {
+    "name": "Perfect Academic Outreach",
+    "pitch": "It feels like a tiny masterpiece",
+    "lines": [
+     "Your inbox is a black hole.",
+     "Just send it, I won't judge.",
+     "Sit. The door is not going anywhere."
+    ],
+    "rhythm": "steady",
+    "pull": 3
+   }
+  },
+  "month:talk customer:1": {
+   "source": "saved",
+   "model": "gpt-oss-120b",
+   "ok": true,
+   "door": "TALK TO CUSTOMER",
+   "read": "You'll probably start a side hustle before the call.",
+   "place": "lane",
+   "ideas": [
+    {
+     "name": "Sketch product mascot",
+     "pitch": "A cute critter will sell itself.",
+     "theme": "fame",
+     "move": "sneak",
+     "pull": 1,
+     "size": 1,
+     "shape": "bird",
+     "worth": false,
+     "at": 0.06,
+     "side": "left"
+    },
+    {
+     "name": "Write opening line",
+     "pitch": "Just type hello, send, done.",
+     "theme": "comfort",
+     "move": "wait",
+     "pull": 1,
+     "size": 1,
+     "shape": "fish",
+     "worth": true,
+     "at": 0.17,
+     "side": "right"
+    },
+    {
+     "name": "Draft brand tagline",
+     "pitch": "One more phrase, customers will love it.",
+     "theme": "tools",
+     "move": "orbit",
+     "pull": 2,
+     "size": 2,
+     "shape": "box",
+     "worth": false,
+     "at": 0.27,
+     "side": "right"
+    },
+    {
+     "name": "Create mini-hat line",
+     "pitch": "Tiny hats, because why not now?",
+     "theme": "newness",
+     "move": "zigzag",
+     "pull": 3,
+     "size": 2,
+     "shape": "kite",
+     "worth": false,
+     "at": 0.41,
+     "side": "left"
+    },
+    {
+     "name": "Register second startup",
+     "pitch": "Two companies, double the credibility.",
+     "theme": "money",
+     "move": "chase",
+     "pull": 3,
+     "size": 3,
+     "shape": "rocket",
+     "worth": false,
+     "at": 0.5,
+     "side": "right"
+    },
+    {
+     "name": "Film intro commercial",
+     "pitch": "A 30-second video beats a call.",
+     "theme": "fame",
+     "move": "split",
+     "pull": 3,
+     "size": 3,
+     "shape": "phone",
+     "worth": false,
+     "at": 0.63,
+     "side": "left"
+    },
+    {
+     "name": "Write blog about success",
+     "pitch": "Blog posts impress before any conversation.",
+     "theme": "comfort",
+     "move": "sneak",
+     "pull": 2,
+     "size": 2,
+     "shape": "book",
+     "worth": false,
+     "at": 0.74,
+     "side": "left"
+    }
+   ],
+   "boss": {
+    "name": "Ultimate Pitch Deck",
+    "pitch": "All answers in one shiny deck",
+    "lines": [
+     "Seriously, the deck sells itself.",
+     "Honestly, the customer will read it.",
+     "Finally, you can close without talking."
     ],
     "rhythm": "steady",
     "pull": 3
