@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>kxneki: walk to the thing you are avoiding</title>
+<meta name="description" content="A game about the new idea that pulls you off your path, just before the hard step. K to keep going, X to park the idea.">
+<meta name="theme-color" content="#22323a">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game" aria-label="The game"></canvas>
+
+<div id="tag" class="tag" hidden></div>
+<div id="corner" class="corner">
+  <button id="btn-menu" class="small" type="button" hidden>Menu</button>
+  <button id="btn-sound" class="small" type="button">Sound on</button>
+</div>
+
+<div id="pads" hidden>
+  <button id="pad-x" class="pad" type="button" aria-label="X, park the idea"><b>X</b><span>park it</span></button>
+  <button id="pad-k" class="pad" type="button" aria-label="K, keep going"><b>K</b><span>keep going</span></button>
+</div>
+
+<main id="screen" class="screen"></main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

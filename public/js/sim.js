@@ -1,0 +1,290 @@
+// The rules of one day. No drawing, no clock, no network: the same set and the
+// same inputs always give the same run. Units: world width 400, y grows forward.
+export const DT = 1 / 60;
+export const RULES = {
+  length: 2400, centre: 200, dayTime: 45, walk: 60, offPath: 0.4, steer: 170,
+  half: 46, halfStep: 2, halfMin: 28,
+  focus: 100, refill: 6, drain: 22,
+  pullRange: 170, pullForce: 30, pullCap: 150, rampTo: 1.8, dayGrowth: 0.05,
+  kSpeed: 1.8, kPull: 0.5, kCost: 14, kFloor: 5,
+  parkRange: 130, parkEvery: 0.5, jar: 3, cool: 14,
+  bossFrom: 0.8, playerR: 10,
+  cold: 50, gold: 300, win: 500, perSecond: 10,
+};
+const R = RULES;
+
+export function seeded(text) {
+  let h = 2166136261;
+  for (const c of String(text)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return () => {
+    h = (h + 0x6d2b79f5) | 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// [paw down for, paw waiting for], repeated
+const RHYTHM = {
+  steady: [[0.9, 1.2]],
+  double: [[0.45, 0.35], [0.45, 1.3]],
+  stutter: [[0.3, 0.3], [0.7, 0.9], [0.45, 1.3]],
+};
+
+export function createDay({ set, day = 1 }) {
+  const rand = seeded(JSON.stringify([set.door, set.ideas, day]));
+  const stairs = set.place === 'stairs';
+  const half = Math.max(R.halfMin, R.half - R.halfStep * (day - 1)) * (stairs ? 0.85 : 1);
+  const s = {
+    set, day, place: set.place, length: R.length, half,
+    total: R.dayTime + (stairs ? 5 : 0), time: 0,
+    walk: R.walk * (stairs ? 0.9 : 1),
+    x: R.centre, y: 0, vx: 0, vy: 0, px: 0, py: 0, // px,py: how hard you are being dragged
+    focus: R.focus, onPath: true, pushing: false, winded: false, touching: null,
+    ideas: [], jar: [], parkWait: 0, score: 0, over: null, by: null,
+    boss: { ...set.boss, on: false, x: R.centre, y: R.length - 40, side: 1, spot: 0, beat: 0, wave: 0, tell: 0, line: '', t: 0 },
+    stats: { cold: 0, gold: 0, parked: 0 },
+    events: [],
+  };
+  const ys = set.ideas.map((i) => i.at * R.length);
+  const sides = set.ideas.map((i) => (i.side === 'left' ? -1 : 1));
+  if (set.place === 'market') {
+    for (let i = 1; i + 1 < ys.length; i += 2) {
+      ys[i] = ys[i + 1] = (ys[i] + ys[i + 1]) / 2;
+      sides[i + 1] = -sides[i];
+    }
+  }
+  set.ideas.forEach((idea, i) => {
+    s.ideas.push(makeIdea(idea, {
+      id: i, x: R.centre + sides[i] * (half + 26 + rand() * 34), y: ys[i], dir: sides[i], phase: rand() * 6.28,
+    }));
+  });
+  s.nextId = s.ideas.length;
+  s.step = (input) => step(s, input);
+  s.settle = () => { while (s.jar.length) openJar(s, 0); };
+  s.history = () => history(s);
+  return s;
+}
+
+function makeIdea(src, at) {
+  return {
+    name: src.name, pitch: src.pitch, theme: src.theme, move: src.move, shape: src.shape,
+    pull: src.pull, size: src.size, worth: !!src.worth, child: false,
+    r: 12 + src.size * 5, homeX: at.x, homeY: at.y, state: 'waiting', awake: 0,
+    reveal: src.move === 'sneak' ? 0 : 1, touchMs: 0, touching: false, force: 0, seen: false,
+    ang: 0, rad: 0, ...at,
+  };
+}
+
+const live = (i) => i.state === 'waiting' || i.state === 'awake';
+
+function moveIdea(s, i) {
+  const dx = s.x - i.x, dy = s.y - i.y, d = Math.hypot(dx, dy) || 1;
+  const wakeAt = i.move === 'sneak' ? 110 : i.move === 'orbit' ? 170 : 240;
+  if (i.state === 'waiting' && d < wakeAt) {
+    i.state = 'awake';
+    i.ang = Math.atan2(i.y - s.y, i.x - s.x);
+    i.rad = d;
+    if (i.move === 'sneak') s.events.push({ type: 'sneak', idea: i });
+  }
+  if (i.state !== 'awake') return;
+  i.awake += DT;
+  const passed = s.y - i.y;
+  if (i.move === 'chase' || i.move === 'sneak') {
+    let v = passed > 120 ? 0 : 26 + i.pull * 3;
+    if (i.move === 'sneak') { i.reveal = Math.min(1, i.reveal + DT * 4); if (i.awake < 1) v = 85; }
+    const step = Math.min(v * DT, Math.max(0, d - 6));
+    i.x += (dx / d) * step; i.y += (dy / d) * step;
+  } else if (i.move === 'orbit') {
+    if (i.awake < 8 || i.touching) {
+      i.ang += 1.5 * i.dir * DT;
+      i.rad = Math.max(32, i.rad - 14 * DT);
+      i.x += (s.x + Math.cos(i.ang) * i.rad - i.x) * 0.14;
+      i.y += (s.y + Math.sin(i.ang) * i.rad - i.y) * 0.14;
+    } else { i.x += i.dir * 90 * DT; if (Math.abs(i.x - 200) > 320) i.state = 'gone'; }
+  } else if (i.move === 'zigzag') {
+    const amp = Math.abs(i.homeX - R.centre);
+    i.x = R.centre + i.dir * Math.cos(i.awake * 1.5) * amp;
+    i.y = i.homeY + Math.sin(i.awake * 3) * 12;
+  }
+}
+
+function pulls(s) {
+  const ramp = (1 + (R.rampTo - 1) * clamp(s.y / s.length, 0, 1)) * (1 + R.dayGrowth * Math.min(8, s.day - 1));
+  let fx = 0, fy = 0, touch = null;
+  for (const i of s.ideas) {
+    i.force = 0;
+    const was = i.touching;
+    i.touching = false;
+    if (!live(i)) continue;
+    const dx = i.x - s.x, dy = i.y - s.y, d = Math.hypot(dx, dy) || 1;
+    if (d < R.pullRange) {
+      i.seen = true;
+      const f = R.pullForce * i.pull * (0.25 + 0.75 * (1 - d / R.pullRange)) * ramp * (0.35 + 0.65 * i.reveal);
+      // the force fades out over the last few units so you rest against it instead of shaking
+      const near = Math.min(1, d / 14);
+      i.force = f;
+      fx += (dx / d) * f * near; fy += (dy / d) * f * near;
+    }
+    if (d < i.r + R.playerR) {
+      i.touching = true;
+      i.touchMs += DT * 1000;
+      if (!touch || i.pull > touch.pull) touch = i;
+      if (!was) s.events.push({ type: 'caught', idea: i });
+    } else if (was) s.events.push({ type: 'free', idea: i });
+  }
+  return { fx, fy, touch };
+}
+
+function stepBoss(s) {
+  const b = s.boss;
+  if (!b.on) {
+    if (s.y < s.length * R.bossFrom) return;
+    b.on = true; b.t = 0; b.spot = -1;
+    s.events.push({ type: 'boss' });
+  }
+  // the cat has three seats, each one closer to the door, on alternating sides
+  const zone = s.length * (1 - R.bossFrom);
+  const spot = clamp(Math.floor((s.y - s.length * R.bossFrom) / (zone / 3)), 0, 2);
+  if (spot > b.spot) {
+    b.spot = spot;
+    b.side = spot % 2 ? -1 : 1;
+    b.x = R.centre + b.side * (s.half + 46);
+    b.y = s.length * R.bossFrom + (zone / 3) * (spot + 1) - 20;
+    b.line = b.lines[spot];
+    b.t = -0.7;
+    s.events.push({ type: 'line', text: b.line });
+  }
+  b.t += DT;
+  const seq = RHYTHM[b.rhythm] || RHYTHM.steady;
+  const loop = seq.reduce((a, [on, off]) => a + on + off, 0);
+  let t = b.t < 0 ? b.t : b.t % loop, on = false, next = b.t < 0 ? -b.t : 0;
+  if (t >= 0) {
+    for (const [up, off] of seq) {
+      if (t < up) { on = true; break; }
+      if (t < up + off) { next = up + off - t; break; }
+      t -= up + off;
+    }
+  }
+  const was = b.wave > 0, told = b.tell > 0;
+  b.wave = on ? 1 : 0;
+  b.tell = on ? 0 : clamp(1 - next / 0.35, 0, 1);
+  if (b.tell > 0 && !told) s.events.push({ type: 'tell' });
+  if (on && !was) { b.beat++; s.events.push({ type: 'wave' }); }
+}
+
+function openJar(s, n) {
+  const [c] = s.jar.splice(n, 1);
+  if (c.worth) {
+    s.focus = R.focus; s.score += R.gold; s.stats.gold++;
+    s.events.push({ type: 'gold', idea: c, slot: n });
+  } else {
+    s.score += R.cold; s.stats.cold++;
+    s.events.push({ type: 'cold', idea: c, slot: n });
+  }
+}
+
+export function target(s) {
+  let best = null, bd = R.parkRange;
+  for (const i of s.ideas) {
+    if (!live(i)) continue;
+    const d = Math.hypot(i.x - s.x, i.y - s.y);
+    if (d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+
+function park(s) {
+  if (s.parkWait > 0) return;
+  const i = target(s);
+  if (!i) { s.events.push({ type: 'nothing', boss: s.boss.on }); return; }
+  if (s.jar.length >= R.jar) { s.parkWait = 0.25; s.events.push({ type: 'full' }); return; }
+  s.parkWait = R.parkEvery;
+  if (i.move === 'split' && !i.child) {
+    i.state = 'parked';
+    for (const dir of [-1, 1]) {
+      const kid = makeIdea({ ...i, worth: i.worth && dir > 0, pull: Math.max(1, i.pull - 1), size: Math.max(1, i.size - 1), move: 'wait' },
+        { id: s.nextId++, x: i.x + dir * 34, y: i.y + 22, dir, phase: i.phase });
+      kid.child = true;
+      s.ideas.push(kid);
+    }
+    s.events.push({ type: 'split', idea: i });
+    return;
+  }
+  i.state = 'parked'; i.touching = false;
+  s.stats.parked++;
+  s.jar.push({ name: i.name, theme: i.theme, shape: i.shape, worth: i.worth, left: R.cool, x: i.x, y: i.y });
+  s.events.push({ type: 'park', idea: i, slot: s.jar.length - 1 });
+}
+
+function step(s, input) {
+  if (s.over) return;
+  s.time += DT;
+  s.parkWait = Math.max(0, s.parkWait - DT);
+  if (input.x) park(s);
+  for (const i of s.ideas) moveIdea(s, i);
+  stepBoss(s);
+
+  const { fx, fy, touch } = pulls(s);
+  s.touching = touch;
+  s.onPath = Math.abs(s.x - R.centre) <= s.half;
+  if (!input.k) s.winded = false;
+  if (s.focus <= R.kFloor) s.winded = true;
+  const push = !!input.k && !s.winded;
+  if (push && !s.pushing) s.events.push({ type: 'push' });
+  s.pushing = push;
+
+  let dragX = fx, dragY = fy * 0.4;
+  const b = s.boss;
+  if (b.on && b.wave) dragX += b.side * (60 + 24 * b.pull);
+  dragX = clamp(dragX, -R.pullCap, R.pullCap);
+  dragY = clamp(dragY, -26, 14);
+  if (push) { dragX *= R.kPull; dragY *= R.kPull; }
+  s.px = dragX; s.py = dragY;
+
+  const want = clamp(input.steer || 0, -1, 1) * R.steer;
+  const grip = s.place === 'rain' ? 3.2 : 11;
+  s.vx += (want - s.vx) * Math.min(1, grip * DT);
+  s.x = clamp(s.x + (s.vx + dragX) * DT, 22, 378);
+
+  let v = s.walk * (s.onPath ? 1 : R.offPath) * (push ? R.kSpeed : 1);
+  if (b.on && b.wave) v *= push ? 0.75 : 0.45;
+  s.vy = Math.max(v * 0.35, v + dragY);
+  s.y = Math.min(s.length, s.y + s.vy * DT);
+
+  if (touch) s.focus -= R.drain * DT;
+  if (push) s.focus = Math.max(Math.min(s.focus, R.kFloor), s.focus - R.kCost * DT);
+  else if (!touch && s.onPath && !(b.on && b.wave)) s.focus += R.refill * DT;
+  s.focus = clamp(s.focus, 0, R.focus);
+
+  for (let n = s.jar.length - 1; n >= 0; n--) {
+    s.jar[n].left -= DT;
+    if (s.jar[n].left <= 0) openJar(s, n);
+  }
+  for (const i of s.ideas) if (live(i) && i.y < s.y - 260) i.state = 'gone';
+
+  if (s.focus <= 0 && touch) { s.over = 'switched'; s.by = touch; s.events.push({ type: 'lose' }); }
+  else if (s.y >= s.length && Math.abs(s.x - R.centre) < 40) {
+    s.over = 'won';
+    s.score += R.win + Math.floor(s.total - s.time) * R.perSecond;
+    s.settle();
+    s.events.push({ type: 'win' });
+  } else if (s.time >= s.total) {
+    s.over = 'sunset';
+    s.by = s.ideas.filter((i) => i.touchMs > 300).sort((a, c) => c.touchMs - a.touchMs)[0] || null;
+    s.events.push({ type: 'lose' });
+  }
+}
+
+function history(s) {
+  const row = (i) => ({ name: i.name, theme: i.theme, move: i.move });
+  const main = s.ideas.filter((i) => !i.child);
+  const caught = s.ideas.filter((i) => i.touchMs > 150).sort((a, b) => b.touchMs - a.touchMs);
+  return {
+    caught: caught.slice(0, 8).map((i) => ({ ...row(i), ms: Math.round(i.touchMs) })),
+    parked: main.filter((i) => i.state === 'parked').slice(0, 8).map(row),
+    ignored: main.filter((i) => i.state !== 'parked' && i.seen && i.touchMs <= 150).slice(0, 8).map(row),
+    lost: s.over !== 'won',
+  };
+}
