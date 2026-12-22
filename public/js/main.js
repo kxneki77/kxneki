@@ -389,11 +389,11 @@ function monthCard() {
 }
 
 function readBlock() {
-  return el('p', 'read', el('small', '', 'What the cat learned'), el('span', '', 'The cat is thinking about you…'));
+  return el('p', 'read', el('small', '', 'One moment'), el('span', '', 'The cat is thinking about you…'));
 }
 function showRead(set) {
   const box = document.querySelector('.read span:last-child');
-  if (box) box.textContent = set.read;
+  if (box) { box.textContent = set.read; box.previousSibling.textContent = readByAI(set) ? 'What the cat learned' : 'What happened'; }
   const b = document.querySelector('.card .big');
   if (b) b.textContent = `Walk day ${G.day + 1}: ${PLACES[set.place][0].toLowerCase()}`;
 }
