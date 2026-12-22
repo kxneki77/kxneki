@@ -4,7 +4,7 @@
 // It saves after every set, skips what it already has, and keeps only sets that live AI made.
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { findProblems, MONTH_TASK, placeFor, repairSet, unfit } from '../lib/validate.js';
+import { findProblems, MONTH_TASK, neutral, placeFor, repairSet, unfit } from '../lib/validate.js';
 import { setKey, TASKS } from '../lib/library.js';
 import { plainRead } from '../lib/prompt.js';
 
@@ -25,6 +25,14 @@ try { library = JSON.parse(readFileSync(LIBRARY, 'utf8')); } catch (error) {
   library = { sets: {} };
 }
 const { sets } = library;
+// The same grammar repair that live sets get.
+for (const [key, set] of Object.entries(sets)) {
+  const task = key.split(':')[1];
+  set.read = neutral(set.read, task);
+  for (const i of set.ideas) { const around = `${i.name} ${i.pitch}`; i.name = neutral(i.name, task, around); i.pitch = neutral(i.pitch, task, around); }
+  for (const field of ['name', 'pitch']) set.boss[field] = neutral(set.boss[field], task);
+  set.boss.lines = set.boss.lines.map((l) => neutral(l, task));
+}
 for (const [key, set] of Object.entries(sets)) {
   const problems = [...findProblems(set), ...set.ideas.flatMap((i) => unfit(`${i.name}. ${i.pitch}`, key) ?? [])];
   if (problems.length) { console.log(`dropped ${key}: ${problems.join(', ')}`); delete sets[key]; }

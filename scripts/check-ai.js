@@ -5,7 +5,7 @@ import { buildMessages, learn } from '../lib/prompt.js';
 import { calmSet, quickCheck } from '../lib/safety.js';
 import { istDate, makeDay, makeToday, secondsToMidnight } from '../lib/day.js';
 import { doorFor, normalTask, savedSet, TASKS } from '../lib/library.js';
-import { cleanText, doorFromTask, findProblems, fit, MOVES, parseJson, readRequest, unfit, repairSet, SHAPES, THEMES } from '../lib/validate.js';
+import { cleanText, doorFromTask, findProblems, fit, MOVES, parseJson, readRequest, neutral, unfit, repairSet, SHAPES, THEMES } from '../lib/validate.js';
 
 const awake = setInterval(() => {}, 1000); // Abort timers alone do not keep Node running.
 let failed = 0, passed = 0;
@@ -104,6 +104,17 @@ await test('the cat is no advert, and no scene comes twice in a row', () => {
 await test('a live set always has a verdict of its own', async () => {
   const stuck = await makeDay(ask(), { cache: memory(), visitor: 'v1', ask: asker(async (url) => answer(url, reply({ read: 'Nice orbit.' }))) });
   assert.equal(stuck.set.source, 'saved');
+});
+await test('nobody gets a guessed gender, and nothing trails off', () => {
+  const same = [['Find his secretary', 'Find their secretary'], ['Must confirm he is reachable', 'Must confirm they are reachable'], ["She'll ask. He's busy.", "They'll ask. They're busy."],
+    ['The dog said he is in', 'The dog said he is in'], ['So dated. Machines...', 'So dated.'], ['There is the sheet', 'There is the sheet'], ['Ask her nicely', 'Ask them nicely'], ['Fix her chair for her', 'Fix their chair for them']];
+  for (const [a, b] of same) assert.equal(neutral(a), b);
+  assert.equal(neutral('She will ask', 'call my mum'), 'She will ask');
+  const raw = reply({ read: 'You asked his secretary.' });
+  raw.ideas[0].name = 'Ask the shop about'; raw.ideas[1].pitch = 'He knows a guy'; raw.ideas[3].pitch = 'One more...'; raw.boss.lines = ['She knows you are here', 'The chair is warm...', 'Sit. Their office is shut.'];
+  const { set, good } = repairSet(raw, { task: 'email my professor' }); valid(set);
+  assert.equal(good, 4); assert.equal(set.read, 'You asked their secretary.'); assert.equal(set.boss.lines[0], 'Sit. Their office is shut.');
+  assert.ok(!/\b(he|she|his|her)\b|\.\.\.|shop about/i.test(JSON.stringify(set)));
 });
 await test('the useful idea is written apart and hides among the detours', async () => {
   const raw = reply(); raw.help = { ...raw.ideas[0], name: 'Write one line', pitch: 'Then press send.' };

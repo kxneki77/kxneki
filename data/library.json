@@ -58,7 +58,7 @@
     },
     {
      "name": "Ask roommate about dentist",
-     "pitch": "He might share his discount code",
+     "pitch": "They might share their discount code",
      "theme": "people",
      "move": "chase",
      "pull": 1,
@@ -1609,7 +1609,7 @@
     },
     {
      "name": "Ask landlord about rent",
-     "pitch": "He will talk for an hour. Probably.",
+     "pitch": "They will talk for an hour. Probably.",
      "theme": "people",
      "move": "chase",
      "pull": 4,
@@ -2090,7 +2090,7 @@
    ],
    "boss": {
     "name": "Invent new robots",
-    "pitch": "This chat bubble is so dated. Machines...",
+    "pitch": "This chat bubble is so dated.",
     "lines": [
      "Sit. The customer is rude.",
      "My box is full. Yours is empty.",
@@ -2332,7 +2332,7 @@
     },
     {
      "name": "Check office hours",
-     "pitch": "Must confirm he is reachable first.",
+     "pitch": "Must confirm they are reachable first.",
      "theme": "comfort",
      "move": "orbit",
      "pull": 2,
@@ -2343,7 +2343,7 @@
      "side": "right"
     },
     {
-     "name": "Learn his title",
+     "name": "Learn their title",
      "pitch": "Dr. vs Prof. is a life-or-death thing.",
      "theme": "comfort",
      "move": "orbit",
