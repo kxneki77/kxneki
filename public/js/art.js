@@ -25,7 +25,7 @@ export const PAL = {
   pink: '#e8877a', green: '#5f8f2f', orange: '#e57420', grey: '#a79f92', greyDark: '#6b645c', gold: '#f7bd22',
   places: {
     //        paper: the coloured stock   tone: rays   mid/dark: scenery inks   path: the road   edge: accent ink
-    lane:   { paper: '#eeb13a', tone: '#f4c25c', mid: '#cf8f22', dark: '#1d5c52', path: '#f8dc97', edge: '#d43a26', sky: '#f8dc97', sun: '#d43a26', key: '#241715' },
+    lane:   { paper: '#f1dba3', tone: '#f1dba3', mid: '#e8a823', dark: '#1b2638', path: '#e8a823', edge: '#cf3b22', sky: '#f1dba3', sun: '#cf3b22', key: '#1b2638' },
     market: { paper: '#e58a70', tone: '#ec9c81', mid: '#c4634c', dark: '#1f4f6b', path: '#f9d9a4', edge: '#1f4f6b', sky: '#f6c04a', sun: '#c9301f', key: '#241715' },
     rain:   { paper: '#86b3a6', tone: '#96c0b2', mid: '#5f9187', dark: '#1f3f66', path: '#d9e2c2', edge: '#1f3f66', sky: '#c3d5bd', sun: '#d43a26', key: '#16233a' },
     night:  { paper: '#27345c', tone: '#2f3d69', mid: '#1b2546', dark: '#7f6a3c', path: '#8c8568', edge: '#c9922b', sky: '#1b2546', sun: '#ecc35c', key: '#0f1428' },
@@ -121,15 +121,17 @@ function silhouette(g, path, key = PAL.key, lw = 5, halo = 3.4) {
   line(g, key, path, lw); g.fillStyle = PAL.light; g.fill(path);
 }
 
+let PANELS = null, laneKey = '';
 let S = 2, CACHE = new Map(), LABELS = new Map(), TAGS = new Map();
-function clearCaches() { CACHE.clear(); LABELS.clear(); TAGS.clear(); worldKey = -1; }
+function clearCaches() { laneKey = ''; if (PANELS) PANELS.clear(); CACHE.clear(); LABELS.clear(); TAGS.clear(); worldKey = -1; }
 function build(w, h, ax, ay, scale, draw) {
   const c = newCanvas(w * scale, h * scale), g = c.getContext('2d');
   g.setTransform(scale, 0, 0, scale, ax * scale, ay * scale); draw(g);
   return { c, w, h, ax, ay };
 }
 function put(ctx, s, x, y, sc = 1) { ctx.drawImage(s.c, x - s.ax * sc, y - s.ay * sc, s.w * sc, s.h * sc); }
-function sprite(id, w, h, ax, ay, draw) { let s = CACHE.get(id); if (!s) { s = build(w, h, ax, ay, S, draw); CACHE.set(id, s); } return s; }
+let INKS = 0;
+function sprite(id, w, h, ax, ay, draw) { if (INKS) id = id + 'i' + INKS; let s = CACHE.get(id); if (!s) { s = build(w, h, ax, ay, S, draw); CACHE.set(id, s); } return s; }
 
 let VW = 400, place = 0, light = 1, P = PAL.places.lane;
 
@@ -255,6 +257,7 @@ export function drawWorld(ctx, o) {
   setPlace(o.place); light = clamp(o.light ?? 1, 0, 1);
   const want = clamp(ctx.canvas.width / w, 0.5, 4); VW = w;
   if (Math.abs(want - S) > 0.002) { S = want; clearCaches(); }
+  if (LBL[place]) { laneWorld(ctx, w, h, camY, light, pathX, pathHalf); return; }
   const key = place + Math.round(w * 2) * 8 + Math.round(h * 2) * 65536 + pathX * 1e10;
   if (key !== worldKey) { worldKey = key; buildWorld(w, h, pathX); roadHalf = -1; }
   if (roadHalf !== pathHalf) buildRoad(pathHalf);
@@ -311,7 +314,8 @@ function walkerSprite() { // seen from behind: straw hat, red coat, bundle on th
     ink(g, PAL.yellow, hat, 1.2, 1); line(g, PAL.key, hat, 2.2); line(g, PAL.key, svg('M0 -51L-12 -33M0 -51L-4 -30M1 -51L5 -30M1 -51L13 -33'), 1.5);
   });
 }
-export function drawWalker(ctx, { x, y, t = 0, pushing, heldBy, focus = 100 }) {
+export function drawWalker(ctx, { x, y, t = 0, pushing, heldBy, focus = 100, scale = 1 }) {
+  if (LBL[place]) { labelWalker(ctx, x, y, t, pushing, heldBy, focus, scale); return; }
   const dt = clamp(t - wLast, 0, 0.05); wLast = t;
   wPush += ((pushing ? 1 : 0) - wPush) * Math.min(1, dt * 12);
   wPhase += dt * lerp(9, 17, wPush);
@@ -362,7 +366,8 @@ function ideaSprite(si, ti, mode) { // mode 0 fresh, 1 cold, 2 gold, 3 fresh wit
 }
 function raysSprite() { return sprite(1510, 140, 140, 70, 70, (g) => { const p = new Path2D(); for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU, d = 0.13; p.addPath(cut(Math.cos(a) * 24, Math.sin(a) * 24, Math.cos(a - d) * 62, Math.sin(a - d) * 62, Math.cos(a + d) * (i % 2 ? 62 : 54), Math.sin(a + d) * 60)); } line(g, PAL.key, p, 4); ink(g, PAL.gold, p); }); }
 
-export function drawIdea(ctx, { x, y, t = 0, shape, size = 2, theme, move, pull = 3, state = 'live', alpha = 1, name }) {
+export function drawIdea(ctx, { x, y, t = 0, shape, size = 2, theme, move, pull = 3, state = 'live', alpha = 1, name, scale = 1 }) {
+  if (LBL[place]) { if (alpha > 0) labelIdea(ctx, x, y, t, shape, size, theme, move, pull, state === 'touch' || state === 'touching' ? 'caught' : state === 'parking' ? 'parked' : state, alpha, scale); return; }
   let si = SHAPES.indexOf(shape), ti = THEMES.indexOf(theme); if (si < 0) si = 0; if (ti < 0) ti = 4;
   if (!(alpha > 0)) return;
   const cold = state === 'cold', gold = state === 'gold', parked = state === 'parked' || state === 'parking', touch = state === 'caught' || state === 'touch' || state === 'touching';
@@ -436,7 +441,8 @@ const catBody = () => catPart(0, 164, 120, 92, 106, CAT.body), catHead = (o) => 
 const REST = 0.3; // how far out the arm leans when held high
 
 // paw: 0 = held high, 1 = pulled fully down (the pull lands at 1). waving = true from the start of the swing.
-export function drawCat(ctx, { x, y, t = 0, paw = 0, waving, scale = 1 }) {
+export function drawCat(ctx, o) { onLabel(() => paintCat(ctx, o)); }
+function paintCat(ctx, { x, y, t = 0, paw = 0, waving, scale = 1 }) {
   const m = calm(), p = clamp(paw, 0, 1), br = Math.sin(t * 2.2) * 0.012 * m;
   ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
   if (waving) { // printed rays: the warning, seen before the pull lands
@@ -502,7 +508,8 @@ let jarFs = 0, jarFont = '';
 // ---------- hits ----------
 // kind: caught, park, cold, gold, wave, push, win, lose, hit. age in seconds, gone after about 0.6
 function splat(id, col) { return sprite(id, 120, 120, 60, 60, (g) => { const r = rng(id), p = [], n = 15; for (let i = 0; i < n * 2; i++) { const a = (i / (n * 2)) * TAU, q = i % 2 ? 20 + r() * 6 : 32 + r() * 20; p.push(Math.cos(a) * q, Math.sin(a) * q); } const a = cut(...p), d = new Path2D(); for (let i = 0; i < 9; i++) { const q = r() * TAU, e = 44 + r() * 11; d.addPath(blob(Math.cos(q) * e, Math.sin(q) * e, 2 + r() * 3, 2 + r() * 2, i)); } line(g, PAL.key, a, 3.4); ink(g, col, join(a, d)); }); }
-export function drawFx(ctx, { kind, x, y, age = 0 }) {
+export function drawFx(ctx, o) { onLabel(() => paintFx(ctx, o)); }
+function paintFx(ctx, { kind, x, y, age = 0 }) {
   const D = kind === 'win' || kind === 'gold' ? 0.9 : 0.55, k = age / D; if (k < 0 || k >= 1) return;
   const e = 1 - (1 - k) * (1 - k) * (1 - k), m = RM.matches ? 0.6 : 1, pa = ctx.globalAlpha; ctx.globalAlpha = pa * (k > 0.6 ? (1 - k) / 0.4 : 1);
   if (kind === 'gold' || kind === 'win') { ctx.save(); ctx.translate(x, y); ctx.rotate(e * 0.6 * m); put(ctx, raysSprite(), 0, 0, (0.4 + e * (kind === 'win' ? 1.5 : 0.9)) * m); ctx.restore(); } else if (kind === 'wave' || kind === 'push') {
@@ -558,4 +565,206 @@ function paintLabel(g, w, h, title, big, small, Q, pl) {
     if (ls.length) { const a = cut(tx - tw / 2, y + 2 * u, tx + tw / 2, y + 1.4 * u, tx + tw / 2 - u, y + foot + 3 * u, tx - tw / 2 + u, y + foot + 2.4 * u); line(g, Q.key, a, 2.4 * u); g.fillStyle = pale; g.fill(a); g.font = `${ss}px ${FF}`; g.fillStyle = Q.key; g.textAlign = 'center'; ls.forEach((l, i) => g.fillText(l, tx, y + 3.4 * u + lh * (i + 0.86))); }
   }
   border(g, w, h, B, Q); [P, place] = hold;
+}
+
+// ====================================================================================================
+// The label: every screen is one printed matchbox label. Three flat inks on coloured stock, one big subject.
+// Prints by Utagawa Hiroshige from The Met's public-domain collection, see public/img/CREDITS.md.
+// ====================================================================================================
+const LBL = [ // paper, red, gold, key: one set per place
+  { paper: '#f1dba3', red: '#cf3b22', gold: '#e8a823', key: '#1b2638', img: 'lane', hz: 0.4, focus: 0.66 },
+];
+function onLabel(fn, i = place) { // swap the house colours for the label's own inks while fn draws
+  const L = LBL[i]; if (!L || INKS) return fn(); const was = {}, now = { key: L.key, light: L.paper, red: L.red, yellow: L.gold, gold: L.gold, orange: L.gold, teal: L.red, pink: L.red, blue: L.key };
+  for (const k in now) { was[k] = PAL[k]; PAL[k] = now[k]; } INKS = i + 1; try { fn(); } finally { INKS = 0; Object.assign(PAL, was); }
+}
+const lbl = (p) => LBL[typeof p === 'number' ? p : PLACES.indexOf(p)] || LBL[0];
+const IMGS = new Map();
+function print(name) { // starts loading on first use; null until it is there
+  let q = IMGS.get(name);
+  if (!q && HAS_DOM) { q = { img: new Image(), ok: false }; IMGS.set(name, q); q.img.onload = () => { q.ok = true; worldKey = -1; PANELS.clear(); }; q.img.src = new URL(`../img/${name}.png`, import.meta.url); }
+  return q && q.ok ? q.img : null;
+}
+export const printsReady = () => Promise.all(LBL.map((l) => { print(l.img); const q = IMGS.get(l.img); return q.ok ? 0 : new Promise((r) => { q.img.addEventListener('load', r); q.img.addEventListener('error', r); }); }));
+PANELS = new Map();
+function panelArt(id, w, h, sc, draw) { const k = id + '|' + w + '|' + h + '|' + sc; let s = PANELS.get(k); if (!s) { if (PANELS.size > 40) PANELS.clear(); s = build(w, h, 0, 0, sc, draw); PANELS.set(k, s); } return s; }
+function dprOf(c) { return clamp(c.getTransform().a, 0.5, 4); }
+// a plate with the corners bitten in, like the border of a Hiroshige print
+function notched(x, y, w, h, r) { const o = new Path2D(); o.moveTo(x + r, y); o.lineTo(x + w - r, y); o.arc(x + w, y, r, Math.PI, Math.PI / 2, true); o.lineTo(x + w, y + h - r); o.arc(x + w, y + h, r, -Math.PI / 2, Math.PI, true); o.lineTo(x + r, y + h); o.arc(x, y + h, r, 0, -Math.PI / 2, true); o.lineTo(x, y + r); o.arc(x, y, r, Math.PI / 2, 0, true); o.closePath(); return o; }
+function letters(g, text, x, y, fs, col, under, slip = 0.045) { g.font = `${fs}px ${FF}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; if (under) { g.fillStyle = under; g.fillText(text, x + fs * slip, y + fs * slip); } g.fillStyle = col; g.fillText(text, x, y); }
+
+// ---------- lane: Mount Fuji fills the top, the road runs up into it ----------
+let lane = null;
+function buildLane(w, h, px, half) {
+  const L = LBL[0], hz = Math.round(h * L.hz), wy = h * (w > h ? 0.77 : 0.68), r = rng(5), img = print(L.img);
+  // half the width of the road at a height on screen: exact from the walker down, narrowing above
+  const wide = (y) => { const k = (wy - y) / (wy - hz); return half * (k > 0 ? 1 - 0.74 * Math.min(k, 1) : 1 - 0.74 * k * (1 + k * 0.35)); };
+  const bend = (y) => { const k = clamp((wy - y) / (wy - hz), 0, 1); return Math.sin(k * Math.PI) * k * half * 0.13; };
+  const edge = (s) => { const p = []; for (let y = hz - 1; y <= h + 6; y += 5) p.push(px + bend(y) + s * wide(y) + Math.sin(y * 0.21) * 0.7 + Math.sin(y * 0.077 + s) * 1.1, y); return p; };
+  const a = edge(-1), b = edge(1), road = [...a]; for (let i = b.length - 2; i >= 0; i -= 2) road.push(b[i], b[i + 1]);
+  const roadPath = cut(...road);
+  const T = 360; // one repeat of the moving ground
+  const field = build(w, T, 0, 0, S, (g) => { // stubble rows, like the paddies in the print
+    g.fillStyle = L.key;
+    for (let row = 0; row < T / 18; row++) { const y = row * 18 + 9; let x = -10 + r() * 20; while (x < w + 10) { const run = 26 + r() * 90; for (let q = 0; q < run && x < w + 10; q += 4.2) { const l = 4 + r() * 6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 1.7, y); g.lineTo(x + 1.2 + (r() - 0.5) * 3, y - l); g.closePath(); g.fill(); x += 3 + r() * 3.4; } x += 14 + r() * r() * 170; } }
+    const band = new Path2D(); band.rect(0, 0, w, T); // two dark dykes across the field
+    for (const y0 of [70, 250]) { const p = []; for (let x = -10; x <= w + 10; x += 14) p.push(x, y0 + Math.sin(x * 0.03 + y0) * 3); for (let x = w + 10; x >= -10; x -= 14) p.push(x, y0 + 13 + Math.sin(x * 0.024) * 4); mesh(g, L.key, cut(...p), 0, y0 - 14, 0, y0 + 12, 1.7, 3.6); }
+  });
+  const dirt = build(w, T, 0, 0, S, (g) => { // trodden earth: dashes of the key plate, and red dots
+    for (let i = 0; i < 46; i++) { const x = px + (r() * 2 - 1) * half * 0.94, y = 6 + r() * (T - 12), l = 4 + r() * 13; g.fillStyle = i % 5 === 0 ? L.red : L.key; g.beginPath(); g.moveTo(x - l, y); g.quadraticCurveTo(x, y - 1.6 - r() * 1.4, x + l, y + 0.5); g.quadraticCurveTo(x, y + 1.2, x - l, y); g.fill(); }
+  });
+  const top = build(w, hz + 24, 0, 0, S, (g) => {
+    g.fillStyle = L.paper; g.fillRect(0, 0, w, hz);
+    if (img) { const k = Math.max(w / img.width, hz / img.height), iw = img.width * k, ih = img.height * k; g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, img.width, img.height - 7, clamp(w / 2 - iw * L.focus, w - iw, 0), hz - ih, iw, ih); }
+    const q = rng(77), p = [-4, hz + 3.5]; for (let x = -4; x <= w + 6; x += 3 + q() * 5) p.push(x, hz - 2.5 - q() * 2.6 - Math.max(0, Math.sin(x * 0.045 + 1)) * 3.4); p.push(w + 6, hz + 3); for (let x = w; x > 0; x -= 24) p.push(x, hz + 1.6 + q() * 1.8); g.fillStyle = L.key; g.fill(cut(...p));
+  });
+  const tufts = []; for (let i = 0; i < 4; i++) tufts.push(build(56, 40, 28, 33, S, (g) => { const q = rng(i + 31); for (let n = 0; n < 9; n++) { const k = (n - 4) / 4, x = k * 8 + q() * 2, y = 3.5 - k * k * 3, l = (1 - k * k * 0.5) * (17 + q() * 11), d = k * 13 + q() * 5 - 2; const o = new Path2D(); o.moveTo(x, y); o.quadraticCurveTo(x + d * 0.1 - 2.6, y - l * 0.55, x + d, y - l); o.quadraticCurveTo(x + d * 0.35 + 2.6, y - l * 0.5, x, y); g.fillStyle = n % 4 === 2 ? L.red : L.key; g.fill(o); } }));
+  lane = { L, hz, wide, bend, roadPath, T, field, dirt, top, tufts, w, h };
+}
+function laneWorld(ctx, w, h, camY, light, px, half) {
+  const key = w + '|' + h + '|' + px + '|' + half + '|' + S + '|' + !!print('lane');
+  if (key !== laneKey || !lane) { laneKey = key; buildLane(w, h, px, half); }
+  const { L, hz, T } = lane, off = ((camY % T) + T) % T;
+  ctx.fillStyle = L.paper; ctx.fillRect(0, 0, w, h);
+  for (let y = h + off - T; y > hz - T; y -= T) put(ctx, lane.field, 0, snap(y));
+  ctx.save(); ctx.fillStyle = L.gold; ctx.translate(1.2, 0.8); ctx.fill(lane.roadPath); ctx.translate(-1.2, -0.8); ctx.clip(lane.roadPath);
+  for (let y = h + off - T; y > hz - T; y -= T) put(ctx, lane.dirt, 0, snap(y));
+  ctx.restore(); ctx.strokeStyle = L.key; ctx.lineWidth = 2.2; ctx.stroke(lane.roadPath);
+  const D = 21; for (let i = Math.ceil((camY + h) / D); i >= Math.floor(camY / D) - 1; i--) for (let s = -1; s < 2; s += 2) { // the verge
+    const q = hash(i, s, 4); if (q < 0.42) continue; const y = h - (i * D - camY); if (y < hz + 6) continue; const k = 0.45 + 0.75 * clamp((y - hz) / (h * 0.3), 0, 1);
+    put(ctx, lane.tufts[(q * 97 | 0) % 4], px + lane.bend(y) + s * (lane.wide(y) + 5 * k + (q - 0.3) * 20 * k), y, k * (0.62 + q * 0.5));
+  }
+  put(ctx, lane.top, 0, 0);
+  if (light < 0.98) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = TINTS[0][Math.round(light * 64)]; ctx.fillRect(0, 0, w, h); ctx.globalCompositeOperation = 'source-over'; }
+}
+
+// ---------- frame and panels, in screen pixels ----------
+export function drawFrame(c, { w, h, play, left, right, top, place: pl }) {
+  const L = lbl(pl), sc = dprOf(c), id = `frame${PLACES.indexOf(pl)}${play.x},${play.y},${play.w},${play.h}`;
+  const s = panelArt(id, w, h, sc, (g) => {
+    const m = Math.max(3, Math.min(w, h) * 0.0065), side = left || right, r = Math.max(8, Math.min(w, h) * 0.02), gap = side ? m * 0.9 : m * 0.6;
+    const hole = side ? notched(play.x + gap, play.y, play.w - gap * 2, play.h, r) : notched(play.x, play.y + gap, play.w, play.h - gap, r), o = new Path2D(); o.rect(0, 0, w, h); o.addPath(hole);
+    g.fillStyle = L.key; g.fill(o, 'evenodd'); line(g, L.key, hole, m * 1.6); line(g, L.paper, notched(m, m, w - m * 2, h - m * 2, m * 3), m * 0.5);
+    if (left) ink(g, L.red, notched(left.x, left.y, left.w - gap, left.h, r), 0, 0, 0.8); if (right) ink(g, L.red, notched(right.x + gap, right.y, right.w - gap, right.h, r), 0, 0, 0.8); if (top) ink(g, L.red, notched(top.x, top.y, top.w, top.h - gap, r), 0, 0, 0.8);
+  });
+  put(c, s, 0, 0);
+}
+// the clock: a red sun going down behind the sea
+function sunWindow(c, L, x, y, w, h, light, sc) {
+  const back = panelArt('sunback', w, h, sc, (g) => { const o = notched(0, 0, w, h, Math.min(9, h * 0.12)); g.fillStyle = L.paper; g.fill(o); mesh(g, L.gold, o, 0, h * 0.95, 0, h * 0.1, h * 0.012 + 1, 4.6); });
+  const sea = panelArt('sea', w, h, sc, (g) => {
+    const o = notched(0, 0, w, h, Math.min(9, h * 0.12)); g.clip(o); const y0 = h * 0.72, R = Math.max(8, w * 0.095); g.fillStyle = L.key; g.fillRect(0, y0, w, h);
+    for (let row = 0, q = y0; q < h + R; row++, q += R * 0.52) for (let a = (row % 2) * R - R; a < w + R; a += R * 2) { for (let n = 0; n < 3; n++) { g.beginPath(); g.arc(a, q + R * 0.3, R * (1 - n * 0.31), Math.PI, 0); g.fillStyle = n === 1 ? L.paper : L.key; g.fill(); if (!n) { g.strokeStyle = L.paper; g.lineWidth = Math.max(1, R * 0.09); g.stroke(); } } }
+  });
+  put(c, back, x, y); const R = Math.min(w * 0.34, h * 0.27), sy = y + lerp(h * 0.72 + R * 0.96, R + h * 0.08, light);
+  c.save(); c.beginPath(); c.rect(x, y, w, h * 0.75); c.clip(); c.fillStyle = L.red; c.beginPath(); c.arc(x + w / 2, sy, R, 0, TAU); c.fill(); c.restore();
+  put(c, sea, x, y);
+}
+// focus is a match: it burns down as you lose it
+function match(c, L, x, y, len, thick, k, t, upright) {
+  c.save(); c.translate(x, y); if (upright) c.rotate(-Math.PI / 2); k = clamp(k, 0, 1); const at = thick * 1.5 + (len - thick * 1.5) * k;
+  c.fillStyle = L.key; c.beginPath(); c.moveTo(at - 2, -thick * 0.3); c.lineTo(len * 0.985, -thick * 0.16); c.lineTo(len, thick * 0.2); c.lineTo(at - 2, thick * 0.32); c.fill();
+  c.fillStyle = L.paper; c.beginPath(); c.moveTo(0, -thick * 0.5); c.lineTo(at, -thick * 0.44); c.lineTo(at, thick * 0.46); c.lineTo(0, thick * 0.5); c.fill();
+  c.fillStyle = L.key; c.fillRect(0, thick * 0.2, at, Math.max(1, thick * 0.12));
+  const f = 1 + Math.sin(t * 11) * 0.08 * calm(), q = thick * (1.12 - (k < 0.3 ? Math.abs(Math.sin(t * 9)) * 0.5 * calm() : 0)) * f; c.translate(at, 0); if (upright) c.rotate(Math.PI / 2);
+  c.fillStyle = L.key; c.beginPath(); c.moveTo(-q * 0.95, 0); c.quadraticCurveTo(-q * 1.1, q * 0.9, 0, q * 1.0); c.quadraticCurveTo(q * 1.1, q * 0.9, q * 0.95, 0); c.quadraticCurveTo(q * 0.7, -q * 1.1, q * 0.1, -q * 2.35); c.quadraticCurveTo(-q * 0.1, -q * 1.2, -q * 0.95, 0); c.fill();
+  c.fillStyle = L.gold; c.beginPath(); c.moveTo(-q * 0.66, 0.1 * q); c.quadraticCurveTo(-q * 0.7, q * 0.7, 0, q * 0.76); c.quadraticCurveTo(q * 0.72, q * 0.7, q * 0.64, 0); c.quadraticCurveTo(q * 0.4, -q * 0.8, q * 0.1, -q * 1.6); c.quadraticCurveTo(-q * 0.1, -q * 0.8, -q * 0.66, 0.1 * q); c.fill();
+  c.fillStyle = L.paper; c.beginPath(); c.ellipse(0, q * 0.3, q * 0.28, q * 0.36, 0, 0, TAU); c.fill(); c.restore();
+}
+const DAYS = Array.from({ length: 200 }, (_, i) => String(i));
+function slotArt(c, L, q, x, y, w, h, t, sc) { // one compartment of the drawer
+  if (!q) return;
+  const n = clamp(Math.ceil(q.days ?? 14), 0, 14), side = Math.min(w * 0.5, h * 0.9), row = w > h * 1.2, ix = row ? x + w * 0.31 : x + w * 0.5, iy = row ? y + h * 0.5 : y + h * 0.4;
+  drawObject(c, q.shape, q.theme, ix, iy, (row ? side : Math.min(w * 0.94, h * 0.66)) / 72, L, q.state);
+  const fs = (row ? h * 0.5 : h * 0.3) * (n > 9 ? 0.74 : 1); c.font = panelFont(fs); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = L.key; c.fillText(DAYS[n], row ? x + w * 0.78 : x + w * 0.5, row ? y + h * 0.68 : y + h * 0.97);
+}
+const FONTS = new Map(); function panelFont(fs) { fs = Math.round(fs); let f = FONTS.get(fs); if (!f) FONTS.set(fs, (f = `${fs}px ${FF}`)); return f; }
+export function drawPanel(c, { side, x, y, w, h, place: pl = 'lane', day = 1, light = 1, secondsLeft = 0, focus = 100, score = 0, jar, drawerOpen = 1, t = 0 }) {
+  const L = lbl(pl), sc = dprOf(c), secs = DAYS[clamp(Math.ceil(secondsLeft), 0, 199)], D = DAYS[clamp(day | 0, 0, 199)], open = clamp(+drawerOpen || 0, 0, 1);
+  if (side === 'left') {
+    const u = w / 100, art = panelArt('dayL' + D + pl, w, h, sc, (g) => { letters(g, 'DAY', w / 2, 30 * u, 23 * u, L.paper); const f = D.length > 1 ? 74 * u : 104 * u; letters(g, D, w / 2 - 2 * u, 34 * u + f * 0.82, f, L.paper, L.key, 0.06); });
+    put(c, art, x, y); const wy = y + 136 * u, wh = Math.min(h - 136 * u - 52 * u, 170 * u); sunWindow(c, L, x + 10 * u, wy, w - 20 * u, wh, light, sc);
+    c.font = panelFont(34 * u); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = L.paper; c.fillText(secs, x + w / 2, wy + wh + 33 * u); c.font = panelFont(9 * u); c.fillText('till sunset', x + w / 2, wy + wh + 44 * u);
+  } else if (side === 'right') {
+    const u = w / 100, bx = x + 9 * u, bw = 82 * u, sleeve = 74 * u, by = y + 12 * u, slot = 47 * u, tray = slot * 3 + 7 * u, ty = by + sleeve - 10 * u - (1 - open) * 8 * u;
+    const trayArt = panelArt('tray' + pl, bw, tray + 4 * u, sc, (g) => { const o = cut(3 * u, 0, bw - 3 * u, 0, bw - 3.6 * u, tray + 2 * u, 3.6 * u, tray + 3 * u); g.fillStyle = L.key; g.fill(o); for (let i = 0; i < 3; i++) { const q = cut(6 * u, 8 * u + i * slot, bw - 6 * u, 8 * u + i * slot, bw - 6.6 * u, 5 * u + (i + 1) * slot, 6.6 * u, 5 * u + (i + 1) * slot); ink(g, L.paper, q, 0, 0, 0.8); mesh(g, L.gold, q, 0, 14 * u + i * slot, 0, (i + 1) * slot + 8 * u, 1.7, 4.4); } });
+    c.save(); c.beginPath(); c.rect(x, by + sleeve * 0.5, w, h); c.clip(); put(c, trayArt, bx, ty); for (let i = 0; i < 3; i++) slotArt(c, L, jar && jar[i], bx + 6 * u, ty + 8 * u + i * slot, bw - 12 * u, slot - 3 * u, t, sc); c.restore();
+    const box = panelArt('sleeve' + pl, w, sleeve + 6 * u, sc, (g) => { const o = cut(5 * u, 0, w - 5 * u, 1 * u, w - 6 * u, sleeve, 6 * u, sleeve - 1 * u); g.fillStyle = L.key; g.fill(o); const i = notched(9 * u, 4 * u, w - 18 * u, sleeve - 8 * u, 5 * u); ink(g, L.gold, i, 0, 0, 0.8); letters(g, 'PARK IT', w / 2, 23 * u, 15 * u, L.key); g.fillStyle = L.red; g.beginPath(); g.arc(w / 2, 48 * u, 18 * u, 0, TAU); g.fill(); g.save(); g.beginPath(); g.rect(9 * u, 26 * u, w - 18 * u, sleeve - 30 * u); g.clip(); g.translate(w / 2 - 1 * u, sleeve + 13 * u); g.scale(0.34 * u, 0.34 * u); onLabel(() => wholeCat(g, false), LBL.indexOf(L)); g.restore(); });
+    put(c, box, x, by);
+    const end = y + h, fy = ty + tray + 6 * u; if (end - fy > 50 * u) { c.fillStyle = L.paper; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; if (end - fy > 68 * u) { c.font = panelFont(12 * u); c.fillText('Focus', x + w / 2, end - 59 * u); } match(c, L, x + 10 * u, end - 35 * u, 78 * u, 8 * u, focus / 100, t, false); c.fillStyle = L.paper; c.font = panelFont(17 * u); c.textAlign = 'center'; c.fillText(String(Math.round(score)), x + w / 2, end - 8 * u); }
+  } else { // the phone strip
+    const a = h * 0.92, g0 = h * 0.08, bw = w - a * 1.62 - g0 * 4, art = panelArt('dayT' + D + pl, a, h, sc, (g) => { letters(g, 'DAY', a * 0.42, h * 0.25, h * 0.17, L.paper); letters(g, D, a * 0.41, h * 0.88, D.length > 1 ? h * 0.48 : h * 0.72, L.paper, L.key, 0.06); });
+    put(c, art, x, y); sunWindow(c, L, x + a * 0.84, y + g0, a * 0.7, h * 0.84, light, sc);
+    const bx = x + a * 1.62 + g0, bh = h * 0.56, sw = bw / 3; const trayT = panelArt('trayT' + pl, bw, bh, sc, (g) => { g.fillStyle = L.key; g.fill(cut(0, 0, bw, 1, bw - 1, bh, 1, bh - 1)); for (let i = 0; i < 3; i++) ink(g, L.paper, cut(3 + i * sw, 3.5, (i + 1) * sw - 2, 3, (i + 1) * sw - 2, bh - 3, 3 + i * sw, bh - 3.5), 0, 0, 0.8); });
+    put(c, trayT, bx, y + g0); for (let i = 0; i < 3; i++) slotArt(c, L, jar && jar[i], bx + i * sw, y + g0 + 1, sw, bh - 4, t, sc);
+    match(c, L, bx + 2, y + h * 0.87, bw - 6, h * 0.08, focus / 100, t, false);
+  }
+}
+
+// ---------- the ten objects, cut from the place's own inks. No outline round them: solid blocks and carved lines ----------
+const THEME_INK = { money: ['gold', 'red'], tools: ['key', 'gold'], fame: ['red', 'gold'], comfort: ['red', 'key'], newness: ['gold', 'key'], people: ['red', 'paper'] };
+const P2 = new Map(); function pd(d) { let p = P2.get(d); if (!p) P2.set(d, (p = new Path2D(d))); return p; }
+const OBJ = { // f(fill, path), l(colour, path, width). a, b = theme inks, K key, W paper
+  gem(f, l, a, b, K, W) { f(K, 'M-15 -24L15 -25L30 -8L1 29L-30 -7Z'); f(a, 'M-13 -21L-25 -8L-9 -8Z M-10 -5L-25 -5L-3 21Z'); f(W, 'M-10 -21L0 -21L-6 -9Z M-6 -5L6 -5L0 22Z'); f(b, 'M3 -21L12 -21L7 -9Z'); f(a, 'M15 -21L26 -9L10 -8Z M9 -5L25 -6L4 20Z'); },
+  box(f, l, a, b, K, W) { f(K, 'M0 -13L29 -20L29 13L1 29L-29 15L-28 -18Z'); f(a, 'M-26 -13L-2 -3L-1 25L-27 13Z'); f(b === K ? W : b, 'M-26 -17L-1 -7L26 -17L2 -25Z'); f(W, 'M-17 -10L-11 -7L-11 20L-17 18Z M-15 -21L-9 -23L16 -13L10 -11Z'); f(W, 'M12 -7L18 -10L18 16L12 19Z'); f(b === W ? a : b, 'M-3 -18Q-22 -36 -20 -21Q-17 -14 -3 -16Q14 -35 17 -23Q17 -15 -1 -15Z'); l(K, 'M-3 -17Q-14 -25 -17 -22M-2 -17Q10 -28 13 -23', 1.8); },
+  bird(f, l, a, b, K, W) { f(K, 'M-31 3Q-16 -3 -8 -8Q-15 -26 -30 -32Q-6 -31 5 -12Q14 -12 19 -7L30 -4L20 0Q17 8 8 9Q3 20 -14 31Q-5 17 -5 9Q-14 9 -31 14L-18 5Z'); f(a, 'M19 -7Q12 -12 9 -8Q9 -1 18 1Q21 -2 19 -7Z'); f(W, 'M8 8Q0 9 -7 6Q4 2 12 2Z'); l(W, 'M-22 -28Q-7 -22 1 -11M-15 -21Q-6 -16 -3 -10M-9 26Q-1 17 1 11', 1.8); l(b === K ? W : b, 'M-5 -3Q2 -6 7 -4', 2.4); f(W, 'M14 -7.5a1.7 1.7 0 1 0 .1 0Z'); },
+  rocket(f, l, a, b, K, W) { f(b === K ? 'gold' : b, 'M-15 12L-31 31L-24 28L-22 33L-9 19Z'); f(K, 'M30 -31Q8 -31 -8 -12L-24 -11L-31 4L-17 3L-13 12L-3 17L-4 31L11 23L12 8Q31 -8 30 -31Z'); f(a === K ? W : a, 'M27 -28Q9 -27 -5 -10Q-11 -3 -13 5L-8 10Q7 0 17 -14Q24 -21 27 -28Z'); f(W, 'M8 -13a6 6 0 1 0 .1 0Z'); f(K, 'M8 -10a3 3 0 1 0 .1 0Z'); l(W, 'M-22 -7L-26 1M8 21L0 26', 2); },
+  fruit(f, l, a, b, K, W) { l(K, 'M-13 5Q-9 -14 8 -27Q12 -8 15 4', 3.4); f(K, 'M7 -28Q22 -37 31 -20Q17 -12 7 -28Z'); l(W, 'M12 -27Q20 -27 26 -21', 1.6); f(K, 'M-14 1a15 15 0 1 0 .1 0Z M15 0a14 14 0 1 0 .1 0Z'); f(a === K ? 'red' : a, 'M-16 1a13.4 13.4 0 1 0 .1 0Z M13 0a12.4 12.4 0 1 0 .1 0Z'); f(W, 'M-22 7Q-25 13 -21 19Q-20 11 -22 7Z M7 6Q4 11 7 16Q9 10 7 6Z'); },
+  lantern(f, l, a, b, K, W) { l(K, 'M0 -34V-26', 2.6); f(K, 'M-11 -28L11 -28L11 -20Q25 -14 24 0Q25 14 11 20L11 26L-11 26L-11 20Q-25 14 -24 0Q-25 -14 -11 -20Z'); f(a === K ? 'red' : a, 'M-11 -17Q-22 -11 -21 0Q-22 11 -11 17L4 17Q13 9 12 0Q13 -9 4 -17Z'); f(W, 'M6 -17Q15 -9 14.6 0Q15 9 6 17L11 17Q21 11 21 0Q21 -11 11 -17Z'); l(K, 'M-19 -10H19M-22 -3H22M-22 4H22M-19 11H19', 1.6); f(W, 'M-5 -9a9 9 0 1 0 .1 0Z'); f(b === W ? K : b, 'M-5 -5.5a5.4 5.4 0 1 0 .1 0Z'); l(K, 'M-3 27V33M0 27V35M3 27V33', 1.8); },
+  book(f, l, a, b, K, W) { f(K, 'M0 -15Q-15 -26 -33 -19L-33 20Q-15 14 0 25Q15 14 33 20L33 -19Q15 -26 0 -15Z'); f(a === K ? 'red' : a, 'M-33 -13L-33 20Q-15 14 0 25Q15 14 33 20L33 -13L30 -13L30 14Q14 10 0 19Q-14 10 -30 14L-30 -13Z'); f(W, 'M-2 -11Q-14 -21 -28 -16L-28 11Q-14 8 -2 15Z M2 -11Q14 -21 28 -16L28 11Q14 8 2 15Z'); l(K, 'M-24 -10Q-14 -13 -6 -7M-24 -4Q-14 -7 -6 -1M-24 2Q-14 -1 -6 5M7 5Q14 -1 24 2', 1.9); f(b === W ? K : b, 'M7 -8Q14 -14 24 -11L24 -3Q14 -6 7 -1Z'); },
+  phone(f, l, a, b, K, W) { f(K, 'M-31 -7Q-34 -27 0 -27Q34 -27 31 -7L17 -5L14 -13L10 -13L10 -9Q14 3 25 10L25 26L-25 26L-25 10Q-14 3 -10 -9L-10 -13L-14 -13L-17 -5Z'); f(a === K ? W : a, 'M-28 -10Q-28 -24 0 -24Q20 -24 25 -18Q0 -21 -16 -15L-19 -9Z M-22 12Q-12 6 -7 -6L4 -6Q-6 6 -8 23L-22 23Z'); f(W, 'M2 -1a11 11 0 1 0 .1 0Z'); f(K, 'M2 1.6a2 2 0 1 0 .1 0Z M9 5a2 2 0 1 0 .1 0Z M9 12a2 2 0 1 0 .1 0Z M2 16a2 2 0 1 0 .1 0Z M-5 12a2 2 0 1 0 .1 0Z M-5 5a2 2 0 1 0 .1 0Z'); f(b === W ? 'red' : b, 'M2 7a3.2 3.2 0 1 0 .1 0Z'); },
+  kite(f, l, a, b, K, W) { l(K, 'M-5 15Q-16 22 -8 27Q0 31 -10 36', 2.2); f(b === W ? K : b, 'M-15 19L-7 23L-15 27Z M-1 22L-8 24L-2 29Z M-14 30L-6 32L-13 37Z'); f(K, 'M9 -35L31 -10L-6 18L-21 -16Z'); f(a === K ? 'red' : a, 'M8 -31L4 -14L-17 -15Z'); f(W, 'M12 -30L27 -11L8 -13Z'); f(b === W ? 'gold' : b === K ? 'red' : b, 'M7 -10L26 -9L-3 13Z'); f(W, 'M3 -11L-5 11L-17 -13Z'); f(K, 'M-9 -9a2.6 2.6 0 1 0 .1 0Z'); },
+  fish(f, l, a, b, K, W) { f(K, 'M-30 9Q-29 -13 -8 -22L-3 -34L7 -23Q21 -17 21 -1Q30 1 34 -8Q36 8 26 11Q32 18 26 27Q18 18 14 12Q6 19 -4 18L-12 27L-14 18Q-25 18 -30 9Z'); f(a === K ? W : a, 'M-19 -9Q-9 -20 5 -19Q17 -13 17 0Q14 11 5 14Q12 2 4 -8Q-6 -14 -19 -9Z'); f(W, 'M-27 8Q-22 -6 -9 -9Q3 -7 6 3Q6 11 0 14Q-18 19 -27 8Z'); f(b === W ? 'gold' : b, 'M-8 -9Q-1 -7 3 0Q-3 3 -9 -1Z'); l(K, 'M-13 -9Q-6 2 -12 15M0 -16Q5 -14 5 -9M7 -17Q13 -13 12 -7M9 5Q13 4 15 0', 1.9); f(K, 'M-20 0a2.7 2.7 0 1 0 .1 0Z'); l(K, 'M-27 9Q-22 11 -19 9', 1.7); },
+};
+function objectSprite(shape, theme, L, mode) {
+  const si = Math.max(0, SHAPES.indexOf(shape)), ti = Math.max(0, THEMES.indexOf(theme)), li = LBL.indexOf(L);
+  return sprite(5000 + li * 1000 + si * 30 + ti * 4 + mode, 84, 88, 42, 43, (g) => {
+    const names = THEME_INK[THEMES[ti]], col = (n) => (mode === 1 ? { paper: L.paper, key: L.key, red: '#a99b84', gold: '#c4b594' }[n] : mode === 2 ? { paper: L.paper, key: L.key, red: L.red, gold: L.gold }[n === 'key' ? 'key' : n === 'red' ? 'gold' : n] : L[n]) || n;
+    const parts = []; OBJ[SHAPES[si]]((c, d) => parts.push([c, pd(d), 0]), (c, d, w) => parts.push([c, pd(d), w]), ...names, 'key', 'paper');
+    for (const [, p, w] of parts) { g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = L.paper; g.lineWidth = w + 7; g.stroke(p); } // clear paper round it, so it lifts off the field
+    for (const [c, p, w] of parts) { if (w) line(g, col(c), p, w); else if (c === 'key' || c === 'paper') { g.fillStyle = col(c); g.fill(p); } else ink(g, col(c), p, 0.9, 0.7, 0.7); }
+  });
+}
+function drawObject(c, shape, theme, x, y, k, L, state) { put(c, objectSprite(shape, theme, L, state === 'cold' ? 1 : state === 'gold' ? 2 : 0), x, y, k); }
+
+// ---------- the walker, seen from behind on the road ----------
+const W2 = { hat: 1700, back: 1701 };
+function hatSprite(L) { return sprite(W2.hat, 64, 44, 32, 30, (g) => {
+  const o = svg('M-28 6Q-14 -9 -3 -23Q0 -26 3 -23Q14 -10 28 5Q15 13 0 13Q-16 13 -28 6Z'); g.fillStyle = L.key; g.fill(o); const i = svg('M-24 5Q-11 -8 -2 -20Q0 -22 2 -20Q8 -12 14 -5Q6 7 -4 10Q-15 10 -24 5Z'); g.fillStyle = L.paper; g.fill(i); g.fillStyle = L.paper; g.fill(svg('M15 -3Q20 2 24 5Q14 10 2 10Q11 5 15 -3Z')); mesh(g, L.key, svg('M15 -3Q20 2 24 5Q14 10 2 10Q11 5 15 -3Z'), 0, 0, 16, 6, 1.3, 2.6);
+  line(g, L.key, svg('M-1 -19Q-7 -6 -16 6M0 -19Q-1 -4 -6 9M1 -19Q6 -4 6 8'), 1.2); line(g, L.key, svg('M-13 -4Q-2 1 9 -3M-19 2Q-3 8 12 3'), 0.9); }); }
+function backSprite(L) { return sprite(W2.back, 60, 60, 30, 36, (g) => {
+  const coat = svg('M-10 -26Q0 -30 10 -26Q15 -17 14 -5L19 14Q9 19 0 17Q-9 20 -18 14L-14 -5Q-15 -17 -10 -26Z'); g.fillStyle = L.key; g.fill(coat); const red = svg('M-8 -24Q0 -27 8 -24Q12 -16 11 -4L15 12Q8 15 1 14Q-7 17 -15 12L-11 -4Q-12 -16 -8 -24Z'); ink(g, L.red, red, 0.8, 0.5, 0.5);
+  line(g, L.key, svg('M-6 2L-10 13M1 2L1 13M7 2L10 12'), 1.6); g.fillStyle = L.key; g.fill(cut(-13, -3, 13, -4, 13, 1, -13, 2));
+  const b = svg('M-13 -13Q-14 -25 -2 -26Q12 -27 14 -14Q14 -4 0 -3Q-12 -3 -13 -13Z'); g.fillStyle = L.key; g.fill(b); g.fillStyle = L.paper; for (const [x, y] of [[-8, -19], [-1, -22], [7, -20], [-9, -11], [-2, -14], [5, -12], [10, -14], [1, -7], [-5, -7]]) { g.beginPath(); g.arc(x, y, 1.45, 0, TAU); g.fill(); } line(g, L.paper, svg('M-11 -24Q-5 -21 0 -25Q6 -21 12 -23'), 1.7); }); }
+function leg(ctx, L, side, ph) { // forward foot is higher on the page, the lifted foot shows its sole
+  const f = Math.cos(ph), up = Math.max(0, -Math.sin(ph)), x0 = side * 5.5, x1 = side * (6.5 + up * 1.5), y1 = 22 - f * 3.6 - up * 5, kx = side * (8 + up * 2), ky = 9 - up * 4 - f * 1.5;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = L.key; ctx.lineWidth = 8.4; ctx.beginPath(); ctx.moveTo(x0, -1); ctx.lineTo(kx, ky); ctx.lineTo(x1, y1); ctx.stroke();
+  ctx.strokeStyle = L.paper; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.moveTo(lerp(kx, x1, 0.25), lerp(ky, y1, 0.25)); ctx.lineTo(x1, y1 - 2); ctx.stroke();
+  ctx.fillStyle = L.key; ctx.beginPath(); ctx.ellipse(x1 + side * 0.8, y1 + 2.5 - up * 0.5, 5.2, 3.2 + up * 2.6, side * 0.15, 0, TAU); ctx.fill(); if (up > 0.35) { ctx.fillStyle = L.gold; ctx.beginPath(); ctx.ellipse(x1 + side * 0.8, y1 + 2.2, 3, 3.2 * up, side * 0.15, 0, TAU); ctx.fill(); }
+}
+function labelWalker(ctx, x, y, t, pushing, heldBy, focus, scale) {
+  const L = lbl(place), dt = clamp(t - wLast, 0, 0.05); wLast = t; wPush += ((pushing ? 1 : 0) - wPush) * Math.min(1, dt * 12); wPhase += dt * lerp(7.4, 13.5, wPush);
+  let pull = 0; const held = heldBy && typeof heldBy === 'object'; if (held) pull = clamp((heldBy.x - x) / (70 * scale), -1, 1);
+  wLean += (pull - wLean) * Math.min(1, dt * 9); const s = Math.sin(wPhase), hop = Math.abs(Math.cos(wPhase)), look = wLean;
+  if (held) { ctx.strokeStyle = L.key; ctx.lineWidth = 2.2; ctx.beginPath(); const mx = (x + heldBy.x) / 2, my = Math.max(y, heldBy.y) + 4; ctx.moveTo(x + Math.sign(pull || 1) * 18 * scale, y - 8 * scale); const rx = mx - heldBy.x, ry = my - heldBy.y, rl = Math.hypot(rx, ry) || 1, e = Math.min(28, rl * 0.6); ctx.quadraticCurveTo(mx, my, heldBy.x + rx / rl * e, heldBy.y + ry / rl * e); ctx.stroke(); }
+  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+  ctx.fillStyle = L.key; ctx.beginPath(); for (let i = 0; i < 4; i++) { const q = 15 - i * 3; ctx.rect(-q + 3, 24 + i * 2.1, q * 2, 1.1); } ctx.fill(); // shadow as cut lines
+  leg(ctx, L, -1, wPhase); leg(ctx, L, 1, wPhase + Math.PI);
+  ctx.translate(s * 1.1, -2 - hop * 2.4); ctx.rotate(look * 0.17 + s * 0.03 + (focus < 30 ? Math.sin(t * 31) * 0.03 * calm() : 0)); ctx.scale(1, 1 - wPush * 0.07);
+  // staff and arms swing against the legs
+  ctx.strokeStyle = L.key; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(19, -20 - s * 3); ctx.lineTo(23 + s * 1.5, 25 - Math.max(0, s) * 6); ctx.stroke();
+  for (let q = -1; q < 2; q += 2) { const hy = -4 - q * s * 3.6; ctx.strokeStyle = L.key; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(q * 10, -19); ctx.lineTo(q * 17, hy - 5); ctx.stroke(); ctx.strokeStyle = L.red; ctx.lineWidth = 6.4; ctx.stroke(); ctx.fillStyle = L.key; ctx.beginPath(); ctx.arc(q * 18.4, hy - 0.5, 3.6, 0, TAU); ctx.fill(); ctx.fillStyle = L.paper; ctx.beginPath(); ctx.arc(q * 18.4, hy - 0.5, 2.3, 0, TAU); ctx.fill(); }
+  put(ctx, backSprite(L), 0, 3);
+  if (Math.abs(look) > 0.18) { const q = Math.sign(look), e = Math.min(1, (Math.abs(look) - 0.18) * 2); ctx.fillStyle = L.key; ctx.beginPath(); ctx.ellipse(q * 5 * e, -27, 8.4, 8.4, 0, 0, TAU); ctx.fill(); ctx.fillStyle = L.paper; ctx.beginPath(); ctx.moveTo(q * 6 * e, -33); ctx.quadraticCurveTo(q * 13 * e, -32, q * 12.6 * e, -27); ctx.lineTo(q * 15 * e, -24.6); ctx.lineTo(q * 12 * e, -23.4); ctx.quadraticCurveTo(q * 11 * e, -19.6, q * 6.4 * e, -20.4); ctx.fill(); ctx.fillStyle = L.key; ctx.fillRect(q * 10 * e - 0.9, -28.4, 1.9, 2.4); } else { ctx.fillStyle = L.key; ctx.beginPath(); ctx.ellipse(0, -27, 7.6, 7.6, 0, 0, TAU); ctx.fill(); }
+  ctx.translate(look * 4, -35 - s * 0.5); ctx.rotate(look * 0.16); put(ctx, hatSprite(L), 0, 0); ctx.restore();
+}
+function labelIdea(ctx, x, y, t, shape, size, theme, move, pull, state, alpha, scale) {
+  const L = lbl(place), cold = state === 'cold', gold = state === 'gold', parked = state === 'parked', touch = state === 'caught', m = calm(); let k = (ideaRadius(size) / 27) * scale, rot = 0, sx = 1, sy = 1, dy = 0;
+  if (parked) { k *= 0.3 + 0.7 * alpha; rot = (1 - alpha) * 4 * m; alpha = 1; } else if (!cold && !gold) { // each move has its own weight; a still idea is still
+    if (move === 'zigzag') rot = Math.sin(t * 4.2) * 0.2 * m; else if (move === 'chase') { dy = -Math.abs(Math.sin(t * 5)) * 5 * m; sy = 1 - Math.max(0, 0.25 - Math.abs(Math.sin(t * 5))) * 0.5; sx = 2 - sy; } else if (move === 'orbit') rot = Math.sin(t * 2.6) * 0.14 * m;
+    if (touch) { sx = 1.14 + Math.sin(t * 24) * 0.06 * m; sy = 0.92; }
+  }
+  const pa = ctx.globalAlpha; ctx.globalAlpha = pa * alpha; ctx.save(); ctx.translate(x, y + dy); if (gold) put(ctx, raysSprite(), 0, 0, k); ctx.rotate(rot); ctx.scale(sx * k, sy * k); put(ctx, objectSprite(shape, theme, L, cold ? 1 : gold ? 2 : 0), 0, 0);
+  if (move === 'split' && !cold && !gold && !parked) { ctx.strokeStyle = L.paper; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(-3, -34); ctx.lineTo(4, -15); ctx.lineTo(-4, 1); ctx.lineTo(4, 15); ctx.lineTo(-2, 34); ctx.stroke(); }
+  ctx.restore(); ctx.globalAlpha = pa;
 }

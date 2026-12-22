@@ -4,6 +4,7 @@ const last = Object.create(null);
 const LEVEL = 0.34;
 
 export function unlock() {
+  if (tune && tune.paused) tune.play().catch(() => {});
   if (!ac) {
     const AC = globalThis.AudioContext || globalThis.webkitAudioContext; if (!AC) return;
     try { ac = new AC(); } catch { return; }
@@ -16,7 +17,15 @@ export function unlock() {
   }
   if (ac.state !== 'running') { woke = performance.now(); ac.resume().catch(() => {}); }
 }
-export function setMuted(m) { muted = !!m; if (out) out.gain.setTargetAtTime(muted ? 0 : LEVEL, ac.currentTime, 0.015); }
+// Looping music from public/audio. A missing file is silence; before the first tap it waits for unlock().
+let tune = null, tuneName = '';
+export function music(name) {
+  name = typeof name === 'string' ? name : ''; if (name === tuneName) return; tuneName = name;
+  if (tune) { const old = tune; tune = null; let v = old.volume; const id = setInterval(() => { v -= 0.06; if (v <= 0) { clearInterval(id); old.pause(); old.removeAttribute('src'); } else old.volume = v; }, 40); }
+  if (!name || typeof Audio === 'undefined') return;
+  tune = new Audio(new URL(`../audio/${encodeURIComponent(name)}.mp3`, import.meta.url).href); tune.loop = true; tune.volume = 0.42; tune.muted = muted; tune.play().catch(() => {});
+}
+export function setMuted(m) { muted = !!m; if (tune) tune.muted = muted; if (out) out.gain.setTargetAtTime(muted ? 0 : LEVEL, ac.currentTime, 0.015); }
 
 function env(t, g, a, d) { const n = ac.createGain(); n.gain.setValueAtTime(0.0001, t); n.gain.exponentialRampToValueAtTime(g, t + a); n.gain.setTargetAtTime(0, t + a + 0.004, d * 0.36); n.connect(out); return n; }
 function osc(type, f, t, dur, dest, f2, glide) { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + (glide || dur)); o.connect(dest); o.start(t); o.stop(t + dur * 2.2 + 0.05); return o; }
