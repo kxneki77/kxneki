@@ -87,6 +87,11 @@ await test('seven different shapes, no labels and no exclamation marks', () => {
   assert.equal(set.ideas[1].name, 'Clean 2,400 unread'); assert.equal(set.ideas[1].shape, 'phone'); assert.equal(set.ideas[2].pitch, 'Really?');
   assert.ok(!JSON.stringify(set.boss).includes('!') && !/pull\./.test(set.boss.lines.join()));
 });
+await test('the cat never stops in the middle of a sentence', () => {
+  const lines = (...l) => { const raw = reply(); raw.boss.lines = l; const { set } = repairSet(raw); valid(set); return set.boss.lines; };
+  const cut = lines('Imagine the applause when it finally ships to everyone.', 'Stay. I made soup.', 'Come over here and sit, I have already warmed the sofa.');
+  assert.deepEqual(cut.slice(0, 2), ['Stay. I made soup.', 'Come over here and sit']); assert.ok(!cut.join().includes('applause'));
+});
 await test('the useful idea is written apart and hides among the detours', async () => {
   const raw = reply(); raw.help = { ...raw.ideas[0], name: 'Write one line', pitch: 'Then press send.' };
   const { set } = await makeDay(ask(), { cache: memory(), visitor: 'help', ask: asker(async (url) => answer(url, raw)) });
