@@ -194,8 +194,9 @@ function teach(dt) {
     } else if (!learned.flame && s.focus < 45) {
       prompt = { keys: [], text: 'If the flame dies, you stop' };
       if ((teachClock += dt) > 2.6) learn('flame');
-    } else if (learned.x && !learned.k && !s.touching && !near && !s.boss.holds && !(view.bet && view.betFor > 0)) {
-      // only on a clear stretch: never a second order while something has hold of you
+    } else if (learned.x && !learned.k && !s.touching && !s.boss.holds && (G.pushFor > 0 || !(view.bet && view.betFor > 0))) {
+      // straight after the first park, but never a second order while something has hold of you; the bet waits its turn
+      G.pushFor -= dt;
       prompt = { keys: ['K'], text: 'Hold K to push' }; pad = 'k';
       if (s.pushing) { teachClock += dt; if (teachClock > 0.6) learn('k'); } else want = slowed('k', 0.3);
     }
@@ -257,7 +258,7 @@ function play(set, day) {
   // on the first walk ever the first idea waits a little further on, so the goal and steering come first
   G.sim = createDay({ set: learned.x || day > 1 ? set : later(set), day });
   if (!frozen) letGo();
-  G.pushed = 0; G.off = 0; G.steered = 0; G.climb = 0; G.trodAt = -9; G.steerFor = 6; G.goalFor = learned.goal ? 0 : 2.2;
+  G.pushed = 0; G.off = 0; G.steered = 0; G.climb = 0; G.trodAt = -9; G.steerFor = 6; G.pushFor = 7; G.goalFor = learned.goal ? 0 : 2.2;
   acc = 0; slow = 1; hold = 0; teachClock = 0; spells = {}; strideMark = 0; parkNow = false;
   view.score = G.score;
   view.reset(G.sim);
@@ -518,9 +519,10 @@ function lesson(s) {
   if (!s.touching) return 'The paw put your flame out. Push with K when it lifts.';
   const ms = (s.touching.hold ?? s.touching.touchMs) / 1000;
   if (s.jar.length >= 3) return 'Your drawer was full. Steer clear until something goes cold.';
-  if (!s.usedX) return 'It held you until your flame went out. Press X to park it.';
+  const it = honest() ? 'An idea' : 'It';
+  if (!s.usedX) return `${it} held you until your flame went out. Press X to park it.`;
   if (ms < 1 && G.pushed > 2) return 'Pushing with K burned your flame down. Push in short bursts.';
-  return 'It held you until your flame went out. Press X sooner.';
+  return `${it} held you until your flame went out. Press X sooner.`;
 }
 // how near the door was: in steps once it stings, before that as a share of the road
 function nearness(s) {
@@ -568,7 +570,7 @@ function endCard() {
   }
   const short = G.top - G.score, near = short <= Math.max(500, G.top * 0.2);
   // a best far out of reach is a wall, so then the card points at the run itself
-  const best = G.top && short < 0 ? '. New best' : G.top && !short ? '. Level with your best' : G.top && near ? `. ${num(short)} short of your best` : s.bestStreak > 3 ? `. ${s.bestStreak} in a row` : s.bestStreak ? `. ${s.bestStreak} in a row, ${['three', 'two', 'one'][s.bestStreak - 1]} more was x5` : '';
+  const best = G.top && short < 0 ? '. New best' : G.top && !short ? '. Level with your best' : G.top && near ? `. ${num(short)} short of your best` : s.bestStreak > 3 ? `. ${s.bestStreak} in a row` : s.bestStreak === 1 ? '. Three more in a row for x5' : s.bestStreak ? `. ${s.bestStreak} in a row. ${['Three', 'Two', 'One'][s.bestStreak - 1]} more for x5` : '';
   const [far, rest] = nearness(s);
   const changed = el('p', 'soft changed', 'The cat has changed the road for you.');
   changed.id = 'changed'; changed.style.visibility = G.retry?.after ? '' : 'hidden';

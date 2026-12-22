@@ -91,7 +91,7 @@ export function createView(canvas) {
       pop(e.close ? { x: from.x, y: Math.min(from.y, at(s.x, s.y).y - 44 * v.S) } : from, `${e.close ? 'Close one! ' : ''}+${num(e.points)}`, (e.close ? 27 : 24) * big, e.close ? 'red' : 'gold');
       v.thump = 1;
     }
-    if (e.type === 'paw') { const p = at(s.x, s.y); pop({ x: p.x, y: p.y - 44 * v.S }, `+${num(e.points)}`, 27 * big, 'gold'); v.thump = 1; }
+    if (e.type === 'paw') { const p = at(s.x, s.y); pop({ x: p.x, y: p.y - 44 * v.S }, `+${num(e.points)}`, 36 * big, 'gold'); v.thump = 1; }
     // clear of the thing it came from
     if (e.type === 'pass' && e.points) { const p = at(i.x, i.y); pop({ x: p.x, y: p.y - (i.r + 12) * v.S }, `+${num(e.points)}`, 17 * big, 'quiet'); }
     if (e.type === 'step') { v.trod = v.trod.slice(-5); v.trod.push({ x: e.x, y: e.y, n: s.steps.findIndex((p) => p.x === e.x && p.y === e.y), age: 0 }); }
@@ -221,7 +221,7 @@ export function createView(canvas) {
       if (Math.abs(turn) > Math.PI / 2) turn -= Math.sign(turn) * Math.PI;
     }
     c.save(); c.translate(x, y); c.rotate(turn); c.scale(1 - k * 0.45, 1 + k); c.rotate(-turn); c.translate(-x, -y);
-    art.drawWalker(c, { x, y, t: v.gait, pushing: s.pushing, heldBy: rope, caught, focus: s.focus, mult: s.mult });
+    art.drawWalker(c, { x, y, t: v.gait, pushing: s.pushing, heldBy: rope, caught, focus: s.focus, mult: s.over ? 1 : s.mult });
     c.restore();
   }
 
@@ -240,11 +240,11 @@ export function createView(canvas) {
     const m = s.mult || 1;
     if (m < 3 || s.over || s.touching || calm.matches) return;
     const gap = 46 - m * 5, base = v.cam + v.rush;
-    c.save(); c.strokeStyle = s.place === 'night' ? C.light : C.key; c.lineCap = 'butt'; c.globalAlpha = 0.75;
+    c.save();
     for (let n = Math.floor((base - 90) / gap); n * gap < base + FAR * 0.8; n++) {
       const r = Math.abs(Math.sin(n * 127.1) * 43758.5) % 1, side = n % 2 ? 1 : -1, x = 200 + side * (0.42 + r * 0.55) * s.half, y = n * gap - v.rush;
       const a = v.see(x, y), b = v.see(x, y + 18 + m * 9);
-      c.lineWidth = 3.4 * b.z; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+      art.drawStreak(c, { ax: a.x, ay: a.y, bx: b.x, by: b.y, w: 3.2 * a.z });
     }
     c.restore();
   }
@@ -276,6 +276,7 @@ export function createView(canvas) {
     const cx = wide ? x - st / 2 - 12 : x + w + st / 2 + 10, cy = y + Math.max(h, st) / 2;
     if (s.mult) stamp(cx, cy, st, m, calm.matches ? 0 : v.thump);
     if (v.tear) torn(cx, cy, st);
+    v.free = play.x + play.w - 10 - (cx + st / 2 + 8); // room left beside the stamp
     c.restore();
     v.blocks.push({ l: Math.min(x, cx - st / 2) - 4, r: Math.max(x + w, cx + st / 2) + 4, t: y - 4, b: y + Math.max(h, st) + 4 });
   }
@@ -340,7 +341,7 @@ export function createView(canvas) {
     c.translate(play.x, play.y);
     if (v.shake > 0) c.translate(Math.sin(t * 71) * v.shake * 0.5, Math.cos(t * 83) * v.shake * 0.5);
     c.scale(S, S);
-    art.drawWorld(c, { w: W, h: H, camY, t, scale: dpr * S, place: s.place, progress: s.y / s.length, light, pathX: W / 2, pathHalf: s.half, mult: s.over ? 1 : s.mult });
+    art.drawWorld(c, { w: W, h: H, camY, t, scale: dpr * S, place: s.place, progress: s.y / s.length, light, pathX: W / 2, pathHalf: s.half, mult: s.over === 'won' ? 5 : s.over ? 1 : s.mult });
     speedLines(s);
     // the door stands where the road ends, in sight from the first step, and grows all the way
     const gate = v.see(200, hz ? Math.min(s.length + 14, v.cam + FAR) : s.length + 14), far = unit((s.length - v.cam - FAR) / (s.length - FAR));
@@ -412,7 +413,7 @@ export function createView(canvas) {
       if (hud && !v.menu && !opening) scoreboard(s);
       // most important first: each text moves off the ones before it
       if (banner) slip(v.banner.text, play.x + play.w / 2, play.y + play.h * 0.12, { size, max: 340 });
-      if (v.prompt && !s.over) prompt(v.prompt, v.wide ? 0 : foot ? play.y + 72 : line, foot);
+      if (v.prompt && !s.over) prompt(v.prompt, v.wide ? 0 : !foot ? line : v.free < 130 ? play.y + play.h - 139 : play.y + 72, foot && v.free >= 130);
       if (goal && (!short || opening)) slip(v.goal, play.x + play.w / 2, line, { size: v.wide ? 32 : 24, max: v.wide ? 310 : 240 });
       else if (bet) slip(v.bet.text, play.x + play.w / 2, line, { size: v.wide ? 18 : 14, max: v.wide ? 400 : 430, head: v.bet.head });
       // only the two nearest ideas carry their names
@@ -502,8 +503,8 @@ export function createView(canvas) {
   // Beside the score on a short phone, where there is no other room (aside).
   function prompt(p, up, aside) {
     c.save();
-    const pads = !document.getElementById('pads').hidden, fit = aside ? 142 : v.play.w - 60; let size = v.wide ? 24 : v.play.w < 420 && p.text.length > 16 ? 17 : 20;
-    do c.font = `${size}px ${SHOW}`; while (c.measureText(p.text).width > fit && --size > 12);
+    const pads = !document.getElementById('pads').hidden, fit = aside ? Math.min(142, v.free - 28) : v.play.w - 60; let size = v.wide ? 24 : v.play.w < 420 && p.text.length > 16 ? 17 : 20;
+    do c.font = `${size}px ${SHOW}`; while (c.measureText(p.text).width > fit && --size > 10);
     // the thumb buttons already show the key
     const keys = pads ? [] : p.keys, kw = keys.length ? 8 + keys.length * 37 : 0, w = c.measureText(p.text).width + kw + 28, { play } = v, x = aside ? play.x + play.w - 10 - w / 2 : play.x + play.w / 2, by = up || play.y + play.h - (pads && play.w < w + 212 ? 139 : 34);
     v.blocks.push({ l: x - w / 2, r: x + w / 2, t: by - 24, b: by + 24 });
