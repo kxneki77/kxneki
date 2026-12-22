@@ -145,6 +145,7 @@ function frame(now) {
     if (demo.over) demo = createDay({ set: { ...BUILT_IN, place: ['lane', 'market', 'stairs'][Math.floor(now / 1000) % 3] }, day: 1 });
   }
   paint(dt);
+  if (G.screen === 'title') view.drawTitleCat($('neki'), 0);
 }
 function paint(dt) {
   const s = shownSim();
@@ -313,6 +314,7 @@ function button(cls, text, fn, note) {
 const lower = (t) => (/^[A-Z][a-z]/.test(t) || /^A /.test(t) ? t[0].toLowerCase() + t.slice(1) : t).replace(/[.!?\s]+$/, '');
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
+const showTitleCard = () => $('screen').firstChild.classList.add('title');
 function showTitle() { G.ticket++; G.screen = 'title'; view.reset(demo); letGo(); render(); }
 function showLoading() { G.screen = 'loading'; render(); }
 
@@ -346,17 +348,18 @@ function titleCard() {
   const chips = el('div', 'chips', ...EXAMPLES.map((t) => button('', t, () => { input.value = t; go(); })));
   const streak = streakNow(), done = store.get('month', []).length, best = store.get('best', 0);
   primary = go;
+  const cat = el('canvas'); cat.id = 'neki'; cat.setAttribute('role', 'img'); cat.setAttribute('aria-label', 'Neki, the waving cat');
   card(
-    el('h1', '', 'kxneki'),
-    el('p', '', 'Walk to the thing you keep avoiding. New ideas will try to drag you off the path.'),
+    el('div', 'hello', el('div', '', el('h1', '', 'kxneki'), el('p', '', 'Walk to the thing you keep avoiding. New ideas will try to drag you off the path.')), cat),
     el('div', 'field', label, input),
     chips,
     button('big', 'Start walking', go),
     el('div', 'row',
-      button('plain', 'Today', () => start('today'), streak ? `${plural(streak, 'day')} in a row` : 'Same day for everyone'),
+      button('plain', 'Today', () => start('today'), streak ? `${plural(streak, 'day')} in a row` : 'One day, everyone'),
       button('plain', 'My month', () => { G.screen = 'month'; render(); }, done ? `${done} of 7 done` : '7 real days')),
-    el('p', 'soft', `K is keep going. X is park the idea. Neki is the cat.${best ? ` Your best: ${plural(best, 'day')}.` : ''}`),
+    el('p', 'soft', `K keeps you going. X parks the idea. Neki is the cat that waves you away.${best ? ` Your best: ${plural(best, 'day')}.` : ''}`),
   );
+  showTitleCard();
 }
 
 function loadingCard() {

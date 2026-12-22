@@ -145,6 +145,22 @@ export function createView(canvas) {
     }
   };
 
+  // The cat on the title screen, on its own small canvas. Wide: with room for the rays when it opens its eyes.
+  v.drawTitleCat = (el, dt) => {
+    const cw = el.clientWidth, ch = el.clientHeight;
+    if (!cw || !ch) return;
+    v.t += dt;
+    const g = el.getContext('2d'), big = cw > 220, pw = Math.round(cw * dpr), ph = Math.round(ch * dpr);
+    if (el.width !== pw || el.height !== ph) { el.width = pw; el.height = ph; }
+    // two waves, then a rest
+    const beat = v.t % 3.4, paw = beat < 2 ? (1 - Math.cos(beat * Math.PI * 2)) / 2 : 0;
+    const [uw, uh, left] = big ? [310, 252, 150] : [200, 190, 78];
+    const k = Math.min(cw / uw, ch / uh);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cw, ch);
+    g.scale(k, k);
+    art.drawCat(g, { x: left + (cw / k - uw) / 2, y: ch / k - 7, t: v.t, paw, waving: big && beat < 2, scale: 1 });
+  };
+
   // Focus, the sun against your progress, and the jar. Left on wide screens, so the sun in the sky stays visible.
   const panel = () => { const wide = Math.min(v.w - 20, 470); return [v.w > 760 ? 18 : (v.w - wide) / 2, v.w > 760 ? 18 : 10, wide]; };
   const jarBox = () => { const [x, y, wide] = panel(); return [x + wide - 124, y + 7, 116]; };

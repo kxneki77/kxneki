@@ -70,6 +70,16 @@ h2 { font: 400 27px/1.2 var(--show); text-wrap: balance; overflow-wrap: anywhere
 .stages .done { background: #b9cf9a; }
 .stages span { font-weight: 500; font-size: 14px; }
 
+/* the cat sits beside the card when there is room, inside it when there is not */
+.hello { display: grid; grid-template-columns: 1fr 150px; gap: 6px; align-items: end; }
+.hello > div { display: grid; gap: 8px; }
+#neki { display: block; width: 100%; height: 144px; pointer-events: none; }
+@media (min-width: 900px) and (min-height: 600px) {
+  .card.title { position: relative; overflow: visible; margin-right: 400px; }
+  .hello { display: block; }
+  #neki { position: absolute; left: calc(100% + 8px); bottom: -4px; width: 430px; height: 350px; }
+}
+
 @media (max-width: 420px), (max-height: 640px) {
   .card { padding: 21px; gap: 11px; }
   h1 { font-size: 38px; } h2 { font-size: 22px; } .read { font-size: 19px; min-height: 80px; }
