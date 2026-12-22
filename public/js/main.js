@@ -63,12 +63,13 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && G.screen !== 'title') return showTitle();
   if (playing()) {
     if (KEYS[e.key.toLowerCase()] || e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault();
-    if (!e.repeat) press(e.key);
+    // a key held down through a restart counts again; only X needs a fresh press
+    if (!e.repeat || KEYS[e.key.toLowerCase()] !== 'x') press(e.key);
     return;
   }
   // on an end card the playing keys go again too; the short wait is for a key still going down as it lands
   const key = e.key.toLowerCase(), go = G.screen === 'end' && ['k', 'x', 'r'].includes(key);
-  if ((go || ((key === 'enter' || key === ' ') && e.target.tagName !== 'BUTTON')) && !e.repeat && primary && performance.now() - shownAt > 350) {
+  if ((go || ((key === 'enter' || key === ' ') && e.target.tagName !== 'BUTTON')) && !e.repeat && primary && performance.now() - shownAt > (G.screen === 'end' && G.sim.over === 'won' ? 1000 : 350)) {
     e.preventDefault(); primary();
   }
 });
@@ -263,7 +264,8 @@ function play(set, day) {
   view.score = G.score;
   view.reset(G.sim);
   view.goal = learned.goal ? '' : 'Reach the door before sunset.'; learn('goal');
-  view.best = G.mode === 'yours' ? store.get('top', 0) : 0;
+  if (day === 1) G.was = store.get('top', 0); // the best from before this run, so nobody beats themselves
+  view.best = G.mode === 'yours' ? G.was : 0;
   const [, effect] = PLACES[set.place];
   view.banner = { title: set.door, text: effect ? `${effect}.` : '' };
   view.bet = bet(set, day); view.betFor = learned.x ? 3.5 : 0;
@@ -291,6 +293,7 @@ function again() {
   const same = (G.mode === 'yours' && G.retry) || G.late || (G.mode === 'yours' ? G.first : G.set);
   const day = G.mode === 'month' ? G.day : 1;
   G.days = 0; G.score = 0; G.beat = false; G.next = null; G.retry = null; G.late = null;
+  if (G.mode === 'today' && same.task) G.task = same.task;
   play(same, day);
 }
 
@@ -303,7 +306,7 @@ function endDay() {
   const s = G.sim, won = s.over === 'won', history = s.history(), ticket = G.ticket;
   if (G.day === 1) G.first = G.set;
   G.score += s.score;
-  if (G.mode === 'yours') { G.top = store.get('top', 0); store.set('top', Math.max(G.top, G.score)); }
+  if (G.mode === 'yours') { G.top = G.was; store.set('top', Math.max(store.get('top', 0), G.score)); }
   if (won) G.days++;
   if (G.mode === 'yours') {
     if (won) {
@@ -353,6 +356,12 @@ const lower = (t) => (/^[A-Z][a-z]/.test(t) || /^A /.test(t) ? t[0].toLowerCase(
 // the player's own words, said back to the player
 const YOURS = { my: 'your', mine: 'yours', me: 'you', myself: 'yourself', i: 'you', "i'm": "you're", "i've": "you've", "i'll": "you'll", "i'd": "you'd" };
 const yours = (t) => t.replace(/’/g, "'").replace(/\b(?:i'(?:m|ve|ll|d)|myself|mine|my|me|i)\b/gi, (w) => YOURS[w.toLowerCase()]);
+// "You didn't email your professor." needs a doing word first; any other task is quoted as it stands
+const DOING = new Set('email call write start finish send clean book pay study read fix ask tell talk go do make apply return submit file cancel renew reply answer message text phone ring visit meet see speak practise practice learn revise review prepare plan draft edit print sign fill open close sort tidy wash cook buy sell order pack move unpack exercise run walk train stretch join quit stop leave break register schedule arrange organise organize update build design code test ship launch publish post upload download check change get take give bring find look try begin complete work help apologise apologize confront thank invite wake sleep eat drink save delete mow paint repair replace install set put cut'.split(' '));
+function undone(text) {
+  const task = lower(text).replace(/^(?:i (?:(?:need|have|want|ought|got|am supposed) to|should|must|gotta)|(?:need|have|want) to|to)\s+/i, '');
+  return DOING.has(task.split(/[^a-z]/i)[0].toLowerCase()) ? `You didn't ${yours(task)}.` : `You didn't get to “${yours(lower(text))}”.`;
+}
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function showTitle() { G.ticket++; G.screen = 'title'; view.reset(demo); letGo(); render(); }
@@ -535,8 +544,8 @@ function endCard() {
   const s = G.sim, won = s.over === 'won', by = s.over === 'switched' && !honest() && s.by && s.by.name;
   const end = s.over === 'switched' ? 'Your flame went out.' : 'The sun went down first.';
   const extras = el('div', 'row', button('plain', 'Share', copyShare), G.mode === 'month' ? button('plain', 'All days', () => { G.screen = 'month'; render(); }) : button('plain', 'Menu', showTitle));
-  const task = yours(lower(G.task));
-  const lostLine = by ? `You didn't ${task}. You started “${by}”.` : `You didn't ${task}. ${end}`;
+  const task = undone(G.task);
+  const lostLine = by ? `${task} You started “${by}”.` : `${task} ${end}`;
   const lostToday = G.set.task ? lostLine : `The door stayed shut. ${by ? `You started “${by}”.` : end}`;
   const why = lesson(s);
   const points = (n, note) => el('p', 'points', el('b', '', String(n)), el('span', '', note));
@@ -581,6 +590,12 @@ function endCard() {
     el('p', 'why', lesson(s)),
     G.days ? el('p', 'soft lasted', `You lasted ${plural(G.days, 'day')}.`) : null,
     changed, button('big', G.day > 1 ? 'Go again from day 1' : 'Go again', again), extras);
+  fit();
+}
+// a long task on a small phone: the words and the big number give way, never the buttons
+function fit() {
+  const box = document.querySelector('.in'), parts = [[box.querySelector('h2'), 15], [box.querySelector('.far b'), 30]];
+  for (let n = 0; n < 14 && box.scrollHeight > box.clientHeight; n++) for (const [p, least] of parts) p.style.fontSize = `${Math.max(least, parseFloat(getComputedStyle(p).fontSize) * 0.94)}px`;
 }
 
 /* ---------- page buttons and start-up ---------- */

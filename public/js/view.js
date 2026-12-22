@@ -339,7 +339,7 @@ export function createView(canvas) {
     c.save();
     c.beginPath(); c.rect(play.x, play.y, play.w, play.h); c.clip();
     c.translate(play.x, play.y);
-    if (v.shake > 0) c.translate(Math.sin(t * 71) * v.shake * 0.5, Math.cos(t * 83) * v.shake * 0.5);
+    if (v.shake > 0 && !calm.matches) c.translate(Math.sin(t * 71) * v.shake * 0.5, Math.cos(t * 83) * v.shake * 0.5);
     c.scale(S, S);
     art.drawWorld(c, { w: W, h: H, camY, t, scale: dpr * S, place: s.place, progress: s.y / s.length, light, pathX: W / 2, pathHalf: s.half, mult: s.over === 'won' ? 5 : s.over ? 1 : s.mult });
     speedLines(s);
