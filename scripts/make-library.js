@@ -27,23 +27,28 @@ const { sets } = library;
 
 const GENERAL = TASKS.common.at(-1).task;
 
+const TITLE = ['Email my professor', 'Call the dentist', 'Write my essay'];
+const DAYS = [1, 2, 3, 4];
+
 function writeSaved() {
-  const keys = [
-    ...[1, 2, 3, 4, 5, 6, 7].map((d) => setKey('month', MONTH_TASK, d)),
-    ...[1, 2, 3].map((d) => setKey('yours', GENERAL, d)),
-    ...TASKS.common.slice(0, 2).map((t) => setKey('yours', t.task, 1)),
-  ];
-  const real = Object.fromEntries(keys.filter((k) => sets[k]).map((k) => [k, sets[k]]));
-  const empty = !Object.keys(real).length;
-  write(SAVED, {
-    about: empty ? 'PLACEHOLDER for shape only, not AI output.' : 'Real AI sets saved from the live game.',
-    placeholder: empty,
-    sets: empty ? { placeholder: repairSet({}, { model: 'placeholder' }).set } : real,
-  });
-  console.log(`public/data/saved.json: ${empty ? 'placeholder only' : `${Object.keys(real).length} real sets`}`);
+  const real = {};
+  const keep = (key, change) => { if (sets[key]) real[key] = { ...sets[key], ...change }; };
+  for (const task of [...TITLE, GENERAL]) for (const day of DAYS) {
+    // From day 2 the saved verdict is about a simulated player, so the browser file does not carry it.
+    keep(setKey('yours', task, day), day > 1 ? { read: `Day ${day}. The door is ahead.` } : {});
+  }
+  for (let stage = 1; stage <= 7; stage++) keep(setKey('month', MONTH_TASK, stage));
+  const count = Object.keys(real).length;
+  writeFileSync(SAVED, `${JSON.stringify({
+    about: count ? 'Real AI sets saved from the live game.' : 'PLACEHOLDER for shape only, not AI output.',
+    placeholder: !count,
+    general: setKey('yours', GENERAL, 1).slice(0, -2),
+    sets: count ? real : { placeholder: repairSet({}, { model: 'placeholder' }).set },
+  })}\n`);
+  console.log(`public/data/saved.json: ${count ? `${count} real sets` : 'placeholder only'}`);
 }
 
-/** Days 2 and 3 need a yesterday. This simulated player falls for the two strongest ideas. */
+/** Later days need a yesterday. This simulated player falls for the two strongest ideas. */
 function simulatedHistory(previous) {
   const strongest = previous.ideas.filter((i) => !i.worth).sort((a, b) => b.pull - a.pull);
   const slim = (ideas, ms) => ideas.map(({ name, theme, move }, i) => ({ name, theme, move, ...(ms && { ms: ms - i * 900 }) }));
@@ -51,14 +56,14 @@ function simulatedHistory(previous) {
 }
 
 const job = (mode, task, day, chained = day > 1) => ({ key: setKey(mode, task, day), before: chained ? setKey(mode, task, day - 1) : null, body: { mode, task, day } });
+const others = TASKS.common.map((t) => t.task).filter((t) => t !== GENERAL && !TITLE.includes(t));
+const todayFirst = TASKS.daily.map((_, i) => TASKS.daily[(Math.floor((Date.now() / 3_600_000 + 5.5) / 24) + i) % TASKS.daily.length]);
 const jobs = [
-  job('yours', GENERAL, 1),
-  ...[1, 2, 3, 4, 5, 6, 7].map((d) => job('month', MONTH_TASK, d)),
-  ...TASKS.common.slice(0, -1).map((t) => job('yours', t.task, 1)),
-  job('yours', GENERAL, 2), job('yours', GENERAL, 3),
-  ...TASKS.daily.map((t) => job('yours', t, 1)),
-  ...TASKS.common.slice(0, -1).map((t) => job('yours', t.task, 2)),
-  ...TASKS.common.slice(0, -1).map((t) => job('yours', t.task, 3)),
+  ...[...TITLE, GENERAL].map((t) => job('yours', t, 1)),
+  ...[1, 2, 3, 4, 5, 6, 7].map((d) => job('month', MONTH_TASK, d, false)),
+  ...[2, 3, 4].flatMap((d) => [...TITLE, GENERAL].map((t) => job('yours', t, d))),
+  ...todayFirst.map((t) => job('yours', t, 1)),
+  ...[1, 2, 3].flatMap((d) => others.map((t) => job('yours', t, d))),
 ];
 
 if (!args['saved-only']) {

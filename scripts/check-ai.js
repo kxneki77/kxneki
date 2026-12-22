@@ -76,6 +76,17 @@ await test('text is cleaned and cut at a word', () => {
   assert.ok(fit('x'.repeat(100), 26).length === 26);
   assert.equal(cleanText('कृपया लिखें'), 'कृपया लिखें');
 });
+await test('seven different shapes, no labels and no exclamation marks', () => {
+  const raw = reply({ read: 'You sorted the folders. Nice orbit.' });
+  raw.ideas.forEach((i) => { i.shape = 'box'; i.pitch = 'Go now! It is fun!'; });
+  raw.ideas[1].name = 'Clean 2,400 unread!'; raw.ideas[2].pitch = 'A sneaky one. Really?!';
+  raw.boss.lines = ['Come here!', 'Feel the pull.', 'Two! Now?!'];
+  const { set } = repairSet(raw, { day: 2 });
+  valid(set); assert.equal(new Set(set.ideas.map((i) => i.shape)).size, 7);
+  assert.equal(set.read, 'You sorted the folders.'); assert.equal(set.ideas[0].pitch, 'Go now. It is fun.');
+  assert.equal(set.ideas[1].name, 'Clean 2,400 unread'); assert.equal(set.ideas[1].shape, 'phone'); assert.equal(set.ideas[2].pitch, 'Really?');
+  assert.ok(!JSON.stringify(set.boss).includes('!') && !/pull\./.test(set.boss.lines.join()));
+});
 await test('a long pitch ends at a full clause', () => {
   const pitch = (value) => { const raw = reply(); raw.ideas[0].pitch = value; return repairSet(raw, {}).set.ideas[0].pitch; };
   assert.equal(pitch('Program a chatbot to generate vows, then admire its style?'), 'Program a chatbot to generate vows?');
