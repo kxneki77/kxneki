@@ -28,7 +28,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 .small:hover svg { fill: var(--gold); }
 .small .off, .small[aria-pressed="false"] .on { display: none; }
 .small[aria-pressed="false"] .off { display: inline; }
-body.playing .tag { display: none; }
+/* on the end screens the door sign is up there, so the tag goes to the foot of the picture */
+@media (min-width: 1000px) { .tag { font-size: 15px; } }
+body.ended .tag { top: calc(var(--play-y) + var(--play-h) - 40px); }
 
 .pad { position: fixed; z-index: 5; bottom: calc(22px + env(safe-area-inset-bottom)); width: 92px; height: 92px; border-radius: 50%; background: var(--paper); border: 4px solid var(--ink); display: grid; place-content: center; line-height: 1.05; touch-action: none; }
 .pad b { font: 400 36px/1 var(--show); }

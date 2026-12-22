@@ -274,6 +274,7 @@ export function createView(canvas) {
     if (labels) {
       const { x: wx, y: wy } = at(s.x, s.y), size = v.wide ? 18 : 15;
       v.blocks = [{ l: wx - 24 * S, r: wx + 24 * S, t: wy - 40 * S, b: wy + 34 * S }];
+      if (v.play.w) v.blocks.push({ l: v.play.x, r: v.play.x + 200, t: v.play.y, b: v.play.y + 44 }); // the AI tag's corner
       if (hand) v.blocks.push({ l: h2.at.x - 38 * S, r: h2.at.x + 38 * S, t: h2.at.y - 36 * S, b: h2.at.y + 46 * S });
       if (b.on) { const { x: kx, y: ky, z } = at(b.x, b.y - 40), k = CAT / 0.72 * z; v.blocks.push({ l: kx - 62 * S * k, r: kx + 96 * S * k, t: ky - 128 * S * k, b: ky + 6 * S }); }
       if (pinned) slip(s.set.door, play.x + play.w / 2, pinY, { size: size + 4, max: 340, fixed: true });

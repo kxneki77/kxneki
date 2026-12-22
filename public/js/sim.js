@@ -9,7 +9,7 @@ export const RULES = {
   kSpeed: 1.8, kPull: 0.5, kCost: 17, kFloor: 5,
   parkRange: 130, parkEvery: 0.5, jar: 3, cool: 14,
   bossFrom: 0.8, catReach: 50, catDrain: 9, catDay: 24, playerR: 10,
-  pullDay: 2.1, pullStep: 0.4, catDayOne: 3.4, catStep: 0.2,
+  pullDay: 2.1, pullStep: 0.4, catDayOne: 3.4, catStep: 0.2, catLate: 31, catEase: 0.5,
   cold: 50, gold: 300, win: 500, perSecond: 10,
 };
 const R = RULES;
@@ -66,7 +66,7 @@ export function createDay({ set, day = 1 }) {
   // a set says which ideas are strong, the day says how strong strong is: one set is never far harder than another
   const mean = s.ideas.reduce((a, i) => a + i.pull, 0) / s.ideas.length, base = R.pullDay + R.pullStep * Math.min(6, day - 1);
   for (const i of s.ideas) i.grip = base + clamp(i.pull - mean, -1.5, 1.5) * 0.6;
-  s.boss.grip = R.catDayOne + R.catStep * Math.min(6, day - 1) + clamp(set.boss.pull - 4, -1, 1) * 0.2;
+  s.boss.grip = R.catDayOne + R.catStep * Math.min(6, day - 1) - (day > 2 ? R.catEase : 0) + clamp(set.boss.pull - 4, -1, 1) * 0.2;
   s.nextId = s.ideas.length;
   s.step = (input) => step(s, input);
   s.settle = () => { while (s.jar.length) openJar(s, 0); };
@@ -271,7 +271,7 @@ function step(s, input) {
   if (touch) {
     s.held += DT;
     s.focus -= (s.day === 1 && !s.usedX ? Math.min(drain, R.drainFirst + Math.max(0, s.held - R.gentle) * 6) : drain) * DT;
-  } else if (inPaw) s.focus -= Math.min(drain, R.catDrain + R.catDay * (s.day - 1)) * DT;
+  } else if (inPaw) s.focus -= Math.min(drain, s.day > 2 ? R.catLate : R.catDrain + R.catDay * (s.day - 1)) * DT;
   if (push) s.focus = Math.max(Math.min(s.focus, R.kFloor), s.focus - R.kCost * DT);
   else if (!touch && !inPaw && s.onPath && !(b.on && b.wave)) s.focus += R.refill * DT;
   s.focus = clamp(s.focus, 0, R.focus);
