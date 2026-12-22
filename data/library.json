@@ -9,8 +9,8 @@
    "place": "rain",
    "ideas": [
     {
-     "name": "Update floss spreadsheet",
-     "pitch": "I can finally compare mint vs charcoal",
+     "name": "Write a floss diary",
+     "pitch": "Day one: I bought floss. Strong start.",
      "theme": "tools",
      "move": "wait",
      "pull": 1,
@@ -21,8 +21,8 @@
      "side": "left"
     },
     {
-     "name": "Download floss app",
-     "pitch": "An app will pick the perfect thread",
+     "name": "Time my brushing",
+     "pitch": "Two minutes a side. Maybe three. For science.",
      "theme": "tools",
      "move": "chase",
      "pull": 1,
@@ -33,8 +33,8 @@
      "side": "right"
     },
     {
-     "name": "Organize dental folder",
-     "pitch": "A tidy folder feels like a clean mouth",
+     "name": "Sort my toothbrushes",
+     "pitch": "Soft, medium, and the one I clean taps with.",
      "theme": "tools",
      "move": "split",
      "pull": 2,
@@ -45,8 +45,8 @@
      "side": "right"
     },
     {
-     "name": "Call the dentist",
-     "pitch": "Dial now, say you need an appointment",
+     "name": "Ring and say one line",
+     "pitch": "Say: I need a check-up. They do the rest.",
      "theme": "tools",
      "move": "wait",
      "pull": 3,
@@ -57,8 +57,8 @@
      "side": "left"
     },
     {
-     "name": "Ask roommate about dentist",
-     "pitch": "They might share their discount code",
+     "name": "Poll the flat on dentists",
+     "pitch": "Four people, nine opinions, one scary story.",
      "theme": "people",
      "move": "chase",
      "pull": 1,
@@ -69,8 +69,8 @@
      "side": "right"
     },
     {
-     "name": "Sync floss data to mirror",
-     "pitch": "My mirror will remind me daily",
+     "name": "Fit a brighter mirror",
+     "pitch": "If I can see the tooth, I can reason with it.",
      "theme": "tools",
      "move": "orbit",
      "pull": 2,
@@ -81,8 +81,8 @@
      "side": "left"
     },
     {
-     "name": "Integrate dentist calendar",
-     "pitch": "Calendar alerts beat procrastination every time",
+     "name": "Draw a map of my mouth",
+     "pitch": "The dentist will want directions.",
      "theme": "tools",
      "move": "orbit",
      "pull": 2,
@@ -94,12 +94,12 @@
     }
    ],
    "boss": {
-    "name": "Full Dental Toolkit",
-    "pitch": "All the gadgets to never miss a call",
+    "name": "Buy the dentist's chair",
+    "pitch": "It reclines. I may never need the dentist.",
     "lines": [
-     "I'll set up the perfect reminder.",
-     "I'll get you a discount coupon.",
-     "I'll schedule it while you snooze."
+     "Sit. My chair does not tip back.",
+     "They have a drill. I have a cushion.",
+     "Please. I like you with toothache."
     ],
     "rhythm": "steady",
     "pull": 4
@@ -114,8 +114,8 @@
    "place": "market",
    "ideas": [
     {
-     "name": "Edit my outline",
-     "pitch": "I can polish this outline forever, looks impressive.",
+     "name": "Reread my best old essay",
+     "pitch": "I was brilliant in March. What happened?",
      "theme": "comfort",
      "move": "wait",
      "pull": 1,
@@ -126,8 +126,8 @@
      "side": "left"
     },
     {
-     "name": "Polish bibliography",
-     "pitch": "Formatting citations feels like winning a tiny",
+     "name": "Colour-code the sources",
+     "pitch": "Yellow for good. Pink for never opened.",
      "theme": "tools",
      "move": "orbit",
      "pull": 1,
@@ -138,8 +138,8 @@
      "side": "right"
     },
     {
-     "name": "Record vlog draft",
-     "pitch": "Followers will love watching me think aloud.",
+     "name": "Film myself thinking",
+     "pitch": "Chin on hand. Stare at rain. Very essay.",
      "theme": "fame",
      "move": "chase",
      "pull": 2,
@@ -150,8 +150,8 @@
      "side": "right"
     },
     {
-     "name": "Design flashy cover",
-     "pitch": "A neon cover will get instant applause.",
+     "name": "Give it a dramatic title",
+     "pitch": "Something with a colon. They love a colon.",
      "theme": "newness",
      "move": "zigzag",
      "pull": 2,
@@ -162,8 +162,8 @@
      "side": "left"
     },
     {
-     "name": "Write intro paragraph",
-     "pitch": "Just type the first 100 words, no editing.",
+     "name": "Write the middle first",
+     "pitch": "Skip the opening. Start where you have a point.",
      "theme": "comfort",
      "move": "wait",
      "pull": 1,
@@ -174,8 +174,8 @@
      "side": "right"
     },
     {
-     "name": "Host live reading",
-     "pitch": "Live audience hype beats any deadline pressure.",
+     "name": "Read it aloud to a crowd",
+     "pitch": "It is one sentence, but I do the voice.",
      "theme": "fame",
      "move": "chase",
      "pull": 2,
@@ -186,8 +186,8 @@
      "side": "left"
     },
     {
-     "name": "Enter essay contest",
-     "pitch": "Winning would prove I'm the ultimate wordsmith.",
+     "name": "Enter it for a prize",
+     "pitch": "I need an acceptance speech before page one.",
      "theme": "fame",
      "move": "chase",
      "pull": 2,
@@ -199,12 +199,12 @@
     }
    ],
    "boss": {
-    "name": "Publish bestseller essay",
-    "pitch": "Everyone will quote me forever.",
+    "name": "Write the whole bestseller",
+    "pitch": "An essay is only a shy novel.",
     "lines": [
-     "Imagine the headlines.",
-     "Your name on every syllabus.",
-     "I'll even sponsor your coffee."
+     "Sit. I have shed on your notes.",
+     "Your title is long enough already.",
+     "Please. I am asleep on page two."
     ],
     "rhythm": "steady",
     "pull": 4
@@ -219,8 +219,8 @@
    "place": "lane",
    "ideas": [
     {
-     "name": "Sketch a mockup",
-     "pitch": "Just need one more draft, it'll be perfect.",
+     "name": "Set up the perfect lamp",
+     "pitch": "Good work needs light from one exact angle.",
      "theme": "tools",
      "move": "wait",
      "pull": 1,
@@ -231,8 +231,8 @@
      "side": "left"
     },
     {
-     "name": "Create a mood board",
-     "pitch": "If the vibe's right, the work will flow.",
+     "name": "Pin up a vision board",
+     "pitch": "Nine pictures of people who have started.",
      "theme": "tools",
      "move": "orbit",
      "pull": 1,
@@ -243,8 +243,8 @@
      "side": "right"
     },
     {
-     "name": "Buy a fancy font",
-     "pitch": "Shiny letters will magically inspire the whole",
+     "name": "Buy a serious pen",
+     "pitch": "The old one has a history of not starting.",
      "theme": "newness",
      "move": "zigzag",
      "pull": 2,
@@ -255,8 +255,8 @@
      "side": "right"
     },
     {
-     "name": "Write first line",
-     "pitch": "Just type the opening sentence, then stop.",
+     "name": "Do the first two minutes",
+     "pitch": "Set a timer. You may stop when it rings.",
      "theme": "tools",
      "move": "wait",
      "pull": 1,
@@ -267,8 +267,8 @@
      "side": "left"
     },
     {
-     "name": "Watch a trend webinar",
-     "pitch": "Latest buzz will give me the perfect structure.",
+     "name": "Watch others do it",
+     "pitch": "They make it look easy. I will watch one more.",
      "theme": "newness",
      "move": "zigzag",
      "pull": 2,
@@ -279,8 +279,8 @@
      "side": "right"
     },
     {
-     "name": "Build a prototype widget",
-     "pitch": "One widget proves the whole concept works.",
+     "name": "Build a countdown clock",
+     "pitch": "Ten, nine, eight. Let me adjust the eight.",
      "theme": "tools",
      "move": "split",
      "pull": 2,
@@ -291,8 +291,8 @@
      "side": "left"
     },
     {
-     "name": "Write a flashy intro",
-     "pitch": "A snazzy start will hide the missing core.",
+     "name": "Skip to the fun part",
+     "pitch": "The start is the dull bit. Everyone says so.",
      "theme": "comfort",
      "move": "sneak",
      "pull": 1,
@@ -304,12 +304,12 @@
     }
    ],
    "boss": {
-    "name": "Launch a brand campaign",
-    "pitch": "All the hype will cover the unfinished core.",
+    "name": "Start a movement",
+    "pitch": "Thousands of us, all about to begin.",
     "lines": [
-     "We'll get viral fame",
-     "Investors will love it",
-     "Everyone will think you're brilliant"
+     "Sit. It has waited this long.",
+     "I started something once. Horrible.",
+     "Please. The chair misses you."
     ],
     "rhythm": "steady",
     "pull": 4
@@ -324,8 +324,8 @@
    "place": "market",
    "ideas": [
     {
-     "name": "Draft perfect intro",
-     "pitch": "My intro should win a Nobel.",
+     "name": "Soften the second line",
+     "pitch": "It sounded needy. Now it sounds like a threat.",
      "theme": "comfort",
      "move": "wait",
      "pull": 1,
@@ -336,8 +336,8 @@
      "side": "left"
     },
     {
-     "name": "Start a mentorship blog",
-     "pitch": "Mentoring will make me a legend instantly.",
+     "name": "Win their favourite prize",
+     "pitch": "I would bring it up casually in line one.",
      "theme": "fame",
      "move": "zigzag",
      "pull": 2,
@@ -348,8 +348,8 @@
      "side": "left"
     },
     {
-     "name": "Polish reference list",
-     "pitch": "If citations sparkle, they'll remember me.",
+     "name": "Read their entire thesis",
+     "pitch": "Page 4 of 300. Soon I can mention page 4.",
      "theme": "tools",
      "move": "orbit",
      "pull": 1,
@@ -360,8 +360,8 @@
      "side": "right"
     },
     {
-     "name": "Create fancy slide",
-     "pitch": "A slide deck could go viral tomorrow.",
+     "name": "Draw them a diagram",
+     "pitch": "It shows me, the email, and the gap between us.",
      "theme": "comfort",
      "move": "sneak",
      "pull": 1,
@@ -372,8 +372,8 @@
      "side": "right"
     },
     {
-     "name": "Send one sentence",
-     "pitch": "Write a brief question and hit send.",
+     "name": "Hit send with the typo",
+     "pitch": "They will live. So will you.",
      "theme": "comfort",
      "move": "wait",
      "pull": 1,
@@ -384,8 +384,8 @@
      "side": "left"
     },
     {
-     "name": "Plan a conference talk",
-     "pitch": "A keynote will boost my academic clout.",
+     "name": "Found my own university",
+     "pitch": "I would have to email only myself.",
      "theme": "fame",
      "move": "chase",
      "pull": 2,
@@ -396,8 +396,8 @@
      "side": "left"
     },
     {
-     "name": "Design poster",
-     "pitch": "Poster awards guarantee future citations, right?",
+     "name": "Give a guest lecture",
+     "pitch": "Topic: emails I have nearly sent.",
      "theme": "fame",
      "move": "chase",
      "pull": 2,
@@ -409,12 +409,12 @@
     }
    ],
    "boss": {
-    "name": "Become Department Star",
-    "pitch": "Everyone will cite your brilliance forever.",
+    "name": "Win the big science prize",
+    "pitch": "They would write to me first. In gold ink.",
     "lines": [
-     "Imagine applause at every lecture.",
-     "Colleagues will beg for your advice.",
-     "Your name will grace every grant."
+     "Stay. Your professor is at lunch.",
+     "I have office hours. All of them.",
+     "Please. My inbox is only birds."
     ],
     "rhythm": "steady",
     "pull": 5
@@ -429,8 +429,8 @@
    "place": "rain",
    "ideas": [
     {
-     "name": "Update tooth reminder",
-     "pitch": "Just a quick calendar tweak.",
+     "name": "Switch to softer food",
+     "pitch": "Soup has never once needed a dentist.",
      "theme": "comfort",
      "move": "wait",
      "pull": 1,
@@ -441,8 +441,8 @@
      "side": "left"
     },
     {
-     "name": "Fix floss spreadsheet",
-     "pitch": "Numbers will make me feel prepared.",
+     "name": "Test nine toothpastes",
+     "pitch": "One of them must do fillings.",
      "theme": "tools",
      "move": "orbit",
      "pull": 1,
@@ -453,8 +453,8 @@
      "side": "right"
     },
     {
-     "name": "Sync dentist contacts",
-     "pitch": "They'll answer when I'm ready.",
+     "name": "Find a fan of dentists",
+     "pitch": "Somebody must enjoy it. I want their number.",
      "theme": "people",
      "move": "chase",
      "pull": 1,
@@ -465,8 +465,8 @@
      "side": "right"
     },
     {
-     "name": "Print insurance card",
-     "pitch": "One page, then I'm done.",
+     "name": "Chew on the other side",
+     "pitch": "I have a whole spare side. Why rush?",
      "theme": "comfort",
      "move": "sneak",
      "pull": 1,
@@ -477,8 +477,8 @@
      "side": "left"
     },
     {
-     "name": "Dial dentist now",
-     "pitch": "One call, no more excuses.",
+     "name": "Dial before you sit down",
+     "pitch": "Standing up, it is a two-minute call.",
      "theme": "tools",
      "move": "wait",
      "pull": 1,
@@ -489,8 +489,8 @@
      "side": "right"
     },
     {
-     "name": "Design template",
-     "pitch": "A perfect form saves future calls.",
+     "name": "Rehearse the phone call",
+     "pitch": "Hello, it is me, the mouth.",
      "theme": "tools",
      "move": "split",
      "pull": 2,
@@ -501,8 +501,8 @@
      "side": "left"
     },
     {
-     "name": "Build floss tracking app",
-     "pitch": "My own app beats any reminder.",
+     "name": "Build a tooth robot",
+     "pitch": "It polishes. It hums. It never asks about floss.",
      "theme": "newness",
      "move": "split",
      "pull": 2,
@@ -514,12 +514,12 @@
     }
    ],
    "boss": {
-    "name": "Automate dental scheduler",
-    "pitch": "All appointments booked without me.",
+    "name": "Raise a robot dentist",
+    "pitch": "It makes the call, and answers it.",
     "lines": [
-     "I'll handle every reminder.",
-     "You'll look ultra organized.",
-     "Just ignore the actual call."
+     "Stay. Nobody here says open wide.",
+     "The hold music is one long flute.",
+     "Please. I sat on the phone for you."
     ],
     "rhythm": "steady",
     "pull": 5
@@ -534,8 +534,8 @@
    "place": "market",
    "ideas": [
     {
-     "name": "Check design trends",
-     "pitch": "Just a quick scroll, right?",
+     "name": "Find a comfier chair",
+     "pitch": "My back has questions about this project.",
      "theme": "comfort",
      "move": "wait",
      "pull": 1,
@@ -546,8 +546,8 @@
      "side": "left"
     },
     {
-     "name": "Download UI kit",
-     "pitch": "Free assets always help, don't they?",
+     "name": "Collect all the gear",
+     "pitch": "I own everything except the first step.",
      "theme": "tools",
      "move": "chase",
      "pull": 1,
@@ -558,8 +558,8 @@
      "side": "right"
     },
     {
-     "name": "Read a design article",
-     "pitch": "Two minutes won't hurt, honestly.",
+     "name": "Read about early risers",
+     "pitch": "They start at five. I could read at five.",
      "theme": "newness",
      "move": "sneak",
      "pull": 1,
@@ -570,8 +570,8 @@
      "side": "right"
     },
     {
-     "name": "Write first paragraph",
-     "pitch": "Just the opening sentence, no edits needed.",
+     "name": "Open it and look",
+     "pitch": "One minute of looking. Then change one thing.",
      "theme": "tools",
      "move": "wait",
      "pull": 1,
@@ -582,8 +582,8 @@
      "side": "left"
     },
     {
-     "name": "Explore shiny plugin",
-     "pitch": "It's new, it'll speed everything up.",
+     "name": "Try a whole new method",
+     "pitch": "It has seven steps. None of them is the thing.",
      "theme": "newness",
      "move": "zigzag",
      "pull": 2,
@@ -594,8 +594,8 @@
      "side": "right"
     },
     {
-     "name": "Try latest library",
-     "pitch": "Everyone's using it, I should too.",
+     "name": "Swap it for a new thing",
+     "pitch": "This one I would actually start. Probably.",
      "theme": "newness",
      "move": "zigzag",
      "pull": 2,
@@ -606,8 +606,8 @@
      "side": "left"
     },
     {
-     "name": "Start challenge",
-     "pitch": "My name on the leaderboard sounds nice.",
+     "name": "Announce a thirty-day run",
+     "pitch": "Day one is the announcement. Day two is rest.",
      "theme": "fame",
      "move": "split",
      "pull": 1,
@@ -619,12 +619,12 @@
     }
    ],
    "boss": {
-    "name": "Launch full-blown product",
-    "pitch": "All the new toys, all at once",
+    "name": "Open a school for starters",
+    "pitch": "I will teach the first step. Someone must.",
     "lines": [
-     "It will look spectacular",
-     "Everyone will notice you",
-     "You'll finally finish something"
+     "Stay. The thing is asleep.",
+     "Starting is mostly standing up.",
+     "Please. I have only just got warm."
     ],
     "rhythm": "steady",
     "pull": 3
@@ -639,8 +639,8 @@
    "place": "market",
    "ideas": [
     {
-     "name": "Draft reminder email",
-     "pitch": "I'll sound professional, right?",
+     "name": "Wait for it to stop",
+     "pitch": "It hurt less on Tuesday. That is a trend.",
      "theme": "comfort",
      "move": "wait",
      "pull": 1,
@@ -651,8 +651,8 @@
      "side": "left"
     },
     {
-     "name": "Set up calendar alert",
-     "pitch": "One click, never forget again.",
+     "name": "Score the ache hourly",
+     "pitch": "Four out of ten. Four. Still four. Fascinating.",
      "theme": "tools",
      "move": "orbit",
      "pull": 1,
@@ -663,8 +663,8 @@
      "side": "right"
     },
     {
-     "name": "Create floss budget",
-     "pitch": "Saving pennies while flossing?",
+     "name": "Invest in toothpaste",
+     "pitch": "If I am buying this much, I should own some.",
      "theme": "money",
      "move": "zigzag",
      "pull": 2,
@@ -675,8 +675,8 @@
      "side": "right"
     },
     {
-     "name": "Download dental app",
-     "pitch": "It'll track everything for me.",
+     "name": "Record a braver ringtone",
+     "pitch": "I would answer the dentist to a trumpet.",
      "theme": "tools",
      "move": "chase",
      "pull": 1,
@@ -687,8 +687,8 @@
      "side": "left"
     },
     {
-     "name": "Split file into PDFs",
-     "pitch": "One PDF per tooth.",
+     "name": "Write my molar's memoir",
+     "pitch": "Chapter one: The Toffee.",
      "theme": "tools",
      "move": "split",
      "pull": 2,
@@ -699,8 +699,8 @@
      "side": "right"
     },
     {
-     "name": "Call dentist now",
-     "pitch": "Dial five, just one minute.",
+     "name": "Ask for any free slot",
+     "pitch": "Say any day works. Then it is booked.",
      "theme": "tools",
      "move": "wait",
      "pull": 1,
@@ -711,8 +711,8 @@
      "side": "left"
     },
     {
-     "name": "Split schedule into slots",
-     "pitch": "Tiny slots feel easier.",
+     "name": "Plan a waiting room outfit",
+     "pitch": "Something that says I floss.",
      "theme": "comfort",
      "move": "split",
      "pull": 1,
@@ -724,12 +724,12 @@
     }
    ],
    "boss": {
-    "name": "Ultimate Dental Toolkit",
-    "pitch": "All the gadgets you'll never use.",
+    "name": "Open a tooth museum",
+    "pitch": "Mine would be the star exhibit. Untouched.",
     "lines": [
-     "It'll make you look professional.",
-     "You'll finally feel prepared.",
-     "You'll never miss a checkup."
+     "Sit. You floss enough for both of us.",
+     "My teeth are awful. I sleep fine.",
+     "Please. Teeth are only small bones."
     ],
     "rhythm": "steady",
     "pull": 5
@@ -744,8 +744,8 @@
    "place": "rain",
    "ideas": [
     {
-     "name": "Film the intro",
-     "pitch": "A video essay is trendier anyway.",
+     "name": "Film it as a documentary",
+     "pitch": "Slow close-up of me, not writing. Powerful.",
      "theme": "fame",
      "move": "chase",
      "pull": 1,
@@ -756,8 +756,8 @@
      "side": "left"
     },
     {
-     "name": "Design the cover",
-     "pitch": "The font matters more than the text.",
+     "name": "Design the book cover",
+     "pitch": "My name is bigger than the title. Correct.",
      "theme": "fame",
      "move": "orbit",
      "pull": 2,
@@ -768,8 +768,8 @@
      "side": "right"
     },
     {
-     "name": "Draft the first line",
-     "pitch": "Ugly words now. Pretty ones later.",
+     "name": "Type one true thing",
+     "pitch": "Say the point like you would say it to a friend.",
      "theme": "tools",
      "move": "wait",
      "pull": 1,
@@ -780,8 +780,8 @@
      "side": "right"
     },
     {
-     "name": "Outline the title",
-     "pitch": "Once the title stops me, I'll write.",
+     "name": "Look up a fancier word",
+     "pitch": "Utilise. No. Employ. No. Use. No.",
      "theme": "tools",
      "move": "sneak",
      "pull": 1,
@@ -792,8 +792,8 @@
      "side": "left"
     },
     {
-     "name": "Record a trailer",
-     "pitch": "An audio teaser proves I have thoughts.",
+     "name": "Cut a trailer for it",
+     "pitch": "In a world with no second paragraph.",
      "theme": "fame",
      "move": "split",
      "pull": 3,
@@ -804,8 +804,8 @@
      "side": "right"
     },
     {
-     "name": "Invite a critic",
-     "pitch": "They can tell me what to write.",
+     "name": "Invite a harsh critic",
+     "pitch": "If they cry at the title, I am nearly done.",
      "theme": "people",
      "move": "split",
      "pull": 2,
@@ -816,8 +816,8 @@
      "side": "left"
     },
     {
-     "name": "Style the font",
-     "pitch": "Serif or sans? The vibe is crucial.",
+     "name": "Practise my autograph",
+     "pitch": "Readers will queue. My hand must be ready.",
      "theme": "fame",
      "move": "orbit",
      "pull": 2,
@@ -829,12 +829,12 @@
     }
    ],
    "boss": {
-    "name": "Premiere the concept",
-    "pitch": "Why hide the masterpiece? Show the concept.",
+    "name": "Premiere it as a film",
+    "pitch": "Nobody asks a film for its sources.",
     "lines": [
-     "Imagine the applause for the vision.",
-     "They will await your grand reveal.",
-     "I have already drafted the banner."
+     "Stay. The essay is resting.",
+     "My tail is on the space bar.",
+     "Please. Nobody reads footnotes to me."
     ],
     "rhythm": "steady",
     "pull": 5
@@ -849,8 +849,8 @@
    "place": "rain",
    "ideas": [
     {
-     "name": "Read tutorial docs",
-     "pitch": "Just one more page, it'll clarify everything.",
+     "name": "Read the manual twice",
+     "pitch": "There was a footnote. It changes everything.",
      "theme": "tools",
      "move": "wait",
      "pull": 1,
@@ -861,8 +861,8 @@
      "side": "left"
     },
     {
-     "name": "Check error logs",
-     "pitch": "Maybe the logs will reveal a hidden shortcut.",
+     "name": "Check what could go wrong",
+     "pitch": "Forty things so far. I am being responsible.",
      "theme": "comfort",
      "move": "chase",
      "pull": 1,
@@ -873,8 +873,8 @@
      "side": "right"
     },
     {
-     "name": "Just code the first line",
-     "pitch": "Open the file and type a hello.",
+     "name": "Finish one tiny corner",
+     "pitch": "Pick the smallest bit. Finish only that.",
      "theme": "tools",
      "move": "wait",
      "pull": 1,
@@ -885,8 +885,8 @@
      "side": "right"
     },
     {
-     "name": "Refactor variable names",
-     "pitch": "Cleaner code feels like a tiny victory.",
+     "name": "Practise looking busy",
+     "pitch": "Frown. Nod. Sigh at the page. Perfect.",
      "theme": "fame",
      "move": "orbit",
      "pull": 1,
@@ -897,8 +897,8 @@
      "side": "left"
     },
     {
-     "name": "Write unit test",
-     "pitch": "One test now, the rest will follow.",
+     "name": "Price the finished thing",
+     "pitch": "Worth a lot. Shame it is not real yet.",
      "theme": "money",
      "move": "split",
      "pull": 2,
@@ -909,8 +909,8 @@
      "side": "right"
     },
     {
-     "name": "Install framework",
-     "pitch": "Shiny framework promises half the work done.",
+     "name": "Order a fresh start kit",
+     "pitch": "Everything in it smells like a new me.",
      "theme": "newness",
      "move": "zigzag",
      "pull": 2,
@@ -921,8 +921,8 @@
      "side": "left"
     },
     {
-     "name": "Watch beta feature demo",
-     "pitch": "Demo looks perfect, why not start there?",
+     "name": "Plan the sequel",
+     "pitch": "Part two is so much clearer than part one.",
      "theme": "newness",
      "move": "zigzag",
      "pull": 2,
@@ -934,12 +934,12 @@
     }
    ],
    "boss": {
-    "name": "Build the whole product",
-    "pitch": "All the new tools, all the hype, all at once.",
+    "name": "Begin a better life",
+    "pitch": "New town, new hat, same thing to start.",
     "lines": [
-     "It'll be the coolest thing ever.",
-     "Everyone will admire your brilliance.",
-     "You'll finally finish it tomorrow."
+     "Sit. Tomorrow has more room in it.",
+     "We were so happy not starting.",
+     "Please. I will be so bored alone."
     ],
     "rhythm": "steady",
     "pull": 5
@@ -950,12 +950,12 @@
    "model": "gpt-oss-120b",
    "ok": true,
    "door": "CLEAR OUT WARDROBE",
-   "read": "You'll probably start by counting every sweater.",
+   "read": "You will try on everything once and keep it all.",
    "place": "lane",
    "ideas": [
     {
-     "name": "Sort receipts",
-     "pitch": "I can finally file those receipts.",
+     "name": "Price my old jackets",
+     "pitch": "Vintage. That is what the stain is called.",
      "theme": "money",
      "move": "wait",
      "pull": 2,
@@ -966,8 +966,8 @@
      "side": "left"
     },
     {
-     "name": "Donate shoes",
-     "pitch": "My friend will thank me later.",
+     "name": "Ask who wants the hat",
+     "pitch": "It needs the right home. I must interview people.",
      "theme": "people",
      "move": "chase",
      "pull": 1,
@@ -978,8 +978,8 @@
      "side": "right"
     },
     {
-     "name": "Drop one pile",
-     "pitch": "Put one bag on the floor, done.",
+     "name": "Fill one bag",
+     "pitch": "One bag, no trying on. Then it leaves the house.",
      "theme": "comfort",
      "move": "wait",
      "pull": 1,
@@ -990,8 +990,8 @@
      "side": "right"
     },
     {
-     "name": "Organise photos",
-     "pitch": "All those pictures need a folder.",
+     "name": "Sort socks by mood",
+     "pitch": "These two are not a pair. They are a situation.",
      "theme": "tools",
      "move": "orbit",
      "pull": 3,
@@ -1002,8 +1002,8 @@
      "side": "left"
     },
     {
-     "name": "Vacuum carpet",
-     "pitch": "Just a quick vacuum won't hurt.",
+     "name": "Try on the old jeans",
+     "pitch": "If I hold my breath, it is still that summer.",
      "theme": "comfort",
      "move": "sneak",
      "pull": 1,
@@ -1014,8 +1014,8 @@
      "side": "right"
     },
     {
-     "name": "Repaint ceiling",
-     "pitch": "A fresh ceiling feels like new.",
+     "name": "Build a walk-in wardrobe",
+     "pitch": "The clothes are fine. The room is too small.",
      "theme": "newness",
      "move": "zigzag",
      "pull": 3,
@@ -1026,8 +1026,8 @@
      "side": "left"
     },
     {
-     "name": "Design layout",
-     "pitch": "I'll sketch the perfect closet.",
+     "name": "Stage a fashion show",
+     "pitch": "The cat gets a front row seat.",
      "theme": "fame",
      "move": "split",
      "pull": 3,
@@ -1039,12 +1039,12 @@
     }
    ],
    "boss": {
-    "name": "Ultimate Closet Overhaul",
-    "pitch": "All the stuff, all at once.",
+    "name": "Open a vintage shop",
+    "pitch": "It is not clutter if it has a price tag.",
     "lines": [
-     "Imagine a perfectly curated closet.",
-     "You could brag about it on socials.",
-     "You'll finally stop avoiding it."
+     "Sit. I live in that wardrobe.",
+     "The jumper on top is my bed.",
+     "Please. Leave me the wool ones."
     ],
     "rhythm": "steady",
     "pull": 3
@@ -1055,12 +1055,12 @@
    "model": "qwen3.8-27b",
    "ok": true,
    "door": "EMAIL MY PROFESSOR",
-   "read": "You are rewriting the lore because the subject line is scary.",
+   "read": "You will spend an hour choosing between Dear and Hi.",
    "place": "lane",
    "ideas": [
     {
-     "name": "Fix the email header",
-     "pitch": "No professor spots a wrong angle.",
+     "name": "Choose the greeting",
+     "pitch": "Dear is a funeral. Hey is a crime.",
      "theme": "tools",
      "move": "sneak",
      "pull": 2,
@@ -1071,8 +1071,8 @@
      "side": "left"
     },
     {
-     "name": "Read their whole syllabus",
-     "pitch": "I must be deeply prepared.",
+     "name": "Reread the whole syllabus",
+     "pitch": "The answer is in there, laughing at me.",
      "theme": "tools",
      "move": "orbit",
      "pull": 2,
@@ -1083,8 +1083,8 @@
      "side": "right"
     },
     {
-     "name": "Ask a classmate first",
-     "pitch": "They sent theirs already. Lucky.",
+     "name": "Ask a friend to check it",
+     "pitch": "They say it is fine. What do they mean by fine?",
      "theme": "people",
      "move": "chase",
      "pull": 2,
@@ -1095,8 +1095,8 @@
      "side": "right"
     },
     {
-     "name": "Redesign course website",
-     "pitch": "The navigation is truly offensive.",
+     "name": "Redesign my sign-off",
+     "pitch": "Warm regards. Warmest. Is there a hotter one?",
      "theme": "fame",
      "move": "zigzag",
      "pull": 3,
@@ -1107,8 +1107,8 @@
      "side": "left"
     },
     {
-     "name": "Write three words only",
-     "pitch": "\"Hi, me, question.\" Then breathe.",
+     "name": "Write the question only",
+     "pitch": "One line, then send. They have read worse.",
      "theme": "comfort",
      "move": "wait",
      "pull": 1,
@@ -1119,8 +1119,8 @@
      "side": "right"
     },
     {
-     "name": "Archive five old lectures",
-     "pitch": "Storage space is a crisis.",
+     "name": "Delete eleven old drafts",
+     "pitch": "Each one begins with Sorry for the delay.",
      "theme": "tools",
      "move": "sneak",
      "pull": 3,
@@ -1131,8 +1131,8 @@
      "side": "left"
     },
     {
-     "name": "Get a new chair",
-     "pitch": "My posture affects my teaching.",
+     "name": "Wait for a better hour",
+     "pitch": "Monday is rude. Friday is ruder.",
      "theme": "comfort",
      "move": "split",
      "pull": 3,
@@ -1144,12 +1144,12 @@
     }
    ],
    "boss": {
-    "name": "Becoming the Professor",
-    "pitch": "Then you cannot misunderstand them.",
+    "name": "Become the professor",
+    "pitch": "Then I could ignore my own email.",
     "lines": [
-     "Rest. The syllabus is cold.",
+     "Sit. The syllabus is cold.",
      "Your draft is blank. I am soft.",
-     "Stay. I will write it for you."
+     "Please. I am asleep on the send key."
     ],
     "rhythm": "steady",
     "pull": 3
@@ -1160,12 +1160,12 @@
    "model": "qwen3.8-27b",
    "ok": true,
    "door": "WRITE MY ESSAY",
-   "read": "You treat the blinking cursor like a slow predator.",
+   "read": "You will choose a font, then admire it until the deadline.",
    "place": "lane",
    "ideas": [
     {
-     "name": "Fix my fonts",
-     "pitch": "Times New Roman is a safety net.",
+     "name": "Audition every font",
+     "pitch": "This one makes me sound like I did the reading.",
      "theme": "comfort",
      "move": "sneak",
      "pull": 2,
@@ -1176,8 +1176,8 @@
      "side": "left"
     },
     {
-     "name": "Email my professor",
-     "pitch": "They might have written it already.",
+     "name": "Ask how far everyone is",
+     "pitch": "If nobody has started, I am on time.",
      "theme": "people",
      "move": "chase",
      "pull": 2,
@@ -1189,7 +1189,7 @@
     },
     {
      "name": "Write the ugly draft",
-     "pitch": "It can be wrong. Just type it.",
+     "pitch": "It can be wrong. It only has to exist.",
      "theme": "comfort",
      "move": "orbit",
      "pull": 1,
@@ -1200,8 +1200,8 @@
      "side": "right"
     },
     {
-     "name": "Check the deadline",
-     "pitch": "It is always closer than I think.",
+     "name": "Count the words again",
+     "pitch": "Still eleven. But what an eleven.",
      "theme": "tools",
      "move": "sneak",
      "pull": 2,
@@ -1212,8 +1212,8 @@
      "side": "left"
     },
     {
-     "name": "Pick a new topic",
-     "pitch": "This one is just not working.",
+     "name": "Swap to a better topic",
+     "pitch": "This one has too many facts in it.",
      "theme": "newness",
      "move": "zigzag",
      "pull": 3,
@@ -1224,8 +1224,8 @@
      "side": "right"
     },
     {
-     "name": "Rewrite the intro",
-     "pitch": "The first line is ruining everything.",
+     "name": "Perfect the first line",
+     "pitch": "Nobody reads line two until line one sings.",
      "theme": "tools",
      "move": "sneak",
      "pull": 3,
@@ -1236,8 +1236,8 @@
      "side": "left"
     },
     {
-     "name": "Learn to cite",
-     "pitch": "I need to be truly academic.",
+     "name": "Learn every comma rule",
+     "pitch": "One wrong comma and they will all know.",
      "theme": "tools",
      "move": "orbit",
      "pull": 3,
@@ -1249,12 +1249,12 @@
     }
    ],
    "boss": {
-    "name": "Become the essay",
-    "pitch": "Then I never have to finish a sentence.",
+    "name": "Invent a new language",
+    "pitch": "No rules yet, so no mistakes.",
     "lines": [
      "Sit. The word count is a myth.",
      "The paper is still blank. I am not.",
-     "One more look. I will not tell."
+     "Please. I ironed the paper for you."
     ],
     "rhythm": "steady",
     "pull": 3
@@ -1265,12 +1265,12 @@
    "model": "qwen3.8-27b",
    "ok": true,
    "door": "START THE THING",
-   "read": "You plan the funeral better than you do the work.",
+   "read": "You will buy a lovely notebook for this and keep it blank.",
    "place": "lane",
    "ideas": [
     {
-     "name": "Colour the title",
-     "pitch": "The font is wrong. That kills it.",
+     "name": "Name the folder",
+     "pitch": "Final. Final two. This one feels lucky.",
      "theme": "tools",
      "move": "sneak",
      "pull": 2,
@@ -1281,8 +1281,8 @@
      "side": "left"
     },
     {
-     "name": "Read the first warning",
-     "pitch": "I must know the traps first.",
+     "name": "Wait for a Monday",
+     "pitch": "Nobody begins great things midweek.",
      "theme": "comfort",
      "move": "orbit",
      "pull": 2,
@@ -1293,8 +1293,8 @@
      "side": "right"
     },
     {
-     "name": "Send the sad memo",
-     "pitch": "It needs sympathy. The tone is off.",
+     "name": "Tell everyone my plan",
+     "pitch": "They clapped. That is most of the work done.",
      "theme": "people",
      "move": "chase",
      "pull": 2,
@@ -1305,8 +1305,8 @@
      "side": "right"
     },
     {
-     "name": "Make the first bad line",
-     "pitch": "Ugly and short. The rest follows.",
+     "name": "Make a bad first go",
+     "pitch": "Small, ugly, two minutes. Then it exists.",
      "theme": "newness",
      "move": "wait",
      "pull": 2,
@@ -1317,8 +1317,8 @@
      "side": "left"
     },
     {
-     "name": "Draft the launch slogan",
-     "pitch": "If it is funny, it is free.",
+     "name": "Write the victory speech",
+     "pitch": "I would like to thank me, for almost starting.",
      "theme": "fame",
      "move": "zigzag",
      "pull": 2,
@@ -1329,8 +1329,8 @@
      "side": "right"
     },
     {
-     "name": "Sketch the whole timeline",
-     "pitch": "It looks big and expensive. Good.",
+     "name": "Plan the next five years",
+     "pitch": "Year one: begin. See? Already on paper.",
      "theme": "newness",
      "move": "split",
      "pull": 3,
@@ -1341,8 +1341,8 @@
      "side": "left"
     },
     {
-     "name": "Pick the fancy folder",
-     "pitch": "Structure is the only real part.",
+     "name": "Buy a beautiful notebook",
+     "pitch": "Far too nice to write in. I will need another.",
      "theme": "tools",
      "move": "orbit",
      "pull": 3,
@@ -1354,8 +1354,8 @@
     }
    ],
    "boss": {
-    "name": "Declare project retired",
-    "pitch": "It is resting. Project hibernation.",
+    "name": "Retire as a legend",
+    "pitch": "They will speak of what I nearly began.",
     "lines": [
      "Sit. It is not urgent. Really.",
      "The door is cold. I am not.",
@@ -1370,12 +1370,12 @@
    "model": "qwen3.8-27b",
    "ok": true,
    "door": "TALK TO CUSTOMER",
-   "read": "You will likely rename the product to avoid the call.",
+   "read": "You will name the company twice before you say hello once.",
    "place": "lane",
    "ideas": [
     {
-     "name": "Pick the font",
-     "pitch": "Inter is too boring. Try Grotesk.",
+     "name": "Pick the company font",
+     "pitch": "Customers can hear a bad font over the phone.",
      "theme": "tools",
      "move": "sneak",
      "pull": 2,
@@ -1387,7 +1387,7 @@
     },
     {
      "name": "Draw the mascot",
-     "pitch": "A fox. It must wear a hat.",
+     "pitch": "A fox in a tie. Customers trust a tie.",
      "theme": "newness",
      "move": "orbit",
      "pull": 2,
@@ -1398,8 +1398,8 @@
      "side": "right"
     },
     {
-     "name": "Bet on the domain",
-     "pitch": "Cheap. I win. Then I call.",
+     "name": "Buy nine web addresses",
+     "pitch": "One is for the company. Eight are for the feeling.",
      "theme": "money",
      "move": "zigzag",
      "pull": 2,
@@ -1410,8 +1410,8 @@
      "side": "right"
     },
     {
-     "name": "Name the colour",
-     "pitch": "Sky? No. It is too beige.",
+     "name": "Name our shade of blue",
+     "pitch": "Not sky. Not sea. More like a confident Tuesday.",
      "theme": "tools",
      "move": "split",
      "pull": 3,
@@ -1422,8 +1422,8 @@
      "side": "left"
     },
     {
-     "name": "Plead with the bot",
-     "pitch": "Please do not wake me up.",
+     "name": "Teach a bot to say hello",
+     "pitch": "It can meet the customer. I will wave.",
      "theme": "comfort",
      "move": "chase",
      "pull": 3,
@@ -1434,8 +1434,8 @@
      "side": "right"
     },
     {
-     "name": "Write one honest line",
-     "pitch": "Say you found a bug. Stop.",
+     "name": "Write one honest question",
+     "pitch": "Ask what annoys them most. Then stop talking.",
      "theme": "comfort",
      "move": "wait",
      "pull": 1,
@@ -1446,8 +1446,8 @@
      "side": "left"
     },
     {
-     "name": "Count the pixels",
-     "pitch": "The logo is two pixels off.",
+     "name": "Nudge the logo left",
+     "pitch": "Two pixels. Now it looks like it means business.",
      "theme": "tools",
      "move": "sneak",
      "pull": 3,
@@ -1459,12 +1459,12 @@
     }
    ],
    "boss": {
-    "name": "Design the whole brand",
-    "pitch": "A customer will ruin the aesthetic.",
+    "name": "Rebrand the whole world",
+    "pitch": "Then every customer matches.",
     "lines": [
-     "Sit. The phone hums less now.",
-     "Your logo needs a shadow pass.",
-     "I will be the first user."
+     "Sit. The customer is only a stranger.",
+     "Your logo could use a tail.",
+     "Please. Ask me the questions."
     ],
     "rhythm": "steady",
     "pull": 3
@@ -1475,12 +1475,12 @@
    "model": "qwen3.8-27b",
    "ok": true,
    "door": "TALK TO CUSTOMER",
-   "read": "You will build a theatre so they cannot hear you.",
+   "read": "You will write a musical about customers before you meet one.",
    "place": "night",
    "ideas": [
     {
-     "name": "Design the logo",
-     "pitch": "They'll ask what the pixels mean.",
+     "name": "Paint the stage set",
+     "pitch": "A shop, at dawn. Nobody in it. Realistic.",
      "theme": "newness",
      "move": "orbit",
      "pull": 3,
@@ -1491,8 +1491,8 @@
      "side": "left"
     },
     {
-     "name": "Pick a font",
-     "pitch": "Serious people have proper italics.",
+     "name": "Try on a director's scarf",
+     "pitch": "I feel like someone who has meetings.",
      "theme": "comfort",
      "move": "sneak",
      "pull": 2,
@@ -1503,8 +1503,8 @@
      "side": "right"
     },
     {
-     "name": "Draft the FAQ",
-     "pitch": "It answers before they can ask.",
+     "name": "Write their lines for them",
+     "pitch": "My customer says yes in every scene.",
      "theme": "tools",
      "move": "split",
      "pull": 3,
@@ -1515,8 +1515,8 @@
      "side": "right"
     },
     {
-     "name": "Record the jingle",
-     "pitch": "A song is easier to hear.",
+     "name": "Record a company jingle",
+     "pitch": "It rhymes customer with custard. Nearly.",
      "theme": "fame",
      "move": "zigzag",
      "pull": 4,
@@ -1527,8 +1527,8 @@
      "side": "left"
     },
     {
-     "name": "Build the trailer",
-     "pitch": "I need to explain the vibe first.",
+     "name": "Shoot the trailer",
+     "pitch": "Coming this summer: a product, possibly.",
      "theme": "newness",
      "move": "orbit",
      "pull": 4,
@@ -1539,8 +1539,8 @@
      "side": "right"
     },
     {
-     "name": "Say hi and stop",
-     "pitch": "Just two words. Then breathe.",
+     "name": "Say hi, then ask one thing",
+     "pitch": "No script. They know their own lines.",
      "theme": "comfort",
      "move": "wait",
      "pull": 1,
@@ -1552,7 +1552,7 @@
     },
     {
      "name": "Cast the musical",
-     "pitch": "Two singers make it official.",
+     "pitch": "My cousin can play the invoice.",
      "theme": "people",
      "move": "chase",
      "pull": 5,
@@ -1564,12 +1564,12 @@
     }
    ],
    "boss": {
-    "name": "Write the jingle",
-    "pitch": "I sound boring without a melody.",
+    "name": "Take it to the big stage",
+    "pitch": "Customers may clap. They may not ask questions.",
     "lines": [
-     "The jingle is unfinished.",
-     "Stay. I will hold the line.",
-     "Sit. The door is not going anywhere."
+     "Sit. The jingle is stuck in my ear.",
+     "I am a very quiet audience.",
+     "Please. Give me one small solo."
     ],
     "rhythm": "double",
     "pull": 5
@@ -1580,12 +1580,12 @@
    "model": "qwen3.8-27b",
    "ok": true,
    "door": "TALK TO CUSTOMER",
-   "read": "You would build an entire fictional restaurant before saying hello.",
+   "read": "You will rent a castle for customers you have not met.",
    "place": "stairs",
    "ideas": [
     {
-     "name": "Draft the cafe menu",
-     "pitch": "Pork belly croissants. Five minutes of layout.",
+     "name": "Open a cafe downstairs",
+     "pitch": "They come for the cake and stay for the pricing.",
      "theme": "newness",
      "move": "sneak",
      "pull": 4,
@@ -1596,8 +1596,8 @@
      "side": "left"
     },
     {
-     "name": "Design the castle crest",
-     "pitch": "A cat wearing a chef hat. Of course.",
+     "name": "Price a small moat",
+     "pitch": "Keeps the wrong customers out. And the right ones.",
      "theme": "tools",
      "move": "orbit",
      "pull": 3,
@@ -1608,8 +1608,8 @@
      "side": "right"
     },
     {
-     "name": "Ask landlord about rent",
-     "pitch": "They will talk for an hour. Probably.",
+     "name": "Haggle with the landlord",
+     "pitch": "This is talking to someone. It nearly counts.",
      "theme": "people",
      "move": "chase",
      "pull": 4,
@@ -1620,8 +1620,8 @@
      "side": "right"
     },
     {
-     "name": "Say that the price is odd",
-     "pitch": "One honest sentence. No script needed.",
+     "name": "Tell one person the price",
+     "pitch": "Say the number out loud. Then listen.",
      "theme": "comfort",
      "move": "wait",
      "pull": 2,
@@ -1632,8 +1632,8 @@
      "side": "left"
     },
     {
-     "name": "Name the office dogs",
-     "pitch": "We need good marketing before we open.",
+     "name": "Put my name on the tower",
+     "pitch": "You can read it from the customer's house.",
      "theme": "fame",
      "move": "zigzag",
      "pull": 4,
@@ -1644,8 +1644,8 @@
      "side": "right"
     },
     {
-     "name": "Calculate croissant margin",
-     "pitch": "If the maths are wrong, why bother?",
+     "name": "Test the office croissants",
+     "pitch": "The third one will tell me if we are ready.",
      "theme": "tools",
      "move": "sneak",
      "pull": 3,
@@ -1656,8 +1656,8 @@
      "side": "left"
     },
     {
-     "name": "Print business letterhead",
-     "pitch": "The customer needs to see the logo first.",
+     "name": "Order a meeting throne",
+     "pitch": "I will sit there and wait for customers.",
      "theme": "newness",
      "move": "orbit",
      "pull": 4,
@@ -1669,12 +1669,12 @@
     }
    ],
    "boss": {
-    "name": "Open the castle cafe",
-    "pitch": "One customer is such a small audience.",
+    "name": "Buy the small castle",
+    "pitch": "Customers can shout from the gate.",
     "lines": [
      "Sit. The cafe is still imaginary.",
      "My purr is a better handshake.",
-     "The castle needs a manager. You."
+     "Please. A castle needs a cat."
     ],
     "rhythm": "steady",
     "pull": 5
@@ -1685,12 +1685,12 @@
    "model": "qwen3.8-27b",
    "ok": true,
    "door": "TALK TO CUSTOMER",
-   "read": "You are writing a memoir about a call you never made.",
+   "read": "You will unveil your own statue to a crowd of no customers.",
    "place": "night",
    "ideas": [
     {
-     "name": "Design the founder logo",
-     "pitch": "Minimalist. Clients trust geometry.",
+     "name": "Pose for my statue",
+     "pitch": "Pointing at the horizon, where the customers are.",
      "theme": "fame",
      "move": "orbit",
      "pull": 4,
@@ -1701,8 +1701,8 @@
      "side": "left"
     },
     {
-     "name": "Script the perfect pitch",
-     "pitch": "Must be flawless. Two more drafts?",
+     "name": "Rehearse my award speech",
+     "pitch": "I thank my customers, if any are here tonight.",
      "theme": "comfort",
      "move": "sneak",
      "pull": 3,
@@ -1713,8 +1713,8 @@
      "side": "right"
     },
     {
-     "name": "Say the hello only",
-     "pitch": "Three words. Then breathe. Done.",
+     "name": "Call before you feel ready",
+     "pitch": "Ten seconds in, it is only a chat.",
      "theme": "comfort",
      "move": "wait",
      "pull": 1,
@@ -1725,8 +1725,8 @@
      "side": "right"
     },
     {
-     "name": "Find the award list",
-     "pitch": "Your call needs a trophy first.",
+     "name": "Found an award and win it",
+     "pitch": "The judge was me. It was still close.",
      "theme": "fame",
      "move": "chase",
      "pull": 2,
@@ -1737,8 +1737,8 @@
      "side": "left"
     },
     {
-     "name": "Draft the cover letter",
-     "pitch": "For the statue's unveiling, obviously.",
+     "name": "Begin the autobiography",
+     "pitch": "Chapter nine: the customer I nearly rang.",
      "theme": "newness",
      "move": "zigzag",
      "pull": 5,
@@ -1749,8 +1749,8 @@
      "side": "right"
     },
     {
-     "name": "Build the feedback form",
-     "pitch": "Customers hate talking. Let forms talk.",
+     "name": "Bury a time capsule",
+     "pitch": "Future people can talk to the customers.",
      "theme": "tools",
      "move": "split",
      "pull": 4,
@@ -1761,8 +1761,8 @@
      "side": "left"
     },
     {
-     "name": "Outline the memoir",
-     "pitch": "Chapter one: Before the call.",
+     "name": "Get the street renamed",
+     "pitch": "Then every customer has to say my name.",
      "theme": "fame",
      "move": "orbit",
      "pull": 5,
@@ -1774,12 +1774,12 @@
     }
    ],
    "boss": {
-    "name": "Write the legacy",
-    "pitch": "One call cannot hold the statue.",
+    "name": "Build my own museum",
+    "pitch": "The gift shop can talk to customers.",
     "lines": [
-     "Sit. They are just breathing.",
-     "The name badge is heavy.",
-     "Stay. I will lick the phone."
+     "Sit. Statues never had to ring anyone.",
+     "Your plaque is dusty. I slept on it.",
+     "Please. Put me in chapter one."
     ],
     "rhythm": "steady",
     "pull": 5
@@ -1790,12 +1790,12 @@
    "model": "qwen3.8-27b",
    "ok": true,
    "door": "TALK TO CUSTOMER",
-   "read": "You will build an empire before saying one kind word.",
+   "read": "You will own forty mugs before you own one customer.",
    "place": "rain",
    "ideas": [
     {
-     "name": "Design candle labels",
-     "pitch": "The scent story is missing a hyphen.",
+     "name": "Launch a scented candle",
+     "pitch": "Notes of cedar, hope and no sales.",
      "theme": "newness",
      "move": "zigzag",
      "pull": 3,
@@ -1806,8 +1806,8 @@
      "side": "left"
     },
     {
-     "name": "Pick hat colours",
-     "pitch": "Just one shade. Five minutes, maybe.",
+     "name": "Order tiny hats",
+     "pitch": "For whom? Exactly. A gap in the market.",
      "theme": "tools",
      "move": "sneak",
      "pull": 3,
@@ -1818,8 +1818,8 @@
      "side": "right"
     },
     {
-     "name": "Write the tagline",
-     "pitch": "The customer might need a slogan.",
+     "name": "Put our slogan on socks",
+     "pitch": "People look down all the time.",
      "theme": "fame",
      "move": "orbit",
      "pull": 3,
@@ -1830,8 +1830,8 @@
      "side": "right"
     },
     {
-     "name": "Say hello only",
-     "pitch": "One word. Then you have talked.",
+     "name": "Say hello to one person",
+     "pitch": "One hello. No mug required.",
      "theme": "comfort",
      "move": "wait",
      "pull": 1,
@@ -1842,8 +1842,8 @@
      "side": "left"
     },
     {
-     "name": "Email the printer",
-     "pitch": "I must confirm the mug ink.",
+     "name": "Ring the mug factory",
+     "pitch": "At last, a phone call I am excited about.",
      "theme": "people",
      "move": "chase",
      "pull": 2,
@@ -1854,8 +1854,8 @@
      "side": "right"
     },
     {
-     "name": "Sketch the logo",
-     "pitch": "The hat looks naked without it.",
+     "name": "Make a company flag",
+     "pitch": "If it flaps, we are real.",
      "theme": "newness",
      "move": "split",
      "pull": 3,
@@ -1866,8 +1866,8 @@
      "side": "left"
     },
     {
-     "name": "Unbox the samples",
-     "pitch": "I have smelled nothing yet.",
+     "name": "Smell all the samples",
+     "pitch": "This one smells like funding.",
      "theme": "comfort",
      "move": "wait",
      "pull": 3,
@@ -1879,12 +1879,12 @@
     }
    ],
    "boss": {
-    "name": "Brand the whole town",
-    "pitch": "Mugs for everyone. No small talk needed.",
+    "name": "Open a gift shop",
+    "pitch": "Mugs never ask what the product does.",
     "lines": [
-     "Zzz. Your brand smells lovely.",
-     "The customer is still there. I am not.",
-     "Please. I am bored alone."
+     "Sit. The brand smells lovely.",
+     "I would buy a mug. With no money.",
+     "Please. The hats are my size."
     ],
     "rhythm": "steady",
     "pull": 4
@@ -1895,12 +1895,12 @@
    "model": "qwen3.8-27b",
    "ok": true,
    "door": "TALK TO CUSTOMER",
-   "read": "You will invent a machine to do the talking for you.",
+   "read": "You will build a robot to say hello, then teach it to wave.",
    "place": "market",
    "ideas": [
     {
-     "name": "Design a robot arm",
-     "pitch": "It can type faster than they can yell.",
+     "name": "Build a handshake machine",
+     "pitch": "Firm grip, dry palm. Already better than me.",
      "theme": "tools",
      "move": "zigzag",
      "pull": 3,
@@ -1911,8 +1911,8 @@
      "side": "left"
     },
     {
-     "name": "Test the chat window",
-     "pitch": "Two minutes to find the pixels.",
+     "name": "Test my own chat window",
+     "pitch": "Hello, me. How can I help me today?",
      "theme": "comfort",
      "move": "sneak",
      "pull": 2,
@@ -1923,8 +1923,8 @@
      "side": "right"
     },
     {
-     "name": "Say only hello",
-     "pitch": "Just two words. You keep the floor.",
+     "name": "Dial and say hello",
+     "pitch": "The first ten seconds are the whole scary bit.",
      "theme": "comfort",
      "move": "wait",
      "pull": 2,
@@ -1935,8 +1935,8 @@
      "side": "right"
     },
     {
-     "name": "Write the script",
-     "pitch": "Every sentence, pre-approved by nobody.",
+     "name": "Write the robot's manners",
+     "pitch": "Page one: bow. Page two: ask about their weather.",
      "theme": "comfort",
      "move": "orbit",
      "pull": 3,
@@ -1947,8 +1947,8 @@
      "side": "left"
     },
     {
-     "name": "Build a pizza bot",
-     "pitch": "Automated toppings mean automated silence.",
+     "name": "Invent a pizza printer",
+     "pitch": "Customers love pizza. That counts as research.",
      "theme": "newness",
      "move": "zigzag",
      "pull": 3,
@@ -1959,8 +1959,8 @@
      "side": "right"
     },
     {
-     "name": "Ask the dev team",
-     "pitch": "They could explain the ticket, right?",
+     "name": "Ask an engineer for lasers",
+     "pitch": "They asked why. Engineers are so negative.",
      "theme": "people",
      "move": "chase",
      "pull": 3,
@@ -1971,8 +1971,8 @@
      "side": "left"
     },
     {
-     "name": "Write a patent",
-     "pitch": "The vacuum needs a legal name.",
+     "name": "Patent the doorbell hat",
+     "pitch": "Ding. Somebody wants to talk to my head.",
      "theme": "fame",
      "move": "orbit",
      "pull": 4,
@@ -1984,10 +1984,10 @@
     }
    ],
    "boss": {
-    "name": "Invent new robots",
-    "pitch": "This chat bubble is so dated.",
+    "name": "Build a customer",
+    "pitch": "It nods. It pays. It needs charging.",
     "lines": [
-     "Sit. The customer is rude.",
+     "Sit. The robot can stand for you.",
      "My box is full. Yours is empty.",
      "Stay. I will be the customer."
     ],
@@ -2000,12 +2000,12 @@
    "model": "qwen3.8-27b",
    "ok": true,
    "door": "TALK TO CUSTOMER",
-   "read": "You are building a bakery to avoid one conversation.",
+   "read": "You will open a bakery for dogs, because dogs ask nothing.",
    "place": "rain",
    "ideas": [
     {
-     "name": "Bake the treat jar",
-     "pitch": "Dogs love it. People might too.",
+     "name": "Write a menu for dogs",
+     "pitch": "Starter: stick. Main: stick. Customers adore it.",
      "theme": "comfort",
      "move": "sneak",
      "pull": 2,
@@ -2016,8 +2016,8 @@
      "side": "left"
     },
     {
-     "name": "Draft the café lease",
-     "pitch": "Who needs customers with a venue?",
+     "name": "Fit out a goat cafe",
+     "pitch": "The goats have already eaten the lease.",
      "theme": "tools",
      "move": "orbit",
      "pull": 3,
@@ -2028,8 +2028,8 @@
      "side": "right"
     },
     {
-     "name": "Ask the dog to invest",
-     "pitch": "He is watching. That is approval.",
+     "name": "Pitch it to a parrot",
+     "pitch": "It repeated my price back. That is a yes.",
      "theme": "people",
      "move": "chase",
      "pull": 4,
@@ -2040,8 +2040,8 @@
      "side": "right"
     },
     {
-     "name": "Send one polite line",
-     "pitch": "Hi there. I am here. Go.",
+     "name": "Send one short hello",
+     "pitch": "Ask if they have five minutes. Most do.",
      "theme": "comfort",
      "move": "wait",
      "pull": 1,
@@ -2052,8 +2052,8 @@
      "side": "left"
     },
     {
-     "name": "Name the sausage brand",
-     "pitch": "Pawsome? No. Too punny. What about?",
+     "name": "Make a duck the face of it",
+     "pitch": "Ducks test very well with other ducks.",
      "theme": "fame",
      "move": "orbit",
      "pull": 4,
@@ -2064,8 +2064,8 @@
      "side": "right"
     },
     {
-     "name": "Design the napkin logo",
-     "pitch": "A cat is funnier than a dog.",
+     "name": "Invent a soup for cats",
+     "pitch": "Focus group of one. It walked away. Promising.",
      "theme": "newness",
      "move": "zigzag",
      "pull": 3,
@@ -2076,8 +2076,8 @@
      "side": "left"
     },
     {
-     "name": "Price the kibble bowls",
-     "pitch": "I am an expert now. Who am I?",
+     "name": "Sell luxury hay",
+     "pitch": "Same hay. Better ribbon. Triple the price.",
      "theme": "money",
      "move": "orbit",
      "pull": 4,
@@ -2089,11 +2089,11 @@
     }
    ],
    "boss": {
-    "name": "Launch the puppy cafe",
-    "pitch": "Much easier than talking to a human.",
+    "name": "Open the goat hotel",
+    "pitch": "Guests who eat the feedback forms.",
     "lines": [
-     "Sit. The dog is better company.",
-     "Your phone is warm. Do not open it.",
+     "Sit. The dogs can wait outside.",
+     "The phone is under me. It is warm.",
      "Please. I will eat the feedback."
     ],
     "rhythm": "stutter",
@@ -2109,8 +2109,8 @@
    "place": "rain",
    "ideas": [
     {
-     "name": "Tease the readers",
-     "pitch": "Clicks prove the ideas are good enough.",
+     "name": "Write the thank-you page",
+     "pitch": "My chair believed in me from the start.",
      "theme": "fame",
      "move": "chase",
      "pull": 3,
@@ -2121,8 +2121,8 @@
      "side": "left"
     },
     {
-     "name": "Sketch the layout",
-     "pitch": "The page needs to look expensive first.",
+     "name": "Choose my author photo",
+     "pitch": "Looking away from the camera. Towards the essay.",
      "theme": "fame",
      "move": "wait",
      "pull": 1,
@@ -2133,8 +2133,8 @@
      "side": "right"
     },
     {
-     "name": "First sentence only",
-     "pitch": "Weird grammar is okay right now.",
+     "name": "Write one bad sentence",
+     "pitch": "Bad grammar is allowed. Blank is not.",
      "theme": "comfort",
      "move": "wait",
      "pull": 1,
@@ -2146,7 +2146,7 @@
     },
     {
      "name": "Fix one word",
-     "pitch": "Just that one. Then I will write.",
+     "pitch": "Is it vast or immense? I can do this all night.",
      "theme": "tools",
      "move": "sneak",
      "pull": 1,
@@ -2157,8 +2157,8 @@
      "side": "left"
     },
     {
-     "name": "Plan the launch event",
-     "pitch": "I need a stage for the debut.",
+     "name": "Plan the launch party",
+     "pitch": "There will be a cake that looks like page one.",
      "theme": "fame",
      "move": "chase",
      "pull": 4,
@@ -2169,8 +2169,8 @@
      "side": "right"
     },
     {
-     "name": "Invite famous writers",
-     "pitch": "Their replies will motivate me to finish.",
+     "name": "Invite a famous author",
+     "pitch": "They can sit quietly while I begin.",
      "theme": "fame",
      "move": "chase",
      "pull": 4,
@@ -2181,8 +2181,8 @@
      "side": "left"
     },
     {
-     "name": "Check font licenses",
-     "pitch": "Legal issues ruin good art, right?",
+     "name": "Make the margins elegant",
+     "pitch": "A wide margin says I had thoughts out there.",
      "theme": "tools",
      "move": "sneak",
      "pull": 1,
@@ -2194,12 +2194,12 @@
     }
    ],
    "boss": {
-    "name": "Launch book tour",
-    "pitch": "The applause cures the blank page fear.",
+    "name": "Launch the book tour",
+    "pitch": "Forty cities. One of them may want page two.",
     "lines": [
-     "The blank page is so very quiet.",
-     "Just one line for me?",
-     "Sit. The door is not going anywhere."
+     "Sit. The blank page is so quiet.",
+     "A paragraph is a lot of standing up.",
+     "Please. I ate the introduction."
     ],
     "rhythm": "stutter",
     "pull": 5
@@ -2214,8 +2214,8 @@
    "place": "market",
    "ideas": [
     {
-     "name": "Fix the signature",
-     "pitch": "It needs to look professional, then send.",
+     "name": "Upgrade my signature",
+     "pitch": "Four lines of titles. One of them is Student.",
      "theme": "comfort",
      "move": "sneak",
      "pull": 2,
@@ -2226,8 +2226,8 @@
      "side": "left"
     },
     {
-     "name": "Check office hours",
-     "pitch": "Must confirm they are reachable first.",
+     "name": "Look up their office hours",
+     "pitch": "If I just stand near the door, is that an email?",
      "theme": "comfort",
      "move": "orbit",
      "pull": 2,
@@ -2238,8 +2238,8 @@
      "side": "right"
     },
     {
-     "name": "Learn their title",
-     "pitch": "Dr. vs Prof. is a life-or-death thing.",
+     "name": "Learn what to call them",
+     "pitch": "Doctor? Professor? Your Majesty?",
      "theme": "comfort",
      "move": "orbit",
      "pull": 2,
@@ -2250,8 +2250,8 @@
      "side": "right"
     },
     {
-     "name": "Build a course portfolio",
-     "pitch": "A pitch deck for my notes, obviously.",
+     "name": "Get cited by them",
+     "pitch": "Then they would have to email me.",
      "theme": "fame",
      "move": "zigzag",
      "pull": 3,
@@ -2262,8 +2262,8 @@
      "side": "left"
     },
     {
-     "name": "Write one sentence",
-     "pitch": "Hi, I need help. Send it.",
+     "name": "Send two plain lines",
+     "pitch": "Who you are, what you need. That is an email.",
      "theme": "comfort",
      "move": "wait",
      "pull": 1,
@@ -2274,8 +2274,8 @@
      "side": "right"
     },
     {
-     "name": "Design the archive",
-     "pitch": "Beautiful folders make the email irrelevant.",
+     "name": "Take a scholarly photo",
+     "pitch": "One hand on a globe. They will feel it.",
      "theme": "fame",
      "move": "zigzag",
      "pull": 4,
@@ -2286,8 +2286,8 @@
      "side": "left"
     },
     {
-     "name": "Draft a keynote",
-     "pitch": "I will explain the email, publicly.",
+     "name": "Dictate it like a speech",
+     "pitch": "My fellow academic. No. Esteemed reader. No.",
      "theme": "fame",
      "move": "zigzag",
      "pull": 4,
@@ -2299,12 +2299,12 @@
     }
    ],
    "boss": {
-    "name": "Start a podcast",
-    "pitch": "My voice is a brand waiting to happen.",
+    "name": "Fill a lecture hall",
+    "pitch": "Let them come and ask me things.",
     "lines": [
-     "Sit. The lecture hall is loud.",
-     "Your pitch is good. I am bored.",
-     "Stay. I have a better diploma."
+     "Sit. The lecture hall is draughty.",
+     "Professors take weeks. I am here now.",
+     "Please. Read the email to me instead."
     ],
     "rhythm": "steady",
     "pull": 4
@@ -2319,8 +2319,8 @@
    "place": "night",
    "ideas": [
     {
-     "name": "Post a study tip",
-     "pitch": "Followers love a quick life hack from you.",
+     "name": "Frame my best sentence",
+     "pitch": "I hope this finds you well. Chills.",
      "theme": "fame",
      "move": "sneak",
      "pull": 2,
@@ -2331,8 +2331,8 @@
      "side": "left"
     },
     {
-     "name": "Write a TED talk",
-     "pitch": "The email is just the teaser.",
+     "name": "Publish my drafts",
+     "pitch": "Volume one. The critics call it unsent.",
      "theme": "fame",
      "move": "zigzag",
      "pull": 4,
@@ -2343,8 +2343,8 @@
      "side": "left"
     },
     {
-     "name": "Type hello only",
-     "pitch": "Just the greeting. The rest can wait.",
+     "name": "Say hello, ask, send",
+     "pitch": "Three moves. The third is the one that counts.",
      "theme": "comfort",
      "move": "wait",
      "pull": 1,
@@ -2355,8 +2355,8 @@
      "side": "right"
     },
     {
-     "name": "Build a feedback app",
-     "pitch": "A simple form beats a clumsy email.",
+     "name": "Build a politeness meter",
+     "pitch": "It says ninety. Is that too polite?",
      "theme": "tools",
      "move": "orbit",
      "pull": 1,
@@ -2367,8 +2367,8 @@
      "side": "left"
     },
     {
-     "name": "Pitch a keynote talk",
-     "pitch": "Professors love new ideas, right?",
+     "name": "Name a theory after me",
+     "pitch": "Proof that replies arrive faster in dreams.",
      "theme": "fame",
      "move": "zigzag",
      "pull": 3,
@@ -2379,8 +2379,8 @@
      "side": "right"
     },
     {
-     "name": "Design a mentorship badge",
-     "pitch": "Future students will wear my face.",
+     "name": "Design my own robes",
+     "pitch": "Velvet. Big sleeves. Room for one email.",
      "theme": "fame",
      "move": "zigzag",
      "pull": 3,
@@ -2391,8 +2391,8 @@
      "side": "left"
     },
     {
-     "name": "Ask for a referral",
-     "pitch": "Their name on yours opens doors.",
+     "name": "Befriend their assistant",
+     "pitch": "In a year they may mention me. Warmly.",
      "theme": "people",
      "move": "chase",
      "pull": 2,
@@ -2404,12 +2404,12 @@
     }
    ],
    "boss": {
-    "name": "Publish the lecture",
-    "pitch": "The department will finally notice your brilliance.",
+    "name": "Be carved in the library",
+    "pitch": "Statues get no email. I checked.",
     "lines": [
-     "Lecture hall is full of eyes.",
-     "Your draft is already stale.",
-     "I will be the applause."
+     "Sit. Your draft likes being a draft.",
+     "They have many emails. I have one you.",
+     "Please. I lost the at sign."
     ],
     "rhythm": "steady",
     "pull": 5
@@ -2420,12 +2420,12 @@
    "model": "qwen3.8-27b",
    "ok": true,
    "door": "CALL THE DENTIST",
-   "read": "You will drown in brochures before you hear a beep.",
+   "read": "You will floss for one week and call that a cure.",
    "place": "lane",
    "ideas": [
     {
-     "name": "Check my insurance",
-     "pitch": "I need to know the exact cost first.",
+     "name": "Price up a gold tooth",
+     "pitch": "It is basically a savings account.",
      "theme": "money",
      "move": "sneak",
      "pull": 2,
@@ -2436,8 +2436,8 @@
      "side": "left"
     },
     {
-     "name": "Sort my symptoms",
-     "pitch": "I must list every ache in order.",
+     "name": "Rank my teeth",
+     "pitch": "The back left one has always been trouble.",
      "theme": "tools",
      "move": "orbit",
      "pull": 2,
@@ -2449,7 +2449,7 @@
     },
     {
      "name": "Dial the number only",
-     "pitch": "You can hang up before they answer.",
+     "pitch": "Let it ring. Your mouth will know what to do.",
      "theme": "comfort",
      "move": "wait",
      "pull": 2,
@@ -2460,8 +2460,8 @@
      "side": "right"
     },
     {
-     "name": "Research local dentists",
-     "pitch": "This one claims to have a spa.",
+     "name": "Find a dentist with a spa",
+     "pitch": "I would open wide for a hot towel.",
      "theme": "newness",
      "move": "zigzag",
      "pull": 2,
@@ -2472,8 +2472,8 @@
      "side": "left"
     },
     {
-     "name": "Ask if it hurts",
-     "pitch": "Mum says they are in dental agony.",
+     "name": "Ask Mum if it hurts",
+     "pitch": "It hurt in 1994. I will get the full story.",
      "theme": "people",
      "move": "chase",
      "pull": 2,
@@ -2484,8 +2484,8 @@
      "side": "right"
     },
     {
-     "name": "Plan my brushing",
-     "pitch": "They will judge my technique again.",
+     "name": "Practise my brushing",
+     "pitch": "They will judge me. I want to be judged well.",
      "theme": "fame",
      "move": "orbit",
      "pull": 3,
@@ -2496,8 +2496,8 @@
      "side": "left"
     },
     {
-     "name": "Clean my phone",
-     "pitch": "It is sticky from last Tuesday.",
+     "name": "Clean the phone first",
+     "pitch": "I cannot call a dentist on a phone this sticky.",
      "theme": "comfort",
      "move": "sneak",
      "pull": 3,
@@ -2510,10 +2510,10 @@
    ],
    "boss": {
     "name": "Build a dental clinic",
-    "pitch": "I will just need a proper mirror first.",
+    "pitch": "Then the dentist would have to call me.",
     "lines": [
      "Sit. The waiting room is a trap.",
-     "Stay. Your tooth is a little bored.",
+     "Your tooth is only a little bored.",
      "One more look. I will not tell."
     ],
     "rhythm": "steady",
