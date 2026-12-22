@@ -87,6 +87,16 @@ await test('objects fit their names, and no line on screen is cut in the middle'
   assert.ok(!out.ideas.some((i) => i.name === 'Buy a fancy font')); assert.ok(!/tiny$/.test(out.boss.pitch));
 });
 
+await test('nothing bodily, no stray "click send", and names in sentence case', () => {
+  const raw = reply(); raw.ideas[1] = { ...raw.ideas[1], name: 'Wait It Out' }; raw.ideas[3] = { ...raw.ideas[3], name: 'Dial the number', pitch: 'Click send. It is just teeth.' };
+  raw.boss = { ...raw.boss, name: 'Be the cavity', pitch: 'You can just lick the hole.', lines: ['The fillings are not bleeding.', 'Please. I will press your jaw.', 'Stay. The chair is warm.'] };
+  const { set } = repairSet(raw, { task: 'call the dentist' }); valid(set);
+  const names = set.ideas.map((i) => i.name);
+  assert.ok(names.includes('Wait it out')); assert.ok(!names.includes('Dial the number'));
+  assert.ok(!/lick|bleed|jaw|cavity/i.test(JSON.stringify(set.boss))); assert.ok(set.boss.lines.includes('Stay. The chair is warm.'));
+  assert.ok(repairSet(raw, { task: 'email the dentist' }).set.ideas.some((i) => i.name === 'Dial the number'));
+});
+
 await test('seven different shapes, no labels and no exclamation marks', () => {
   const raw = reply({ read: 'You sorted the folders. Nice orbit.' });
   raw.ideas.forEach((i) => { i.shape = 'box'; i.pitch = 'Go now! It is fun!'; });
@@ -195,7 +205,7 @@ await test('each provider is called in order, with the right body', async () => 
   const { result, attempts } = await askProviders(msgs, take, { env: ENV, rest: new Map(), fetch: async (url, init) => { seen.push([url, JSON.parse(init.body), init.headers]); return http('no', 500); } });
   assert.equal(result, null);
   assert.deepEqual(attempts.map((a) => a.model), PROVIDERS.map((p) => p.label));
-  assert.deepEqual(seen.map(([, b]) => b.model ?? 'gemini'), ['qwen/qwen3.8-27b', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'gemini', 'nvidia/nemotron-3.5-super-vl:free']);
+  assert.deepEqual(seen.map(([, b]) => b.model ?? 'gemini'), ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b', 'gemini', 'nvidia/nemotron-3.5-super-vl:free']);
   assert.ok(seen.every(([url]) => !url.includes('fake')), 'no key in a URL');
 });
 await test('a missing key skips that provider', async () => {
