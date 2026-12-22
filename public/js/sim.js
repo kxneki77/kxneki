@@ -4,11 +4,12 @@ export const DT = 1 / 60;
 export const RULES = {
   length: 1900, centre: 200, dayTime: 50, walk: 46, offPath: 0.4, steer: 170,
   half: 112, halfStep: 4, halfMin: 84,
-  focus: 100, refill: 6, drain: 32, drainDay: 2, drainMax: 39, drainOne: 16, drainFirst: 8, gentle: 10, stuck: 0.4,
-  pullRange: 170, pullForce: 26, pullCap: 150, rampTo: 1.8, dayGrowth: 0.04,
+  focus: 100, refill: 6, drain: 32, drainDay: 2, drainMax: 35, drainOne: 20, drainFirst: 8, gentle: 10, stuck: 0.4,
+  pullRange: 170, pullForce: 26, pullCap: 150, rampTo: 1.8, dayGrowth: 0.08,
   kSpeed: 1.8, kPull: 0.5, kCost: 17, kFloor: 5,
   parkRange: 130, parkEvery: 0.5, jar: 3, cool: 14,
-  bossFrom: 0.8, catReach: 50, catDrain: 7, catDay: 21, playerR: 10,
+  bossFrom: 0.8, catReach: 50, catDrain: 9, catDay: 24, playerR: 10,
+  pullDay: 2.1, pullStep: 0.4, catDayOne: 3.4, catStep: 0.2,
   cold: 50, gold: 300, win: 500, perSecond: 10,
 };
 const R = RULES;
@@ -35,11 +36,11 @@ const RHYTHM = {
 export function createDay({ set, day = 1 }) {
   const rand = seeded(JSON.stringify([set.door, set.ideas, day]));
   const stairs = set.place === 'stairs';
-  const half = Math.max(R.halfMin, R.half - R.halfStep * (day - 1)) * (stairs ? 0.92 : 1);
+  const half = Math.max(R.halfMin, R.half - R.halfStep * (day - 1));
   const s = {
     set, day, place: set.place, length: R.length, half,
     total: R.dayTime + (stairs ? 5 : 0), time: 0,
-    walk: R.walk * (stairs ? 0.9 : 1),
+    walk: R.walk * (stairs ? 0.97 : 1),
     x: R.centre, y: 0, vx: 0, vy: 0, px: 0, py: 0, // px,py: how hard you are being dragged
     focus: R.focus, onPath: true, usedX: false, held: 0, pushing: false, winded: false, touching: null,
     ideas: [], jar: [], parkWait: 0, score: 0, over: null, by: null,
@@ -56,10 +57,16 @@ export function createDay({ set, day = 1 }) {
     }
   }
   set.ideas.forEach((idea, i) => {
-    s.ideas.push(makeIdea(idea, {
+    // the first thing a newcomer meets stands still, whatever the set asks for
+    const calm = day === 1 && i === 0 ? { ...idea, move: 'wait' } : idea;
+    s.ideas.push(makeIdea(calm, {
       id: i, x: R.centre + sides[i] * (66 + rand() * 40), y: ys[i], dir: sides[i], phase: rand() * 6.28,
     }));
   });
+  // a set says which ideas are strong, the day says how strong strong is: one set is never far harder than another
+  const mean = s.ideas.reduce((a, i) => a + i.pull, 0) / s.ideas.length, base = R.pullDay + R.pullStep * Math.min(6, day - 1);
+  for (const i of s.ideas) i.grip = base + clamp(i.pull - mean, -1.5, 1.5) * 0.6;
+  s.boss.grip = R.catDayOne + R.catStep * Math.min(6, day - 1) + clamp(set.boss.pull - 4, -1, 1) * 0.2;
   s.nextId = s.ideas.length;
   s.step = (input) => step(s, input);
   s.settle = () => { while (s.jar.length) openJar(s, 0); };
@@ -122,7 +129,7 @@ function pulls(s) {
     const dx = i.x - s.x, dy = i.y - s.y, d = Math.hypot(dx, dy) || 1;
     if (d < R.pullRange) {
       i.seen = true;
-      const f = R.pullForce * i.pull * (0.25 + 0.75 * (1 - d / R.pullRange)) * ramp * (0.35 + 0.65 * i.reveal);
+      const f = R.pullForce * i.grip * (0.25 + 0.75 * (1 - d / R.pullRange)) * ramp * (0.35 + 0.65 * i.reveal);
       // the force fades out at arm's length, so you are held beside it and can still see it
       const near = clamp((d - i.r) / 14, 0, 1);
       i.force = f;
@@ -208,7 +215,7 @@ function park(s) {
     for (const dir of [-1, 1]) {
       const kid = makeIdea({ ...i, worth: i.worth && dir > 0, pull: Math.max(1, i.pull - 1), size: Math.max(1, i.size - 1), move: 'wait' },
         { id: s.nextId++, x: i.x + dir * 34, y: i.y + 22, dir, phase: i.phase });
-      kid.child = true;
+      kid.child = true; kid.grip = i.grip * 0.7;
       s.ideas.push(kid);
     }
     s.events.push({ type: 'split', idea: i });
@@ -239,7 +246,7 @@ function step(s, input) {
 
   let dragX = fx, dragY = fy * 0.4;
   const b = s.boss;
-  if (b.on && b.wave) dragX += b.side * (60 + 24 * b.pull);
+  if (b.on && b.wave) dragX += b.side * (60 + 24 * b.grip);
   dragX = clamp(dragX, -R.pullCap, R.pullCap);
   dragY = clamp(dragY, -26, 14);
   if (push) { dragX *= R.kPull; dragY *= R.kPull; }
