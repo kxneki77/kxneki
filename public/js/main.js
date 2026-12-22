@@ -389,6 +389,7 @@ function render() {
   if (playing()) { $('screen').replaceChildren(); document.activeElement?.blur?.(); return; }
   view.prompt = null; view.banner = null;
   ({ title: titleCard, loading: loadingCard, month: monthCard, end: endCard })[G.screen]();
+  if (frozen) paint(0); // a new layout empties the canvas
 }
 
 function titleCard() {
@@ -502,7 +503,7 @@ function winNote(s) {
 // where the points came from (the same sums as the end of step in sim.js)
 function madeOf(s) {
   const door = RULES.win, time = Math.floor(s.total - s.time) * RULES.perSecond;
-  return el('p', 'made', `The road ${num(s.score - door - time)}, the door ${num(door)}, daylight left ${num(time)}`);
+  return el('p', 'made', `The road ${num(s.score - door - time)}, the door ${num(door)}, daylight\u00a0left\u00a0${num(time)}`);
 }
 // Why this walk ended and what to do about it. Every line is read off the run.
 function lesson(s) {
@@ -567,7 +568,7 @@ function endCard() {
   }
   const short = G.top - G.score, near = short <= Math.max(500, G.top * 0.2);
   // a best far out of reach is a wall, so then the card points at the run itself
-  const best = G.top && short < 0 ? '. New best' : G.top && !short ? '. Level with your best' : G.top && near ? `. ${num(short)} short of your best` : s.bestStreak > 1 ? `. ${s.bestStreak} in a row` : '';
+  const best = G.top && short < 0 ? '. New best' : G.top && !short ? '. Level with your best' : G.top && near ? `. ${num(short)} short of your best` : s.bestStreak > 3 ? `. ${s.bestStreak} in a row` : s.bestStreak ? `. ${s.bestStreak} in a row, ${['three', 'two', 'one'][s.bestStreak - 1]} more was x5` : '';
   const [far, rest] = nearness(s);
   const changed = el('p', 'soft changed', 'The cat has changed the road for you.');
   changed.id = 'changed'; changed.style.visibility = G.retry?.after ? '' : 'hidden';

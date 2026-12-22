@@ -418,7 +418,9 @@ export function createView(canvas) {
       // only the two nearest ideas carry their names
       const near = shown.filter((i) => i.reveal > 0.5 && (i.touching || i.y > s.y - 20) && at(i.x, i.y).z > 0.4 && !(night && Math.hypot(i.x - s.x, i.y - s.y) > 190))
         .sort((p, q) => Math.hypot(p.x - s.x, p.y - s.y) - Math.hypot(q.x - s.x, q.y - s.y)).slice(0, 2);
+      const loud = v.pops.some((p) => p.tone === 'red'); // a close one has the road to itself, the next pitch waits for it
       if (!s.over) for (const i of near) {
+        if (loud && !i.touching) continue;
         // the nearest one makes its pitch as soon as it is in reach, unless a lesson is being read
         const p = v.held && v.held.idea === i && v.held.at ? v.held.at : at(i.x, i.y), talks = i.touching || (i === near[0] && !v.prompt && !goal && !bet && Math.hypot(i.x - s.x, i.y - s.y) < 170);
         slip(i.name, p.x, p.y - (i.r + 10) * S * p.z - 12, { size, max: talks ? 260 : 230, tone: i.touching ? 'red' : 'paper', sub: talks ? i.pitch : '', polite: !i.touching });
