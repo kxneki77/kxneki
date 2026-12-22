@@ -5,7 +5,7 @@ import { buildMessages, learn } from '../lib/prompt.js';
 import { calmSet, quickCheck } from '../lib/safety.js';
 import { istDate, makeDay, makeToday, secondsToMidnight } from '../lib/day.js';
 import { doorFor, normalTask, savedSet, TASKS } from '../lib/library.js';
-import { cleanText, doorFromTask, findProblems, fit, MOVES, parseJson, readRequest, repairSet, SHAPES, THEMES } from '../lib/validate.js';
+import { cleanText, doorFromTask, findProblems, fit, MOVES, parseJson, readRequest, unfit, repairSet, SHAPES, THEMES } from '../lib/validate.js';
 
 const awake = setInterval(() => {}, 1000); // Abort timers alone do not keep Node running.
 let failed = 0, passed = 0;
@@ -18,10 +18,10 @@ const valid = (set, note = '') => assert.deepEqual(findProblems(set), [], note);
 const reply = (change = {}) => ({
   safety: 'fine', door: 'EMAIL PROF', read: 'You will rename the file before you write a word.', place: 'night',
   ideas: Array.from({ length: 7 }, (_, i) => ({
-    name: `Fake detour ${i + 1}`, pitch: `Is this fake pitch number ${i + 1}?`, theme: THEMES[i % 6], move: MOVES[i % 6],
+    name: `Sample detour ${i + 1}`, pitch: `Is this sample pitch number ${i + 1}?`, theme: THEMES[i % 6], move: MOVES[i % 6],
     pull: 2, size: 2, shape: SHAPES[i], worth: i === 2, at: 0.06 + i * 0.11, side: i % 2 ? 'left' : 'right',
   })),
-  boss: { name: 'Fake boss', pitch: 'A fake pitch?', lines: ['one', 'two', 'three'], rhythm: 'double', pull: 3 },
+  boss: { name: 'Sample boss', pitch: 'A sample pitch?', lines: ['one', 'two', 'three'], rhythm: 'double', pull: 3 },
   ...change,
 });
 const ENV = { GROQ_API_KEY: 'fake', GEMINI_API_KEY: 'fake', OPENROUTER_API_KEY: 'fake' };
@@ -43,7 +43,7 @@ const msgs = buildMessages({ mode: 'yours', task: 'x y', day: 1, learned: null }
 await test('a good reply is kept word for word', () => {
   const { set, good } = repairSet(reply(), { day: 2, source: 'live', model: 'm' });
   valid(set); assert.equal(good, 7);
-  assert.equal(set.ideas[0].name, 'Fake detour 1'); assert.equal(set.place, 'night');
+  assert.equal(set.ideas[0].name, 'Sample detour 1'); assert.equal(set.place, 'night');
 });
 await test('junk of every type becomes a playable set', () => {
   for (const junk of [null, undefined, 0, 'x', [], {}, { ideas: null }, { ideas: 'no' }, { ideas: [null, 1, [], {}] }, { boss: [], door: {}, read: 4, place: [] }]) {
@@ -88,7 +88,7 @@ await test('seven different shapes, no labels and no exclamation marks', () => {
   assert.ok(!JSON.stringify(set.boss).includes('!') && !/pull\./.test(set.boss.lines.join()));
 });
 await test('the useful idea is written apart and hides among the detours', async () => {
-  const raw = reply(); raw.ideas = raw.ideas.slice(0, 6); raw.help = { ...raw.ideas[0], name: 'Write one line', pitch: 'Then press send.' };
+  const raw = reply(); raw.help = { ...raw.ideas[0], name: 'Write one line', pitch: 'Then press send.' };
   const { set } = await makeDay(ask(), { cache: memory(), visitor: 'help', ask: asker(async (url) => answer(url, raw)) });
   valid(set); assert.deepEqual(set.ideas.filter((i) => i.worth).map((i) => i.name), ['Write one line']);
   assert.notEqual(set.ideas[0].name, 'Write one line'); assert.equal(set.source, 'live');
@@ -96,8 +96,22 @@ await test('the useful idea is written apart and hides among the detours', async
 await test('a long name keeps its verb and its thing', () => {
   const name = (value) => { const raw = reply(); raw.ideas[0].name = value; return repairSet(raw, {}).set.ideas[0].name; };
   assert.equal(name('Sign up for dental insurance'), 'Sign up for insurance');
-  assert.equal(name('Schedule a fake appointment'), 'Schedule fake appointment');
+  assert.equal(name('Schedule a mock appointment'), 'Schedule mock appointment');
   assert.equal(name('Rebuild the spreadsheet as an app'), 'Rebuild spreadsheet as app');
+});
+await test('dishonest ideas and company names never reach a player', async () => {
+  for (const t of ['Hire a ghostwriter email', 'Create a fake lab result', 'Forge the signature', 'Bribe the clerk', 'Plagiarise a bit', 'I can blame the lab later', 'Pay someone to sound sincere', 'Draft my excuse', 'Tell a lie about it', 'Buy an essay online', 'Get my brother to write it']) assert.equal(unfit(t), 'dishonest', t);
+  for (const t of ['Lie down for a second', 'Forge ahead', 'A rhyme might melt their heart', 'Buy a gold toothbrush', 'Write a novel instead', 'Ask a classmate', 'Pay the bill now']) assert.equal(unfit(t), null, t);
+  assert.equal(unfit('Research Wikipedia'), 'brand'); assert.equal(unfit('Keep Netflix one month', 'cancel my netflix'), null);
+  const eight = (change) => { const raw = reply(); raw.help = { ...raw.ideas[0], name: 'Write one line', pitch: 'Then press send.' }; change(raw); return raw; };
+  const run = (raw, visitor) => makeDay(ask('email my professor about the late essay'), { cache: memory(), visitor, ask: asker(async (url) => answer(url, raw)) });
+  const one = await run(eight((raw) => { raw.ideas[2].name = 'Create a fake lab result'; raw.boss.lines[1] = 'I can forge it'; }), 'h1');
+  valid(one.set); assert.equal(one.set.source, 'live'); assert.ok(!/fake lab|forge/i.test(JSON.stringify(one.set)));
+  assert.ok(!one.set.ideas.some((i) => i.name === 'Tidy the desk first'), 'no filler in a live set');
+  const two = await run(eight((raw) => { raw.help.name = 'Hire a ghostwriter email'; }), 'h2');
+  valid(two.set); assert.equal(two.set.source, 'saved'); assert.ok(!/ghostwriter/i.test(JSON.stringify(two.set)));
+  const { set } = repairSet(reply()); set.ideas[1].pitch = 'Cheat a little?';
+  assert.deepEqual(findProblems(set), ['idea 1 dishonest']);
 });
 await test('a long pitch ends at a full clause', () => {
   const pitch = (value) => { const raw = reply(); raw.ideas[0].pitch = value; return repairSet(raw, {}).set.ideas[0].pitch; };
