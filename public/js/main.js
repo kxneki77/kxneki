@@ -108,7 +108,7 @@ for (const key of ['x', 'k']) {
 }
 
 /* ---------- the clock ---------- */
-const SOUND_FOR = { caught: 'caught', park: 'park', split: 'tap', slip: 'slip', pass: 'pass', full: 'jarFull', cold: 'cold', gold: 'gold', push: 'push', tell: 'wave', win: 'win', lose: 'lose', nothing: 'tap', line: 'tap' };
+const SOUND_FOR = { caught: 'caught', park: 'park', split: 'tap', slip: 'slip', pass: 'pass', step: 'stone', full: 'jarFull', cold: 'cold', gold: 'gold', push: 'push', tell: 'wave', win: 'win', lose: 'lose', nothing: 'tap', line: 'tap' };
 
 function tick() {
   const s = G.sim;
@@ -119,7 +119,7 @@ function tick() {
   s.step(readInput());
   for (const e of s.events) {
     view.onEvent(e, s);
-    if (SOUND_FOR[e.type]) sound.play(SOUND_FOR[e.type], { streak: s.streak, close: e.close });
+    if (SOUND_FOR[e.type]) sound.play(SOUND_FOR[e.type], { streak: s.streak, close: e.close, n: e.n });
     if (e.type === 'caught') hold = 0.06;
     if (e.type === 'park') hold = 0.04;
     if (e.type === 'boss') sound.music?.('neki');
@@ -473,13 +473,14 @@ function winNote(s) {
 // Why this walk ended and what to do about it. Every line is read off the run.
 function lesson(s) {
   if (s.over === 'sunset') {
+    if (s.y >= s.length) return 'You were beside the door, not at it. Steer to the middle.';
     if (s.held > 3) return `Ideas held you for ${seconds(s.held)}. Park them with X.`;
     if (G.off > 2) return `You were off the path for ${seconds(G.off)}. It is slower there.`;
     if (G.pushed < 0.5) return 'The sun went down first. Hold K to go faster.';
     return 'The sun went down first. Ideas parked in a row make you faster.';
   }
   if (!s.touching) return 'The paw was down. Push with K when it lifts.';
-  const ms = s.touching.touchMs / 1000;
+  const ms = (s.touching.hold ?? s.touching.touchMs) / 1000;
   if (s.jar.length >= 3) return 'Your drawer was full. Steer clear until something goes cold.';
   if (!s.usedX) return `It held on for ${seconds(ms)}. Press X to park it.`;
   if (ms < 1 && G.pushed > 2) return 'Pushing with K had used up your focus. Push in short bursts.';

@@ -74,7 +74,7 @@ export function createView(canvas) {
   };
   const at = (x, y) => { const p = v.see(x, y); return { x: v.play.x + p.x * v.S, y: v.play.y + p.y * v.S, z: p.z }; };
 
-  v.reset = (s) => Object.assign(v, { cam: s.y, fx: [], words: [], pops: [], thump: 0, tear: null, tally: v.score || 0, rush: 0, gait: 0, shake: 0, jarShake: 0, flash: 0, flashColor: '#fff', open: 0, stride: 0, bubble: null, prompt: null, flying: null, grab: null, held: null, drawer: 0, drawerFor: 0, shown: 0, focus: 100, blocks: [] });
+  v.reset = (s) => Object.assign(v, { cam: s.y, fx: [], words: [], pops: [], trod: [], thump: 0, tear: null, tally: v.score || 0, rush: 0, gait: 0, shake: 0, jarShake: 0, flash: 0, flashColor: '#fff', open: 0, stride: 0, bubble: null, prompt: null, flying: null, grab: null, held: null, drawer: 0, drawerFor: 0, shown: 0, focus: 100, blocks: [] });
   v.reset({ y: 0 });
 
   const fx = (kind, x, y) => { v.fx = v.fx.slice(-20); v.fx.push({ kind, x, y, age: 0 }); };
@@ -92,6 +92,7 @@ export function createView(canvas) {
       v.thump = 1;
     }
     if (e.type === 'pass' && e.points) pop(at(i.x, i.y), `+${num(e.points)}`, 14 * big, 'quiet');
+    if (e.type === 'step') { v.trod = v.trod.slice(-5); v.trod.push({ x: e.x, y: e.y, age: 0 }); }
     if (e.type === 'slip') v.tear = { mult: v.mult || 1, age: 0 };
     if (FX[e.type]) fx(FX[e.type], ...(i && e.type !== 'cold' && e.type !== 'gold' && e.type !== 'free' ? [i.x, i.y] : [s.x, s.y]));
     if (e.type === 'caught') { v.shake = 7; v.grab = { x: i.x, y: i.y, age: 0 }; }
@@ -100,7 +101,7 @@ export function createView(canvas) {
     if (e.type === 'split') { v.shake = 5; word(i.x, i.y + 30, 'Now two'); }
     if (e.type === 'full') { v.jarShake = 1; word(s.x, s.y + 56, 'Drawer full', 'red'); }
     if (e.type === 'cold') v.drawerFor = 0.35;
-    if (e.type === 'gold') { v.drawerFor = 0.7; v.flash = 0.35; v.flashColor = C.gold; word(s.x, s.y + 56, 'Still good', 'dark'); }
+    if (e.type === 'gold') { v.drawerFor = 0.7; v.flash = 0.35; v.flashColor = C.gold; word(s.x, s.y + 56, e.points ? `Still good +${num(e.points)}` : 'Still good', 'dark'); }
     if (e.type === 'tell') fx('wave', s.boss.x, s.boss.y);
     if (e.type === 'wave') v.shake = 5;
     if (e.type === 'line') v.bubble = { text: e.text, age: 0 };
@@ -115,6 +116,8 @@ export function createView(canvas) {
     v.thump = Math.max(0, v.thump - dt * 3.2);
     if (v.tear && (v.tear.age += dt) > 0.75) v.tear = null;
     for (const p of v.pops) p.age += dt;
+    for (const p of v.trod) p.age += dt;
+    v.trod = v.trod.filter((p) => p.age < 0.35);
     v.pops = v.pops.filter((p) => p.age < (p.tone === 'quiet' ? 0.8 : 1.15));
     if (!s.over) { v.rush += s.vy * dt * slow * 0.8; v.gait += dt * slow * Math.max(0.55, s.vy / 46); }
     v.stride += s.over ? 0 : s.vy * dt * slow;
@@ -242,6 +245,22 @@ export function createView(canvas) {
     c.restore();
   }
 
+  // The trail: stepping stones, each a point and a tick. One you tread on rings outwards and is gone.
+  function stones(s) {
+    c.save(); c.strokeStyle = C.key; c.lineJoin = 'round';
+    for (const p of s.steps || []) {
+      if (p.got || p.y > v.cam + FAR * 0.92 || p.y < v.cam - 150 || (s.place === 'night' && Math.hypot(p.x - s.x, p.y - s.y) > 170)) continue;
+      const q = v.see(p.x, p.y);
+      c.fillStyle = C.key; c.beginPath(); c.ellipse(q.x, q.y + 2.5 * q.z, 11 * q.z, 7.5 * q.z, 0, 0, 6.29); c.fill();
+      c.fillStyle = C.light; c.beginPath(); c.ellipse(q.x, q.y, 9 * q.z, 5.6 * q.z, 0, 0, 6.29); c.fill();
+    }
+    for (const p of v.trod) {
+      const q = v.see(p.x, p.y), k = calm.matches ? 0.3 : p.age / 0.35;
+      c.globalAlpha = 1 - p.age / 0.35; c.strokeStyle = C.light; c.lineWidth = 4 * (1 - k * 0.7); c.beginPath(); c.ellipse(q.x, q.y, 10 + 20 * k, 6 + 12 * k, 0, 0, 6.29); c.stroke();
+    }
+    c.restore();
+  }
+
   // Score, best and the streak stamp: top right of a wide picture, under the tag on a tall one.
   function scoreboard(s) {
     const { play, wide } = v, big = wide ? 44 : 28, small = wide ? 17 : 13, st = wide ? 62 : 44, m = s.mult || 1;
@@ -339,6 +358,7 @@ export function createView(canvas) {
     if (night) art.drawLantern(c, { w: W, h: H, x: me.x, y: me.y, r: 130, t });
     door();
 
+    stones(s);
     const tgt = target(s), sight = hz ? FAR - 6 : H * (v.horizon - 0.17);
     const shown = s.ideas.filter((i) => (i.state === 'waiting' || i.state === 'awake') && i.y < v.cam + sight && i.y > v.cam - H * 0.4).sort((p, q) => q.y - p.y);
     let puller = null;

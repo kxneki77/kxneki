@@ -135,7 +135,7 @@ h2 { font: 400 32px/1.12 var(--show); text-wrap: balance; overflow-wrap: anywher
   .menu .soft, .menu .read small, .menu .chips button, .menu .plain small { font-size: 14px; }
   .menu .big { min-height: 54px; font-size: 20px; }
   .ended .in { gap: 16px; } .ended .read { font-size: 20px; } .points b { font-size: 42px; }
-  .gap { font-size: 15px; } .why { font-size: 15px; } .lasted { display: none; } .far b { font-size: calc(var(--form-w) * .21); }
+  .ended .in:has(.far) { gap: 12px; } .gap { font-size: 15px; } .why { font-size: 15px; } .lasted { display: none; } .far b { font-size: calc(var(--form-w) * .21); }
   .file { font-size: 15px; gap: 1px; } .ended .in:has(.file) .read { font-size: 18px; min-height: calc(18px * 1.22 * 4 + 24px); } .ended .in:has(.file) { gap: 10px; } .ended .changed { margin-bottom: -8px; }
   .ended h2 { font-size: 25px; } h2 { font-size: 25px; } .read { font-size: 20px; min-height: 76px; }
   .big { font-size: 19px; padding: 12px; min-height: 52px; }
