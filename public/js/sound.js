@@ -4,7 +4,6 @@ const last = Object.create(null);
 const LEVEL = 0.34;
 
 export function unlock() {
-  if (tune && tune.paused) tune.play().catch(() => {});
   if (!ac) {
     const AC = globalThis.AudioContext || globalThis.webkitAudioContext; if (!AC) return;
     try { ac = new AC(); } catch { return; }
@@ -15,17 +14,30 @@ export function unlock() {
     noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0);
     let s = 1234567; for (let i = 0; i < d.length; i++) { s = (Math.imul(s, 1103515245) + 12345) | 0; d[i] = ((s >>> 8) & 0xffff) / 32768 - 1; }
   }
+  tune();
   if (ac.state !== 'running') { woke = performance.now(); ac.resume().catch(() => {}); }
 }
-// Looping music from public/audio. A missing file is silence; before the first tap it waits for unlock().
-let tune = null, tuneName = '';
-export function music(name) {
-  name = typeof name === 'string' ? name : ''; if (name === tuneName) return; tuneName = name;
-  if (tune) { const old = tune; tune = null; let v = old.volume; const id = setInterval(() => { v -= 0.06; if (v <= 0) { clearInterval(id); old.pause(); old.removeAttribute('src'); } else old.volume = v; }, 40); }
-  if (!name || typeof Audio === 'undefined') return;
-  tune = new Audio(new URL(`../audio/${encodeURIComponent(name)}.mp3`, import.meta.url).href); tune.loop = true; tune.volume = 0.42; tune.muted = muted; tune.play().catch(() => {});
+// Music: loops a piece from public/audio exactly, crossfades to the next, stays under the effects.
+// Files load after the first tap. A file that fails is silence.
+const LOOP = { title: 25.2632, road: 36.9231, neki: 16.5517 }, MUSIC = 0.2, TUNES = Object.create(null);
+let bus = null, want = '', now = null;
+export function music(name) { want = LOOP[name] ? name : ''; tune(); }
+function tune() {
+  if (!ac || (now ? now.name : '') === want) return;
+  if (!bus) { bus = ac.createGain(); bus.gain.value = muted || hidden() ? 0 : MUSIC; bus.connect(ac.destination); }
+  const t = ac.currentTime;
+  if (now) { const o = now; now = null; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + 0.6); o.s.stop(t + 0.65); }
+  const name = want; if (!name) return;
+  if (!TUNES[name]) { TUNES[name] = { buf: null }; fetch(new URL(`../audio/${name}.mp3`, import.meta.url)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((d) => ac.decodeAudioData(d)).then((d) => { TUNES[name].buf = d; tune(); }).catch(() => {}); }
+  const buf = TUNES[name].buf; if (!buf) return;
+  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; s.loop = true; s.loopStart = 0; s.loopEnd = Math.min(LOOP[name], buf.duration);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.6); s.connect(g).connect(bus); s.start(t); now = { name, s, g };
 }
-export function setMuted(m) { muted = !!m; if (tune) tune.muted = muted; if (out) out.gain.setTargetAtTime(muted ? 0 : LEVEL, ac.currentTime, 0.015); }
+const hidden = () => typeof document !== 'undefined' && document.hidden;
+function level(tc = 0.05) { if (bus) { const t = ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setTargetAtTime(muted || hidden() ? 0 : MUSIC, t, tc); } }
+function duck() { if (bus && !muted) { const t = ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setTargetAtTime(MUSIC * 0.3, t, 0.02); bus.gain.setTargetAtTime(MUSIC, t + 0.28, 0.18); } }
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => level(0.03));
+export function setMuted(m) { muted = !!m; level(); if (out) out.gain.setTargetAtTime(muted ? 0 : LEVEL, ac.currentTime, 0.015); }
 
 function env(t, g, a, d) { const n = ac.createGain(); n.gain.setValueAtTime(0.0001, t); n.gain.exponentialRampToValueAtTime(g, t + a); n.gain.setTargetAtTime(0, t + a + 0.004, d * 0.36); n.connect(out); return n; }
 function osc(type, f, t, dur, dest, f2, glide) { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + (glide || dur)); o.connect(dest); o.start(t); o.stop(t + dur * 2.2 + 0.05); return o; }
@@ -68,6 +80,7 @@ export function play(name, opts) {
   if (ac.state !== 'running' && performance.now() - woke > 400) return; // the very first tap still sounds, a hidden tab does not queue up
   const v = VOICE[name]; if (!v) return; const t = ac.currentTime;
   if (GAP[name]) { if (t - (last[name] ?? -9) < GAP[name]) return; last[name] = t; }
+  if (name === 'caught') duck();
   v(t + 0.004, opts || NONE);
 }
 const NONE = {};
