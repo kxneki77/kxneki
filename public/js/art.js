@@ -336,12 +336,16 @@ function onLabel(fn, i = place) { // swap the house colours for the label's own 
 }
 const lbl = (p) => LBL[typeof p === 'number' ? p : PLACES.indexOf(p)] || LBL[0];
 const IMGS = new Map();
-function print(name) { // starts loading on first use; null until it is there
+function print(name) { // starts loading on first use; null until it is there and unpacked
   let q = IMGS.get(name);
-  if (!q && HAS_DOM) { q = { img: new Image(), ok: false }; IMGS.set(name, q); q.img.onload = () => { q.ok = true; PANELS.clear(); }; q.img.src = new URL(`../img/${name}.png`, import.meta.url); }
+  if (!q && HAS_DOM) {
+    q = { img: new Image(), ok: false }; IMGS.set(name, q); q.img.src = new URL(`../img/${name}.png`, import.meta.url);
+    q.done = q.img.decode().then(() => { q.ok = true; PANELS.clear(); }, () => { setTimeout(() => { IMGS.delete(name); print(name); }, 3000); }); // a dropped connection gets another go
+  }
   return q && q.ok ? q.img : null;
 }
-export const printsReady = () => Promise.all(LBL.map((l) => { print(l.img); const q = IMGS.get(l.img); return q.ok ? 0 : new Promise((r) => { q.img.addEventListener('load', r); q.img.addEventListener('error', r); }); }));
+export const printsReady = () => Promise.all(LBL.map((l) => { print(l.img); return IMGS.get(l.img).done; }));
+if (HAS_DOM) { print(LBL[0].img); IMGS.get(LBL[0].img).done.then(printsReady); } // the title's print first, then the other four, so no place opens on a blank sky
 PANELS = new Map();
 function panelArt(id, w, h, sc, draw) { const k = id + '|' + w + '|' + h + '|' + sc; let s = PANELS.get(k); if (!s) { if (PANELS.size > 40) PANELS.clear(); s = build(w, h, 0, 0, sc, draw); PANELS.set(k, s); } return s; }
 function dprOf(c) { return clamp(c.getTransform().a, 0.5, 4); }
@@ -477,11 +481,16 @@ function match(c, L, x, y, len, thick, k, t, upright, alarm = 0) {
   c.fillStyle = L.paper; c.beginPath(); c.ellipse(0, q * 0.3, q * 0.28, q * 0.36, 0, 0, TAU); c.fill(); c.restore();
 }
 const DAYS = Array.from({ length: 200 }, (_, i) => String(i));
+const LEFT = Array.from({ length: 15 }, (_, i) => i + ' d');
 function slotArt(c, L, q, x, y, w, h, t, sc) { // one compartment of the drawer
   if (!q) return;
-  const n = clamp(Math.ceil(q.days ?? 14), 0, 14), side = Math.min(w * 0.5, h * 0.9), row = w > h * 1.2, ix = row ? x + w * 0.31 : x + w * 0.5, iy = row ? y + h * 0.5 : y + h * 0.4;
-  drawObject(c, q.shape, q.theme, ix, iy, (row ? side : Math.min(w * 0.94, h * 0.66)) / 72, L, q.state);
-  const fs = (row ? h * 0.5 : h * 0.3) * (n > 9 ? 0.74 : 1); c.font = panelFont(fs); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = L.key; c.fillText(DAYS[n], row ? x + w * 0.78 : x + w * 0.5, row ? y + h * 0.68 : y + h * 0.97);
+  const n = clamp(Math.ceil(q.days ?? 14), 0, 14), side = Math.min(w * 0.5, h * 0.9), row = w > h * 1.2, ix = row ? x + w * 0.31 : x + w * 0.5, iy = row ? y + h * 0.51 : y + h * 0.32;
+  drawObject(c, q.shape, q.theme, ix, iy, (row ? side * 0.92 : Math.min(w * 0.9, h * 0.6)) / 72, L, q.state);
+  // days left to cool: the number with its unit, over a bar that runs down
+  const cx = row ? x + w * 0.77 : x + w * 0.5, fs = row ? h * (n > 9 ? 0.36 : 0.44) : h * 0.235, m = Math.max(3, h * 0.05), bx = x + w * 0.07, bw = w * 0.86, by = y + h - m * (row ? 1.9 : 2.3);
+  c.font = panelFont(fs); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = L.key;
+  if (row) { c.fillText(DAYS[n], cx, y + h * 0.59); c.font = panelFont(h * 0.17); c.fillText(n === 1 ? 'day' : 'days', cx, y + h * 0.79); } else c.fillText(LEFT[n], cx, by - m * 0.8);
+  c.fillRect(bx, by + m * 0.35, bw, Math.max(1, m * 0.3)); c.fillRect(bx, by, bw * clamp((q.days ?? 14) / 14, 0, 1), m);
 }
 const FONTS = new Map(); function panelFont(fs) { fs = Math.round(fs); let f = FONTS.get(fs); if (!f) FONTS.set(fs, (f = `${fs}px ${FF}`)); return f; }
 const SLOTS = { slots: [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }] };
