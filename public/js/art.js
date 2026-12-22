@@ -239,7 +239,7 @@ const SCENE = {
   toro(g) { const a = join(cut(-15, 2, -11, -6, 11, -6, 15, 2), cut(-5, -6, -4, -26, 4, -26, 5, -6), cut(-12, -25, 12, -25, 10, -41, -10, -41), svg('M-22 -38Q-10 -42 -7 -53L7 -53Q10 -42 22 -38L20 -35L-20 -35Z'), blob(0, -56, 4.4, 4.4, 3)); line(g, P.key, a, 4); ink(g, place === 3 ? '#4a5578' : P.path, a); mesh(g, P.key, a, -6, 0, 16, 0, 1.3, 3.6); g.fillStyle = P.key; g.fillRect(-6.5, -33, 13, 9); g.fillStyle = PAL.yellow; g.fillRect(-4.6, -32, 9.2, 7); },
   gate(g) { const a = join(cut(-26, 2, -23, -50, -16, -50, -18, 2), cut(26, 2, 23, -50, 16, -50, 18, 2), cut(-31, -41, 31, -41, 31, -34, -31, -34), svg('M-41 -62Q0 -52 41 -62L37 -49Q0 -44 -37 -49Z')); line(g, P.key, a, 4); ink(g, P.dark, a); line(g, P.path, svg('M-33 -56Q0 -49 33 -56'), 1.8); g.fillStyle = P.key; g.fillRect(-28, -2, 11, 5); g.fillRect(17, -2, 11, 5); },
 };
-const SETS = [['pine', 'tuft', 'post', 'house', 'tuft', 'pine'], ['stall', 'crate', 'stall', 'house', 'stall', 'crate'], ['willow', 'reed', 'brolly', 'reed', 'willow', 'pine'], ['pine', 'toro', 'tuft', 'pine', 'house', 'toro'], ['pine', 'toro', 'tuft', 'gate', 'pine', 'tuft']];
+const SETS = [['pine', 'tuft', 'post', 'house', 'tuft', 'pine'], ['stall', 'crate', 'stall', 'house', 'stall', 'crate'], ['willow', 'reed', 'brolly', 'pine', 'reed', 'willow', 'house', 'reed'], ['pine', 'toro', 'tuft', 'pine', 'house', 'toro'], ['pine', 'toro', 'tuft', 'gate', 'pine', 'tuft']];
 const SCENE_IDS = Object.keys(SCENE);
 
 function snap(v) { return Math.round(v * S) / S; }
@@ -273,7 +273,7 @@ export function drawWorld(ctx, o) {
     }
   }
   put(ctx, sky, 0, 0);
-  const sunR = Math.min(38, HZ * 0.3), sy = lerp(HZ - 31 + sunR, sunR + 18, light);
+  const sunR = Math.min(38, HZ * 0.3), sy = lerp(HZ - 31 + sunR, w < 520 ? Math.min(HZ - 44, sunR + 62) : sunR + 18, light);
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, HZ + 1); ctx.clip();
   put(ctx, sprite(1400 + place, 90, 90, 45, 45, SUN), sunX(w, pathX), sy, sunR / 32); ctx.restore();
   put(ctx, hills, 0, 0);
@@ -551,7 +551,7 @@ function paintLabel(g, w, h, title, big, small, Q, pl) {
     const f = fitText(g, title, w - 2 * B - 13 * u, 18.5 * u); cutText(g, title, cx, y + bandH - d * 0.6 - (bandH - f * 0.72) / 2 + 1 * u, f, PAL.yellow, 0, 0, A);
   }
   if (ls.length && !wide) { g.fillStyle = Q.key; g.fillRect(0, bot, w, h - bot); g.fillStyle = Q.edge; g.fillRect(0, bot + 0.9 * u, w, 0.9 * u); g.font = `${ss}px ${FF}`; g.fillStyle = pale; g.textAlign = 'center'; ls.forEach((l, i) => g.fillText(l, cx, bot + 2.4 * u + lh * (i + 0.86))); }
-  if (big && !wide) { const f = fitText(g, big, w - 2 * B - 8 * u, 25 * u); cutText(g, big, cx, bot - 4.5 * u, f, pale, Q.key, f * 0.3); }
+  if (big && !wide) { const f = fitText(g, big, w - 2 * B - 8 * u, Math.min(25 * u, h * 0.155)); cutText(g, big, cx, bot - 4.5 * u, f, pale, Q.key, f * 0.3); }
   if (wide) {
     let y = h * 0.5 - (big ? 6 * u : 0) - foot * 0.3; if (title) { const f = fitText(g, title, tw - 6 * u, 24 * u), H = f * 1.32, bw = tw, a = cut(tx - bw / 2, y - H + 1.4 * u, tx + bw / 2, y - H, tx + bw / 2 - 1.5 * u, y + 0.6 * u, tx - bw / 2 + 1 * u, y); line(g, Q.key, a, 4 * u); line(g, Q.edge, a, 1.6 * u); g.fillStyle = Q.key; g.fill(a); cutText(g, title, tx, y - f * 0.32, f, PAL.yellow, 0, 0); y += 4 * u; }
     if (big) { const f = fitText(g, big, tw - 4 * u, 22 * u); y += f * 0.95; cutText(g, big, tx, y, f, pale, Q.key, f * 0.3); y += 4 * u; }
