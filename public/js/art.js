@@ -420,14 +420,19 @@ function sunWindow(c, L, x, y, w, h, light, sc) {
   put(c, sea, x, y);
 }
 // focus is a match: it burns down as you lose it
-function match(c, L, x, y, len, thick, k, t, upright) {
+// alarm = how much bigger the flame gets while focus drains, 0 = calm. It flips 2.5 times a second, under the 3 a second safety limit.
+const alarmInk = (L) => (L === LBL[0] ? L.red : L.gold);
+function match(c, L, x, y, len, thick, k, t, upright, alarm = 0) {
+  const hot = alarm > 0 && (RM.matches || (t * 2.5) % 1 < 0.5), body = hot ? alarmInk(L) : L.paper;
+  if (hot) { c.fillStyle = L.key; c.fillRect(x - thick * 0.75, y - thick * 2.55, len + thick * 1.7, thick * 4.1); c.fillStyle = L.paper; c.fillRect(x - thick * 0.5, y - thick * 2.3, len + thick * 1.2, thick * 3.6); }
   c.save(); c.translate(x, y); if (upright) c.rotate(-Math.PI / 2); k = clamp(k, 0, 1); const at = thick * 1.5 + (len - thick * 1.5) * k;
   c.fillStyle = L.key; c.beginPath(); c.moveTo(at - 2, -thick * 0.3); c.lineTo(len * 0.985, -thick * 0.16); c.lineTo(len, thick * 0.2); c.lineTo(at - 2, thick * 0.32); c.fill();
-  c.fillStyle = L.paper; c.beginPath(); c.moveTo(0, -thick * 0.5); c.lineTo(at, -thick * 0.44); c.lineTo(at, thick * 0.46); c.lineTo(0, thick * 0.5); c.fill();
+  if (hot) { c.fillStyle = L.key; c.fillRect(-thick * 0.2, -thick * 0.72, at, thick * 1.44); }
+  c.fillStyle = body; c.beginPath(); c.moveTo(0, -thick * 0.5); c.lineTo(at, -thick * 0.44); c.lineTo(at, thick * 0.46); c.lineTo(0, thick * 0.5); c.fill();
   c.fillStyle = L.key; c.fillRect(0, thick * 0.2, at, Math.max(1, thick * 0.12));
-  const f = 1 + Math.sin(t * 11) * 0.08 * calm(), q = thick * (1.12 - (k < 0.3 ? Math.abs(Math.sin(t * 9)) * 0.5 * calm() : 0)) * f; c.translate(at, 0); if (upright) c.rotate(Math.PI / 2);
+  const f = 1 + Math.sin(t * 11) * 0.08 * calm(), q = thick * (1.12 - (k < 0.3 && !alarm ? Math.abs(Math.sin(t * 9)) * 0.5 * calm() : 0)) * f * (1 + alarm); c.translate(at, 0); if (upright) c.rotate(Math.PI / 2);
   c.fillStyle = L.key; c.beginPath(); c.moveTo(-q * 0.95, 0); c.quadraticCurveTo(-q * 1.1, q * 0.9, 0, q * 1.0); c.quadraticCurveTo(q * 1.1, q * 0.9, q * 0.95, 0); c.quadraticCurveTo(q * 0.7, -q * 1.1, q * 0.1, -q * 2.35); c.quadraticCurveTo(-q * 0.1, -q * 1.2, -q * 0.95, 0); c.fill();
-  c.fillStyle = L.gold; c.beginPath(); c.moveTo(-q * 0.66, 0.1 * q); c.quadraticCurveTo(-q * 0.7, q * 0.7, 0, q * 0.76); c.quadraticCurveTo(q * 0.72, q * 0.7, q * 0.64, 0); c.quadraticCurveTo(q * 0.4, -q * 0.8, q * 0.1, -q * 1.6); c.quadraticCurveTo(-q * 0.1, -q * 0.8, -q * 0.66, 0.1 * q); c.fill();
+  c.fillStyle = alarm ? alarmInk(L) : L.gold; c.beginPath(); c.moveTo(-q * 0.66, 0.1 * q); c.quadraticCurveTo(-q * 0.7, q * 0.7, 0, q * 0.76); c.quadraticCurveTo(q * 0.72, q * 0.7, q * 0.64, 0); c.quadraticCurveTo(q * 0.4, -q * 0.8, q * 0.1, -q * 1.6); c.quadraticCurveTo(-q * 0.1, -q * 0.8, -q * 0.66, 0.1 * q); c.fill();
   c.fillStyle = L.paper; c.beginPath(); c.ellipse(0, q * 0.3, q * 0.28, q * 0.36, 0, 0, TAU); c.fill(); c.restore();
 }
 const DAYS = Array.from({ length: 200 }, (_, i) => String(i));
@@ -439,7 +444,7 @@ function slotArt(c, L, q, x, y, w, h, t, sc) { // one compartment of the drawer
 }
 const FONTS = new Map(); function panelFont(fs) { fs = Math.round(fs); let f = FONTS.get(fs); if (!f) FONTS.set(fs, (f = `${fs}px ${FF}`)); return f; }
 const SLOTS = { slots: [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }] };
-export function drawPanel(c, { side, x, y, w, h, place: pl = 'lane', day = 1, light = 1, secondsLeft = 0, focus = 100, jar, drawerOpen = 1, t = 0 }) {
+export function drawPanel(c, { side, x, y, w, h, place: pl = 'lane', day = 1, light = 1, secondsLeft = 0, focus = 100, draining = false, jar, drawerOpen = 1, t = 0 }) {
   const L = lbl(pl), sc = dprOf(c), secs = DAYS[clamp(Math.ceil(secondsLeft), 0, 199)], D = DAYS[clamp(day | 0, 0, 199)], open = clamp(+drawerOpen || 0, 0, 1);
   if (side === 'left') {
     const u = w / 100, art = panelArt('dayL' + D + pl, w, h, sc, (g) => { letters(g, 'DAY', w / 2, 30 * u, 23 * u, L.paper); let f = 104 * u; g.font = `${f}px ${FF}`; f = Math.min(f, f * 80 * u / g.measureText(D).width); letters(g, D, w / 2 - 2 * u, 34 * u + 52 * u + f * 0.32, f, L.paper, L.key, 0.06); });
@@ -451,13 +456,13 @@ export function drawPanel(c, { side, x, y, w, h, place: pl = 'lane', day = 1, li
     c.save(); c.beginPath(); c.rect(x, by + sleeve * 0.5, w, h); c.clip(); put(c, trayArt, bx, ty); for (let i = 0; i < 3; i++) slotArt(c, L, jar && jar[i], bx + 6 * u, ty + 8 * u + i * slot, bw - 12 * u, slot - 3 * u, t, sc); c.restore(); for (let i = 0; i < 3; i++) { SLOTS.slots[i].x = bx + 6 * u + (bw - 12 * u) * 0.31; SLOTS.slots[i].y = ty + 8 * u + (i + 0.47) * slot; }
     const box = panelArt('sleeve' + pl, w, sleeve + 6 * u, sc, (g) => { const o = cut(5 * u, 0, w - 5 * u, 1 * u, w - 6 * u, sleeve, 6 * u, sleeve - 1 * u); g.fillStyle = L.key; g.fill(o); const i = notched(9 * u, 4 * u, w - 18 * u, sleeve - 8 * u, 5 * u); ink(g, L.gold, i, 0, 0, 0.8); letters(g, 'PARK IT', w / 2, 23 * u, 15 * u, L.key); g.fillStyle = L.red; g.beginPath(); g.arc(w / 2, 48 * u, 18 * u, 0, TAU); g.fill(); g.save(); g.beginPath(); g.rect(9 * u, 26 * u, w - 18 * u, sleeve - 30 * u); g.clip(); g.translate(w / 2 - 1 * u, sleeve + 13 * u); g.scale(0.34 * u, 0.34 * u); onLabel(() => wholeCat(g, false), LBL.indexOf(L)); g.restore(); });
     put(c, box, x, by);
-    const end = y + h, fy = ty + tray + 6 * u; if (end - fy > 50 * u) { c.fillStyle = L.paper; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; if (end - fy > 68 * u) { c.font = panelFont(12 * u); c.fillText('Focus', x + w / 2, end - 44 * u); } match(c, L, x + 10 * u, end - 20 * u, 78 * u, 8 * u, focus / 100, t, false); }
+    const end = y + h, fy = ty + tray + 6 * u; if (end - fy > 50 * u) { c.fillStyle = L.paper; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; if (end - fy > 68 * u) { c.font = panelFont(12 * u); c.fillText('Focus', x + w / 2, end - 50 * u); } match(c, L, x + 10 * u, end - 20 * u, 78 * u, 8 * u, focus / 100, t, false, draining ? 0.3 : 0); }
   } else { // the phone strip
     const a = h * 0.92, g0 = h * 0.08, bw = w - a * 1.62 - g0 * 4, art = panelArt('dayT' + D + pl, a, h, sc, (g) => { letters(g, 'DAY', a * 0.42, h * 0.25, h * 0.17, L.paper); letters(g, D, a * 0.41, h * 0.88, D.length > 1 ? h * 0.48 : h * 0.72, L.paper, L.key, 0.06); });
     put(c, art, x, y); sunWindow(c, L, x + a * 0.84, y + g0, a * 0.7, h * 0.84, light, sc);
     const bx = x + a * 1.62 + g0, bh = h * 0.56, sw = bw / 3; const trayT = panelArt('trayT' + pl, bw, bh, sc, (g) => { g.fillStyle = L.key; g.fill(cut(0, 0, bw, 1, bw - 1, bh, 1, bh - 1)); for (let i = 0; i < 3; i++) ink(g, L.paper, cut(3 + i * sw, 3.5, (i + 1) * sw - 2, 3, (i + 1) * sw - 2, bh - 3, 3 + i * sw, bh - 3.5), 0, 0, 0.8); });
     put(c, trayT, bx, y + g0); for (let i = 0; i < 3; i++) slotArt(c, L, jar && jar[i], bx + i * sw, y + g0 + 1, sw, bh - 4, t, sc); for (let i = 0; i < 3; i++) { SLOTS.slots[i].x = bx + (i + 0.5) * sw; SLOTS.slots[i].y = y + g0 + bh * 0.4; }
-    match(c, L, bx + 2, y + h * 0.87, bw - 6, h * 0.08, focus / 100, t, false);
+    match(c, L, bx + 2, y + h * 0.87, bw - 6, h * 0.08, focus / 100, t, false, draining ? 0.12 : 0);
   }
   return side === 'left' ? undefined : SLOTS;
 }
