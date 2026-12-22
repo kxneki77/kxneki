@@ -103,10 +103,10 @@ function ink(g, color, path, dx = MX, dy = MY, wear = 1) {
 function line(g, color, path, lw) { g.strokeStyle = color; g.lineWidth = lw; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(path); }
 // dot mesh: the only shading a cheap press has. Dots grow from (x0,y0) to (x1,y1).
 function mesh(g, color, path, x0, y0, x1, y1, R = 1.2, sp = 3.3) {
-  const dx = x1 - x0, dy = y1 - y0, L = dx * dx + dy * dy, r = Math.hypot(dx, dy) * 1.6, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+  const dx = x1 - x0, dy = y1 - y0, L = dx * dx + dy * dy, T = g.getTransform(), W = g.canvas.width / T.a, H = g.canvas.height / T.a, r = Math.ceil((W + H) * 0.36 / sp) * sp, mx = W / 2 - T.e / T.a, my = H / 2 - T.f / T.a, X0 = -T.e / T.a, Y0 = -T.f / T.a;
   g.save(); g.clip(path); g.fillStyle = color; g.beginPath();
   for (let i = -r; i < r; i += sp) for (let j = -r; j < r; j += sp) {
-    const x = mx + (i - j) * 0.7071, y = my + (i + j) * 0.7071, k = ((x - x0) * dx + (y - y0) * dy) / L; if (k <= 0.04) continue;
+    const x = mx + (i - j) * 0.7071, y = my + (i + j) * 0.7071, k = ((x - x0) * dx + (y - y0) * dy) / L; if (k <= 0.04 || x < X0 || y < Y0 || x > X0 + W || y > Y0 + H) continue;
     const q = R * Math.min(1, k); g.moveTo(x + q, y); g.arc(x, y, q, 0, TAU);
   }
   g.fill(); g.restore();
@@ -174,7 +174,8 @@ function buildWorld(w, h, px) {
       const c = cut(x - b * 0.13, HZ - H, x - 2, HZ - H + 3, x + b * 0.12, HZ - H - 1, x + b * 0.3, HZ - H * 0.62, x + b * 0.17, HZ - H * 0.7, x + b * 0.1, HZ - H * 0.52, x, HZ - H * 0.7, x - b * 0.1, HZ - H * 0.5, x - b * 0.16, HZ - H * 0.68, x - b * 0.29, HZ - H * 0.62);
       ink(g, place === 3 ? P.path : PAL.light, c, 0.4, 0.4); line(g, P.key, m, 2.4);
     };
-    if (place !== 1) for (let x = px - Math.ceil(px / 330) * 330 - 60, i = 0; x < W2; x += 330, i++) { peak(x + 128, HZ * 0.42, 100); peak(x, HZ * (place === 4 ? 0.72 : 0.6), 130); }
+    const sx = sunX(w, px), hill = (x, H, b) => { if (Math.abs(x - sx) < b + 34) return; const m = svg(`M${x - b} ${HZ + 4}Q${x - b * 0.5} ${HZ - H} ${x} ${HZ - H}Q${x + b * 0.5} ${HZ - H} ${x + b} ${HZ + 4}Z`), c = new Path2D(); for (let q = -2; q <= 2; q++) { c.moveTo(x + q * b * 0.13, HZ - H * (0.86 - Math.abs(q) * 0.07)); c.lineTo(x + q * b * 0.24, HZ - H * 0.45); } line(g, P.key, m, 3.4); ink(g, P.mid, m); line(g, P.tone, c, 2); mesh(g, P.key, m, x, HZ, x + b, HZ - 8, 1.5, 4); };
+    if (place !== 1) { const main = px - Math.min(px * 0.42, 210); for (let x = main + 150, i = 0; x < w + 120; x += 118, i++) hill(x, HZ * (0.26 + 0.13 * hash(i, 1, 3)), 92); for (let x = main - 160, i = 0; x > -120; x -= 126, i++) hill(x, HZ * (0.27 + 0.14 * hash(i, 2, 3)), 96); peak(main, HZ * (place === 4 ? 0.7 : 0.62), 145); }
     if (place === 1) {
       for (let row = 0; row < 2; row++) for (let x = -30 - row * 22; x < w + 20;) { const q = 50 + r() * 30, y = HZ - 34 + row * 20 - r() * 12, p = cut(x - 6, y, x + q * 0.2, y - 17, x + q * 0.8, y - 17, x + q + 6, y, x + q, y + 3, x + q, HZ + 4, x, HZ + 4, x, y + 3), c = new Path2D(); line(g, P.key, p, 3.4); ink(g, row ? P.dark : P.mid, p); for (let k = 0.28; k < 0.8; k += 0.12) { c.moveTo(x + q * k, y - 14); c.lineTo(x + q * (0.5 + (k - 0.5) * 1.5), y - 3); } line(g, row ? P.path : P.key, c, 1.7); g.fillStyle = P.sky; for (let k = 0; k < 3; k++) g.fillRect(x + q * (0.18 + k * 0.25), y + 9, q * 0.13, 6); x += q + 5; }
     } else { // treetops, or waves in the rain: overlapping round pads with carved arcs
@@ -221,7 +222,12 @@ function buildRoad(half) {
 
 // scenery stays in two quiet inks so the ideas own the loud ones
 const SCENE = {
-  pine(g) { const tr = svg('M-4 6Q2 -10 -5 -24Q-9 -38 4 -50L9 -47Q0 -36 4 -24Q10 -10 6 6Z'), pads = join(svg('M-30 -20Q-28 -32 -15 -31Q-3 -31 -1 -21Q-14 -16 -30 -20Z'), svg('M2 -29Q6 -42 20 -40Q31 -38 32 -28Q17 -23 2 -29Z'), svg('M-20 -44Q-14 -60 3 -60Q20 -60 23 -47Q3 -40 -20 -44Z')); line(g, P.key, join(tr, pads), 3.4); ink(g, P.mid, tr); ink(g, P.dark, pads); line(g, P.path, svg('M-23 -23L-21 -27M-16 -22L-15 -28M-9 -22L-8 -27M9 -30L11 -36M17 -29L18 -36M25 -29L25 -34M-11 -47L-8 -54M-2 -46L-1 -56M8 -46L8 -55M16 -48L14 -53'), 1.7); },
+  pine(g) {
+    const pad = (x, y, w, n) => { const o = new Path2D(), q = w / n; o.moveTo(x - w / 2, y); for (let i = 0; i < n; i++) { const u = Math.sin(((i + 0.5) / n) * Math.PI), c = x - w / 2 + q * (i + 0.5); o.bezierCurveTo(c - q * 0.75, y - 8 - u * 9, c + q * 0.75, y - 8 - u * 9, c + q / 2, y - (i === n - 1 ? 0 : 5 * u)); } o.quadraticCurveTo(x, y + 5, x - w / 2, y); o.closePath(); return o; };
+    const tr = svg('M-6 7Q-1 -4 -7 -15Q-12 -28 -1 -38Q4 -43 1 -52L7 -52Q10 -42 4 -34Q-3 -26 1 -15Q6 -4 4 7ZM-7 -18L-22 -24L-21 -27L-6 -22ZM1 -27L18 -34L19 -31L3 -22Z'), pads = join(pad(-21, -22, 38, 3), pad(22, -31, 38, 3), pad(-15, -41, 32, 3), pad(5, -52, 40, 4)), c = new Path2D();
+    for (const [x, y, n] of [[-21, -23, 3], [22, -32, 3], [-15, -42, 2], [5, -53, 3]]) for (let i = 0; i < n; i++) { const q = x + (i - (n - 1) / 2) * 10; c.moveTo(q - 3, y - 4); c.lineTo(q, y - 1); c.lineTo(q + 3, y - 4); c.moveTo(q, y - 1); c.lineTo(q, y - 6); }
+    line(g, P.key, join(tr, pads), 3.4); ink(g, P.mid, tr); ink(g, P.dark, pads); line(g, P.path, c, 1.2);
+  },
   tuft(g) { const a = cut(-17, 0, -20, -13, -11, -5, -8, -22, -1, -6, 5, -18, 7, -5, 18, -12, 15, 0); g.fillStyle = P.key; g.fill(a); g.translate(1.4, 1.5); ink(g, P.dark, a, 0, 0); g.fillStyle = P.key; g.fillRect(-19, 0, 36, 2.4); },
   post(g) { const a = join(cut(-3, 4, -2, -46, 4, -46, 4, 4), cut(-20, -44, 16, -46, 25, -38, 16, -30, -20, -31)); line(g, P.key, a, 3.6); ink(g, P.path, a); line(g, P.dark, svg('M-13 -40L10 -41M-13 -35L8 -36'), 2.2); },
   house(g) { const r = cut(-41, -24, -22, -54, -25, -58, 25, -58, 22, -54, 41, -24, 33, -26, 30, -21, -30, -21, -33, -26), b = cut(-28, -26, 28, -26, 28, 0, -28, 0); line(g, P.key, join(r, b), 3.6); ink(g, P.path, b); ink(g, P.dark, r); line(g, P.key, svg('M-14 -20V0M0 -20V0M14 -20V0M-26 -11H26'), 2); line(g, P.path, svg('M-17 -50L-29 -29M-10 -50L-18 -28M-3 -50L-6 -28M4 -50L6 -28M11 -50L18 -28M18 -50L29 -29'), 1.7); g.fillStyle = P.key; g.fillRect(-32, 0, 64, 3); },
@@ -239,6 +245,7 @@ const SCENE_IDS = Object.keys(SCENE);
 function snap(v) { return Math.round(v * S) / S; }
 function setPlace(name) { let i = PLACES.indexOf(name); if (i < 0) i = 0; place = i; P = PAL.places[PLACES[i]]; }
 
+function sunX(w, px) { return px + Math.min(w * 0.27, 190); }
 function SUN(g) {
   const d = place === 3 ? svg('M8 -31Q-26 -34 -31 -2Q-32 30 2 33Q24 33 31 14Q12 22 0 10Q-14 -10 8 -31Z') : blob(0, 0, 32, 32, 8, 0.02, 14);
   line(g, P.key, d, 3); ink(g, P.sun, d); if (place !== 3) mesh(g, P.key, d, 0, 4, 0, 38, 1.7, 4);
@@ -259,20 +266,20 @@ export function drawWorld(ctx, o) {
     const room = side < 0 ? pathX : w - pathX, gap = place === 1 ? 52 : 40;
     for (let col = 0, x = pathHalf + gap; x < room + 30; col++, x += 78) {
       const r = hash(i, side * 7 + col * 13, place), r2 = hash(i, side * 5 + col, place + 9);
-      if (r2 < (place === 1 && col === 0 ? 0.12 : 0.42)) continue;
+      if (r2 < (place === 1 && col === 0 ? 0.2 : col === 0 ? 0.56 : 0.44)) continue;
       const kind = set[(r * set.length) | 0], y = h - (i * STEP + r2 * 50 - camY);
       if (y < HZ - 4) continue;
-      put(ctx, sprite(1000 + place * 32 + SCENE_IDS.indexOf(kind), 92, 84, 46, 70, SCENE[kind]), snap(pathX + side * (x + r2 * 26)), snap(y));
+      put(ctx, sprite(1000 + place * 32 + SCENE_IDS.indexOf(kind), 92, 84, 46, 70, SCENE[kind]), snap(pathX + side * (x + (r2 - 0.4) * 40)), snap(y));
     }
   }
   put(ctx, sky, 0, 0);
-  const sunR = Math.min(34, HZ * 0.27), sy = lerp(HZ + sunR * 0.8, sunR + 16, light);
+  const sunR = Math.min(38, HZ * 0.3), sy = lerp(HZ - 31 + sunR, sunR + 18, light);
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, HZ + 1); ctx.clip();
-  put(ctx, sprite(1400 + place, 90, 90, 45, 45, SUN), pathX + Math.min(w * 0.27, 260) * (place === 3 ? -1 : 1), sy, sunR / 32); ctx.restore();
+  put(ctx, sprite(1400 + place, 90, 90, 45, 45, SUN), sunX(w, pathX), sy, sunR / 32); ctx.restore();
   put(ctx, hills, 0, 0);
   if (light < 0.98) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = TINTS[place === 3 ? 1 : 0][Math.round(light * 64)]; ctx.fillRect(0, 0, w, h); ctx.globalCompositeOperation = 'source-over'; }
   if (place === 2) {
-    ctx.strokeStyle = P.key; ctx.lineWidth = 1.1; ctx.beginPath(); const n = Math.min(90, (w * h) / 5200), sp = 420 * calm();
+    ctx.strokeStyle = P.key; ctx.lineWidth = 1.1; ctx.beginPath(); const n = Math.min(120, (w * h) / 4000), sp = 420 * calm();
     for (let i = 0; i < n; i++) { const l = 26 + hash(i, 3, 1) * 40, y = ((hash(i, 1, 1) * (h + 90) + t * sp * (0.8 + hash(i, 5, 2) * 0.4)) % (h + 90)) - 70, x = hash(i, 2, 1) * (w + 60) - y * 0.16; ctx.moveTo(x, y); ctx.lineTo(x - l * 0.16, y + l); }
     ctx.stroke();
   }
@@ -440,8 +447,8 @@ export function drawCat(ctx, { x, y, t = 0, paw = 0, waving, scale = 1 }) {
   ctx.save(); ctx.scale(1 + br, 1 - br); put(ctx, catBody(), 0, 0); ctx.restore();
   ctx.save(); ctx.translate(0, -80); ctx.rotate(waving ? 0.1 * p : Math.sin(t * 1.1) * 0.03 * m); put(ctx, catHead(!!waving), 0, 0); ctx.restore();
   // the arm drops from the shoulder while the paw folds over at the wrist: palm, edge, then the back of the paw
-  ctx.save(); ctx.translate(50, -50); ctx.rotate(lerp(REST, 0.95, p)); put(ctx, catArm(), 0, 0);
-  ctx.translate(0, -64); ctx.rotate(lerp(-0.2, 0.75, p)); const z = waving ? 1.14 : 1, f = 1 - p * 1.95;
+  ctx.save(); ctx.translate(50, -50); ctx.rotate(lerp(REST, 1.12, p)); put(ctx, catArm(), 0, 0);
+  ctx.translate(0, -64); ctx.rotate(lerp(-0.2, -1.05, p)); const z = waving ? 1.14 : 1, f = 1 - p * 1.95;
   ctx.scale(z, z * (f >= 0 ? Math.max(f, 0.3) : Math.min(f, -0.3))); put(ctx, f >= 0 ? catPaw() : catBack(), 0, 0); ctx.restore();
   ctx.restore();
 }
@@ -519,7 +526,9 @@ function cutText(g, text, x, y, fs, fill, key, lw, arc = 0) { // arc: radius of 
   g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
   for (let pass = lw ? 0 : 1; pass < 2; pass++) { let q = -L / 2; for (let i = 0; i < W.length; i++) { const c = q + W[i] / 2; q += W[i]; g.save(); if (arc) { const a = c / arc; g.translate(x + Math.sin(a) * arc, y + arc - Math.cos(a) * arc); g.rotate(a + J[i][0]); } else { g.translate(x + c, y); g.rotate(J[i][0]); } if (pass) { g.fillStyle = fill; g.fillText(text[i], fs * 0.02, J[i][1] + fs * 0.015); } else { g.strokeStyle = key; g.lineWidth = lw; g.strokeText(text[i], 0, J[i][1]); } g.restore(); } }
 }
-function lines(g, text, max) { const out = []; let l = ''; for (const w of text.split(/\s+/)) { const n = l ? l + ' ' + w : w; if (l && g.measureText(n).width > max) { out.push(l); l = w; } else l = n; } if (l) out.push(l); return out; }
+// wrap, then narrow until the lines are even, so no word is left alone
+function lines(g, text, max) { const a = wrap(g, text, max); let best = a; for (let m = max * 0.97; m > max * 0.5; m *= 0.97) { const b = wrap(g, text, m); if (b.length > a.length) break; best = b; } return best; }
+function wrap(g, text, max) { const out = []; let l = ''; for (const w of text.split(/\s+/)) { const n = l ? l + ' ' + w : w; if (l && g.measureText(n).width > max) { out.push(l); l = w; } else l = n; } if (l) out.push(l); return out; }
 // upright side panel with Japanese type
 function panel(g, x, y, w, h, text, Q) { const o = cut(x, y, x + w, y + 1, x + w - 0.5, y + h, x + 0.5, y + h - 1); line(g, Q.key, o, w * 0.16); ink(g, PAL.red, o, 0, 0, 0.5); const fs = Math.min(w * 0.74, (h * 0.86) / text.length); g.font = `${fs}px ${FF}`; g.fillStyle = PAL.light; g.textAlign = 'center'; g.textBaseline = 'middle'; const st = (h * 0.92) / text.length; for (let i = 0; i < text.length; i++) g.fillText(text[i], x + w / 2, y + h * 0.04 + st * (i + 0.5)); g.textBaseline = 'alphabetic'; }
 function wholeCat(g, open) { CAT.body(g); g.save(); g.translate(0, -80); CAT.head(g, open); g.restore(); g.save(); g.translate(50, -50); g.rotate(REST); CAT.arm(g); g.translate(0, -64); g.rotate(-0.2); CAT.paw(g); g.restore(); }
@@ -535,7 +544,7 @@ function paintLabel(g, w, h, title, big, small, Q, pl) {
   const bigH = big && !wide ? 22 * u : 0, room = bot - top - bigH * 0.62 - 4 * u, cs = Math.min(room / 186, ((wide ? w * 0.44 : w - 2 * B) * 0.86) / 172), base = wide ? h * 0.5 + 93 * cs : top + 3 * u + 183 * cs;
   const dy = base - 88 * cs, disc = blob(cx, dy, 92 * cs, 92 * cs, 6, 0.012, 18); line(g, Q.key, disc, 2.2 * u); ink(g, Q.sun, disc, 0.7 * u, 0.6 * u); mesh(g, Q.key, disc, cx, dy + 10 * cs, cx, dy + 104 * cs, 0.72 * u, 1.9 * u);
   g.save(); g.translate(cx - 5 * cs, base); g.scale(cs, cs); wholeCat(g, false); g.restore();
-  if (!wide) { const pw = 9 * u, ph = Math.min(38 * u, room * 0.42), py = top + 5 * u; if (w / 2 - 92 * cs - B > 2 * u || ph > 0) { panel(g, B + 2.4 * u, py, pw, ph, 'まねきねこ', Q); panel(g, w - B - 2.4 * u - pw, bot - ph - 3 * u - bigH, pw, ph * 0.62, '前進', Q); } }
+  if (!wide) { const pw = 11.5 * u, ph = Math.min(38 * u, room * 0.42), py = top + 5 * u; if (w / 2 - 92 * cs - B > 2 * u || ph > 0) { panel(g, B + 2.4 * u, py, pw, ph, 'まねきねこ', Q); panel(g, w - B - 2.4 * u - pw, bot - pw * 2.2 - 3 * u - bigH, pw, pw * 2.2, '前進', Q); } }
   if (title && !wide) { // arched black band, like SAFETY MATCHES
     const A = w * 1.9, d = A - Math.sqrt(A * A - (w * w) / 4), y = B + 1.5 * u, band = new Path2D(); band.moveTo(0, 0); band.lineTo(w, 0); band.lineTo(w, y + bandH + d * 0.4); band.arc(cx, y + bandH - d * 0.6 + A, A, -Math.PI / 2 + Math.asin(w / 2 / A), -Math.PI / 2 - Math.asin(w / 2 / A), true); band.closePath();
     line(g, Q.key, band, 4.4 * u); line(g, Q.edge, band, 2 * u); g.fillStyle = Q.key; g.fill(band);
