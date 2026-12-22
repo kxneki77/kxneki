@@ -278,7 +278,9 @@ await test('saved sets never claim a verdict about another run', () => {
 
 await test('door signs read as natural phrases', async () => {
   for (const [task, door] of [['Email my professor', 'EMAIL MY PROFESSOR'], ['call the dentist', 'CALL THE DENTIST'], ['I need to do my taxes!', 'DO MY TAXES'],
-    ['judge 40 hackathon projects', 'JUDGE 40 PROJECTS'], ['fix the leaking kitchen tap', 'FIX THE TAP'], ['tell my parents i failed the exam', 'THE HARD THING'], ['organise photographs chronologically', 'THE HARD THING'], ['reply to that extremely long message', 'THE HARD THING'], ['नमस्ते', 'नमस्ते'], ['email the landlord about the leak', 'EMAIL THE LANDLORD'], ['?!', 'THE HARD THING']]) assert.equal(doorFromTask(task), door, task);
+    ['judge 40 hackathon projects', 'JUDGE 40 PROJECTS'], ['fix the leaking kitchen tap', 'FIX THE TAP'], ['tell my parents i failed the exam', 'TELL MY PARENTS'], ['organise photographs chronologically', 'PHOTOGRAPHS'], ['reply to that extremely long message', 'REPLY MESSAGE'],
+    ['Cancel my gym membership', 'CANCEL MEMBERSHIP'], ['Finish my hackathon submission', 'FINISH SUBMISSION'], ['Prepare for my interview', 'PREPARE INTERVIEW'], ['Renew my passport application', 'RENEW APPLICATION'],
+    ['Apply for internships', 'APPLY INTERNSHIPS'], ['Practice my presentation', 'PRESENTATION'], ['Organise my photo library', 'ORGANISE LIBRARY'], ['Schedule my dentist appointment', 'APPOINTMENT'], ['', 'THE HARD THING'], ['नमस्ते', 'नमस्ते'], ['email the landlord about the leak', 'EMAIL THE LANDLORD'], ['?!', 'THE HARD THING']]) assert.equal(doorFromTask(task), door, task);
   for (const task of [...TASKS.common.map((t) => t.task), ...TASKS.daily]) assert.ok(doorFor(task).length <= 18 && doorFor(task) !== 'THE HARD THING', task);
   for (const ask of [asker(async (url) => answer(url, reply({ door: 'TALK CUSTOMER' }))), asker(async () => http('', 500))]) {
     assert.equal((await makeDay(readRequest({ mode: 'month', day: 3 }), { cache: memory(), visitor: 'door', ask })).set.door, 'TALK TO CUSTOMER');
