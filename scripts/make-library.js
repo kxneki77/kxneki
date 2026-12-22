@@ -4,8 +4,9 @@
 // It saves after every set, skips what it already has, and keeps only sets that live AI made.
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { findProblems, MONTH_TASK, repairSet, unfit } from '../lib/validate.js';
+import { findProblems, MONTH_TASK, placeFor, repairSet, unfit } from '../lib/validate.js';
 import { setKey, TASKS } from '../lib/library.js';
+import { plainRead } from '../lib/prompt.js';
 
 const LIBRARY = new URL('../data/library.json', import.meta.url);
 const SAVED = new URL('../public/data/saved.json', import.meta.url);
@@ -39,9 +40,9 @@ function writeSaved() {
   const keep = (key, change) => { if (sets[key]) real[key] = { ...sets[key], ...change }; };
   for (const task of [...TITLE, GENERAL]) for (const day of DAYS) {
     // From day 2 the saved verdict is about a simulated player, so the browser file does not carry it.
-    keep(setKey('yours', task, day), day > 1 ? { read: `Day ${day}. The door is ahead.` } : {});
+    keep(setKey('yours', task, day), { place: placeFor('yours', day), ...(day > 1 && { read: plainRead(null, day, sets[setKey('yours', task, day)]?.door) }) });
   }
-  for (let stage = 1; stage <= 7; stage++) keep(setKey('month', MONTH_TASK, stage));
+  for (let stage = 1; stage <= 7; stage++) keep(setKey('month', MONTH_TASK, stage), { place: placeFor('month', stage) });
   const count = Object.keys(real).length;
   writeFileSync(SAVED, `${JSON.stringify({
     about: count ? 'Real AI sets saved from the live game.' : 'PLACEHOLDER for shape only, not AI output.',

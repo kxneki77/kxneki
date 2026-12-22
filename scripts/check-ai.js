@@ -43,7 +43,7 @@ const msgs = buildMessages({ mode: 'yours', task: 'x y', day: 1, learned: null }
 await test('a good reply is kept word for word', () => {
   const { set, good } = repairSet(reply(), { day: 2, source: 'live', model: 'm' });
   valid(set); assert.equal(good, 7);
-  assert.equal(set.ideas[0].name, 'Sample detour 1'); assert.equal(set.place, 'night');
+  assert.equal(set.ideas[0].name, 'Sample detour 1'); assert.equal(set.place, 'market');
 });
 await test('junk of every type becomes a playable set', () => {
   for (const junk of [null, undefined, 0, 'x', [], {}, { ideas: null }, { ideas: 'no' }, { ideas: [null, 1, [], {}] }, { boss: [], door: {}, read: 4, place: [] }]) {
@@ -91,6 +91,15 @@ await test('the cat never stops in the middle of a sentence', () => {
   const lines = (...l) => { const raw = reply(); raw.boss.lines = l; const { set } = repairSet(raw); valid(set); return set.boss.lines; };
   const cut = lines('Imagine the applause when it finally ships to everyone.', 'Stay. I made soup.', 'Come over here and sit, I have already warmed the sofa.');
   assert.deepEqual(cut.slice(0, 2), ['Stay. I made soup.', 'Come over here and sit']); assert.ok(!cut.join().includes('applause'));
+});
+await test('the cat is no advert, and no scene comes twice in a row', () => {
+  const raw = reply(); raw.boss.lines = ['Imagine the applause', 'The professor is asleep. Probably.', 'The email can wait'];
+  const { set } = repairSet(raw); valid(set);
+  assert.equal(set.boss.lines[0], 'The professor is asleep. Probably.'); assert.ok(!/imagine|email can/i.test(set.boss.lines.join()));
+  assert.equal(new Set(set.boss.lines.map((l) => l.split(/\W/)[0])).size, 3);
+  const scenes = (mode, n) => Array.from({ length: n }, (_, i) => repairSet(reply(), { mode, day: i + 1 }).set.place);
+  assert.deepEqual(scenes('month', 7), ['lane', 'rain', 'market', 'night', 'stairs', 'rain', 'night']);
+  assert.deepEqual(scenes('yours', 6), ['lane', 'market', 'rain', 'night', 'stairs', 'market']);
 });
 await test('the useful idea is written apart and hides among the detours', async () => {
   const raw = reply(); raw.help = { ...raw.ideas[0], name: 'Write one line', pitch: 'Then press send.' };
@@ -248,7 +257,7 @@ await test('saved sets never claim a verdict about another run', () => {
   assert.equal(read({ caught }), `Held you longest last time: ${'W'.repeat(26)}, 2.1 s.`);
   assert.equal(read({ caught: [{ name: 'Gold pen', theme: 'money' }] }), 'Ideas that caught you last time: 1.');
   assert.equal(read({ parked: [{ name: 'Gold pen' }] }), 'Ideas that caught you last time: none.');
-  assert.equal(read({}, 3), 'Day 3. The door is ahead.');
+  assert.match(read({}, 3), /it says\. I can read/);
   assert.equal(normalTask('Email my Professor!'), 'email professor');
 });
 
