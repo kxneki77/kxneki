@@ -142,6 +142,7 @@ export function drawWorld(ctx, o) {
   setPlace(o.place); light = clamp(o.light ?? 1, 0, 1);
   const want = clamp(o.scale || ctx.getTransform().a || ctx.canvas.width / w, 0.5, 6);
   if (Math.abs(want - S) > 0.002) { S = want; clearCaches(); }
+  riseSun(o.mult || 1, t);
   laneWorld(ctx, w, h, camY, light, pathX, pathHalf, t);
 }
 
@@ -159,8 +160,8 @@ export function drawLantern(ctx, { w, h, x, y, r = 120, t = 0 }) {
 
 // ---------- the walker ----------
 let wPhase = 0, wLast = 0, wLean = 0, wPush = 0;
-export function drawWalker(ctx, { x, y, t = 0, pushing, heldBy, caught, focus = 100, scale = 1 }) {
-  labelWalker(ctx, x, y, t, pushing, heldBy, focus, scale, caught);
+export function drawWalker(ctx, { x, y, t = 0, pushing, heldBy, caught, focus = 100, scale = 1, mult = 1 }) {
+  labelWalker(ctx, x, y, t, pushing, heldBy, focus, scale, caught, clamp((mult - 1) / 4, 0, 1));
 }
 
 // ---------- the ideas ----------
@@ -286,6 +287,20 @@ let jarFs = 0, jarFont = '';
 // ---------- hits ----------
 // kind: caught, park, cold, gold, wave, push, win, lose, hit. age in seconds, gone after about 0.6
 function splat(id, col) { return sprite(id, 120, 120, 60, 60, (g) => { const r = rng(id), p = [], n = 15; for (let i = 0; i < n * 2; i++) { const a = (i / (n * 2)) * TAU, q = i % 2 ? 20 + r() * 6 : 32 + r() * 20; p.push(Math.cos(a) * q, Math.sin(a) * q); } const a = cut(...p), d = new Path2D(); for (let i = 0; i < 9; i++) { const q = r() * TAU, e = 44 + r() * 11; d.addPath(blob(Math.cos(q) * e, Math.sin(q) * e, 2 + r() * 3, 2 + r() * 2, i)); } line(g, PAL.key, a, 3.4); ink(g, col, join(a, d)); }); }
+// ---------- small steps: flat stones laid along the road ----------
+export function drawStep(ctx, o) { onLabel(() => paintStep(ctx, o)); }
+function paintStep(ctx, { x, y, n = 0, age }) {
+  const flip = n % 2 ? -1 : 1, pop = age !== undefined && age !== null; if (pop && age >= 0.2) return;
+  const stone = sprite(1580 + (n % 3 + 3) % 3, 40, 24, 20, 12, (g) => { const v = (n % 3 + 3) % 3, o = blob(0, 0, 9.6, 4.6, v * 7 + 3, 0.07, 9); g.save(); g.translate(0.9, 1.9); g.fillStyle = PAL.key; g.fill(o); line(g, PAL.key, o, 2.4); g.restore(); line(g, PAL.key, o, 1.6); g.fillStyle = place === 4 ? PAL.gold : PAL.light; g.fill(o); strokes(g, PAL.key, [[-6, 1.4, 1, 2.6, 1, 0.8], [2.5, -1.9, 6.6, -0.5, 0.6, 0.7]]); });
+  ctx.save(); ctx.translate(x, y);
+  if (!pop) { ctx.scale(flip, 1); put(ctx, stone, 0, 0); } else {
+    const k = age / 0.2, e = 1 - (1 - k) * (1 - k), m = RM.matches ? 0 : 1;
+    if (k < 0.6) put(ctx, stone, 0, 0, 1 + 0.25 * m * e);
+    if (m) { const q = 13 + e * 13, l = 7 * (1 - k); for (let i = 0; i < 6; i++) { const a = (i + 0.5) / 6 * TAU, u = Math.cos(a), v = Math.sin(a) * 0.5; lens(ctx, PAL.key, u * q, v * q, u * (q + l + 3), v * (q + l + 3), 2.2 * (1 - k) + 0.6); lens(ctx, PAL.light, u * q, v * q, u * (q + l), v * (q + l), 1.4 * (1 - k) + 0.2); } }
+  }
+  ctx.restore();
+}
+
 export function drawFx(ctx, o) { onLabel(() => paintFx(ctx, o)); }
 function paintFx(ctx, { kind, x, y, age = 0 }) {
   const D = kind === 'win' || kind === 'gold' ? 0.9 : 0.55, k = age / D; if (k < 0 || k >= 1) return;
@@ -358,6 +373,21 @@ const MARKS = { // what the road is made of, drawn flat at 0,0, half = half its 
   stalls(g, L, q) { g.strokeStyle = q > 0.7 ? L.paper : L.key; g.lineWidth = 1.7; g.beginPath(); g.ellipse(0, 0, 13, 5.4, 0, Math.PI * 1.08, Math.PI * 1.92); g.stroke(); },
   reeds(g, L, q) { g.strokeStyle = q > 0.45 ? L.paper : L.key; g.lineWidth = 1.6; g.beginPath(); g.ellipse(0, 0, 9 + q * 13, 2.6 + q * 3, 0, 0, TAU); g.stroke(); if (q > 0.6) { g.beginPath(); g.ellipse(0, 0, 5 + q * 4, 1.4 + q, 0, 0, TAU); g.stroke(); } },
 };
+// Five in a row: the label's sun stands up behind the door, bigger than anything else in the sky. A slip and it is gone.
+let sunUp = 0, sunLast = 0;
+function riseSun(mult, t) {
+  const want = mult >= 5 ? 1 : mult >= 4 ? 0.46 : mult >= 3 ? 0.26 : 0, dt = clamp(t - sunLast, 0, 0.05); sunLast = t;
+  if (RM.matches) sunUp = want; else if (want < sunUp) sunUp = Math.max(want, sunUp - dt * 7); else sunUp += (want - sunUp) * Math.min(1, dt * 7);
+}
+function greatSun(L, w, hz) {
+  const R = Math.min(w * 0.25, hz * 0.56), D = R * 1.3;
+  return { R, c: build(D * 2, D * 2, D, D, S, (g) => {
+    const disc = (r, col, seed) => { g.fillStyle = col; g.fill(blob(0, 0, r, r, seed, 0.004, 40)); };
+    disc(R * 1.13, L.key, 1); disc(R * 1.1, L.paper, 1); disc(R + 1.4, L.key, 2); disc(R, L.sun, 3);
+    // cloud bars cut out of the disc, long and tapered
+    for (const [x0, x1, y, k] of [[-1.2, 0.15, -0.36, 2.6], [-0.5, 1.2, -0.14, 3.4], [-1.25, -0.2, 0.16, 3]]) lens(g, L.paper, x0 * R, y * R, x1 * R, y * R + 0.6, k * R / 50);
+  }) };
+}
 function buildLane(w, h, px, half, L) {
   const hz = Math.round(h * L.hz), wy = h * (w > h ? 0.77 : 0.68), img = print(L.img), run = wy - hz;
   // half the width of the road at a height on screen: exact at the walker, narrowing to the horizon
@@ -366,21 +396,26 @@ function buildLane(w, h, px, half, L) {
   const edge = (s) => { const p = []; for (let y = hz - 1; y <= h + 6; y += 5) p.push(px + bend(y) + s * wide(y) + Math.sin(y * 0.21) * 0.7 + Math.sin(y * 0.077 + s) * 1.1, y); return p; };
   const a = edge(-1), b = edge(1), road = [...a]; for (let i = b.length - 2; i >= 0; i -= 2) road.push(b[i], b[i + 1]);
   const roadPath = cut(...road);
+  const e = rng(77), rp = [-4, hz + 3.5]; for (let x = -4; x <= w + 6; x += 3 + e() * 5) rp.push(x, hz - 2.5 - e() * 2.6 - Math.max(0, Math.sin(x * 0.045 + 1)) * 3.4); rp.push(w + 6, hz + 3); for (let x = w; x > 0; x -= 24) rp.push(x, hz + 1.6 + e() * 1.8); const ridge = cut(...rp);
   const base = build(w, h, 0, 0, S, (g) => { // everything that does not move
     g.fillStyle = L.field; g.fillRect(0, 0, w, h); const all = new Path2D(); all.rect(0, hz, w, h); if (L.field !== L.paper) mesh(g, L.paper, all, 0, hz + 60, 0, hz, 1.5, 4);
     g.save(); g.translate(1.6, 1); g.fillStyle = L.road; g.fill(roadPath); g.restore(); g.save(); g.clip(roadPath); const q = rng(8); for (let i = 0; i < 90; i++) { const x = q() * w, y = hz + q() * (h - hz); g.fillStyle = L.key; g.globalAlpha = 0.5; g.fillRect(x, y, 0.7 + q(), 0.7 + q() * 0.6); } g.globalAlpha = 1; g.restore(); line(g, L.key, roadPath, 2.3); // wood wear
     g.fillStyle = L.paper; g.fillRect(0, 0, w, hz);
     if (img) { const k = Math.max(w / img.width, hz / img.height), iw = img.width * k, ih = img.height * k; g.save(); g.beginPath(); g.rect(0, 0, w, hz); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, img.width, img.height - 7, clamp(w / 2 - iw * L.focus, w - iw, 0), (hz - ih) * L.fy, iw, ih); g.restore(); }
-    const e = rng(77), p = [-4, hz + 3.5]; for (let x = -4; x <= w + 6; x += 3 + e() * 5) p.push(x, hz - 2.5 - e() * 2.6 - Math.max(0, Math.sin(x * 0.045 + 1)) * 3.4); p.push(w + 6, hz + 3); for (let x = w; x > 0; x -= 24) p.push(x, hz + 1.6 + e() * 1.8); g.fillStyle = L.key; g.fill(cut(...p));
+    g.fillStyle = L.key; g.fill(ridge);
   });
   const G = GROUND[L.ground], mk = (l) => l.map(([a, b, f]) => build(a, b, a / 2, b - 7, S, (g) => f(g, L)));
-  lane = { L, G, hz, wy, run, wide, bend, base, side: mk(G.side), plain: mk(G.plain), marks: MARKS[L.ground] ? Array.from({ length: 6 }, (_, i) => build(60, 20, 30, 10, S, (g) => MARKS[L.ground](g, L, (i + 0.5) / 6))) : null };
+  lane = { L, G, hz, wy, run, wide, bend, base, sun: greatSun(L, w, hz), ridge: build(w, 16, 0, 12 - hz, S, (g) => { g.fillStyle = L.key; g.fill(ridge); }), side: mk(G.side), plain: mk(G.plain), marks: MARKS[L.ground] ? Array.from({ length: 6 }, (_, i) => build(60, 20, 30, 10, S, (g) => MARKS[L.ground](g, L, (i + 0.5) / 6))) : null };
 }
 function laneWorld(ctx, w, h, camY, light, px, half, t) {
   const L = LBL[place], key = place + '|' + w + '|' + h + '|' + px + '|' + half + '|' + S + '|' + !!print(L.img);
   if (key !== laneKey || !lane) { laneKey = key; buildLane(w, h, px, half, L); }
   const { G, hz, wy, run, wide, bend } = lane, W0 = camY + h - wy, Y = (d) => (d <= 0 ? wy - d : wy - run * d / (run + d * (1 - run / FAR))), Z = (y) => (y >= wy ? 1 : 1 - 0.74 * (wy - y) / run);
   put(ctx, lane.base, 0, 0);
+  if (sunUp > 0.01) { // it climbs from behind the hill, straight behind the door
+    const { c: art, R } = lane.sun, y = lerp(hz + R * 1.12, hz - R * 0.72, sunUp);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, hz); ctx.clip(); put(ctx, art, px, y); ctx.restore(); put(ctx, lane.ridge, 0, 0);
+  }
   const lo = W0 - (h - wy) - 40, hi = W0 + FAR - 9;
   if (L.ground === 'leaves') { // stone steps
     for (let i = Math.floor(hi / 20); i * 20 > lo; i--) { const y = Y(i * 20 - W0), z = Z(y), x = px + bend(y), e = wide(y); ctx.fillStyle = L.key; ctx.beginPath(); ctx.moveTo(x - e, y); ctx.lineTo(x + e, y - 0.4); ctx.lineTo(x + e, y + 3.4 * z); ctx.quadraticCurveTo(x, y + 2.2 * z, x - e, y + 2.6 * z); ctx.fill(); }
@@ -514,13 +549,13 @@ function backSprite(L) { return sprite(W2.back + LBL.indexOf(L) * 10, 60, 60, 30
   const coat = svg('M-10 -26Q0 -30 10 -26Q15 -17 14 -5L19 14Q9 19 0 17Q-9 20 -18 14L-14 -5Q-15 -17 -10 -26Z'); g.fillStyle = L.key; g.fill(coat); const red = svg('M-8 -24Q0 -27 8 -24Q12 -16 11 -4L15 12Q8 15 1 14Q-7 17 -15 12L-11 -4Q-12 -16 -8 -24Z'); ink(g, L.red, red, 0.8, 0.5, 0.5);
   line(g, L.key, svg('M-6 2L-10 13M1 2L1 13M7 2L10 12'), 1.6); g.fillStyle = L.key; g.fill(cut(-13, -3, 13, -4, 13, 1, -13, 2));
   const b = svg('M-13 -13Q-14 -25 -2 -26Q12 -27 14 -14Q14 -4 0 -3Q-12 -3 -13 -13Z'); g.fillStyle = L.key; g.fill(b); g.fillStyle = L.paper; for (const [x, y] of [[-8, -19], [-1, -22], [7, -20], [-9, -11], [-2, -14], [5, -12], [10, -14], [1, -7], [-5, -7]]) { g.beginPath(); g.arc(x, y, 1.45, 0, TAU); g.fill(); } line(g, L.paper, svg('M-11 -24Q-5 -21 0 -25Q6 -21 12 -23'), 1.7); }); }
-function leg(ctx, L, side, ph) { // forward foot is higher on the page, the lifted foot shows its sole
-  const f = Math.cos(ph), up = Math.max(0, -Math.sin(ph)), x0 = side * 5.5, x1 = side * (6.5 + up * 1.5), y1 = 22 - f * 3.6 - up * 5, kx = side * (8 + up * 2), ky = 9 - up * 4 - f * 1.5;
+function leg(ctx, L, side, ph, run = 0) { // forward foot is higher on the page, the lifted foot shows its sole
+  const f = Math.cos(ph), up = Math.max(0, -Math.sin(ph)), x0 = side * 5.5, x1 = side * (6.5 + up * (1.5 + run * 3)), y1 = 22 - f * (3.6 + run * 5) - up * (5 + run * 5), kx = side * (8 + up * (2 + run * 4)), ky = 9 - up * (4 + run * 1) - f * (1.5 + run * 2);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = L.key; ctx.lineWidth = 8.4; ctx.beginPath(); ctx.moveTo(x0, -1); ctx.lineTo(kx, ky); ctx.lineTo(x1, y1); ctx.stroke();
   ctx.strokeStyle = L.paper; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.moveTo(lerp(kx, x1, 0.25), lerp(ky, y1, 0.25)); ctx.lineTo(x1, y1 - 2); ctx.stroke();
   ctx.fillStyle = L.key; ctx.beginPath(); ctx.ellipse(x1 + side * 0.8, y1 + 2.5 - up * 0.5, 5.2, 3.2 + up * 2.6, side * 0.15, 0, TAU); ctx.fill(); if (up > 0.35) { ctx.fillStyle = L.gold; ctx.beginPath(); ctx.ellipse(x1 + side * 0.8, y1 + 2.2, 3, 3.2 * up, side * 0.15, 0, TAU); ctx.fill(); }
 }
-let wHeld = 0, wSide = 1;
+let wRun = 0, wHeld = 0, wSide = 1;
 function arm(ctx, L, x0, y0, x1, y1) { // sleeve, then a fist
   ctx.lineCap = 'round'; ctx.strokeStyle = L.key; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.strokeStyle = L.red; ctx.lineWidth = 6.4; ctx.stroke();
   const l = Math.hypot(x1 - x0, y1 - y0) || 1, hx = x1 + (x1 - x0) / l * 4, hy = y1 + (y1 - y0) / l * 4; ctx.fillStyle = L.key; ctx.beginPath(); ctx.arc(hx, hy, 4.4, 0, TAU); ctx.fill(); ctx.fillStyle = L.paper; ctx.beginPath(); ctx.arc(hx, hy, 2.9, 0, TAU); ctx.fill();
@@ -552,26 +587,42 @@ function tug(ctx, L, x, y, t, heldBy, scale, q, h, pushing) {
   ctx.translate(hx, hy - 3); ctx.rotate(a); face(ctx, L, q, 1, true); ctx.translate(-q * 7, -35); ctx.rotate(-q * 0.42); put(ctx, hatSprite(L), 0, 0);
   ctx.restore();
 }
-function labelWalker(ctx, x, y, t, pushing, heldBy, focus, scale, caught) {
+function labelWalker(ctx, x, y, t, pushing, heldBy, focus, scale, caught, fast = 0) {
   const L = lbl(place), dt = clamp(t - wLast, 0, 0.05), held = heldBy && typeof heldBy === 'object'; wLast = t;
-  wPush += ((pushing ? 1 : 0) - wPush) * Math.min(1, dt * 12); wPhase += dt * lerp(7.4, 13.5, wPush); wHeld += ((held ? clamp(+(caught ?? 1), 0, 1) : 0) - wHeld) * Math.min(1, dt * 16);
+  wPush += ((pushing ? 1 : 0) - wPush) * Math.min(1, dt * 12); wRun += ((held && wHeld > 0.35 ? 0 : fast) - wRun) * Math.min(1, dt * 8); wPhase += dt * lerp(7.4 + wRun * 2.6, 13.5, wPush); wHeld += ((held ? clamp(+(caught ?? 1), 0, 1) : 0) - wHeld) * Math.min(1, dt * 16);
   let pull = 0; if (held) { const d = heldBy.x - x; pull = clamp(d / (70 * scale), -1, 1); if (Math.abs(d) > 8 * scale) wSide = Math.sign(d); }
   wLean += (pull - wLean) * Math.min(1, dt * 9);
   if (held && wHeld > 0.35) { tug(ctx, L, x, y, t, heldBy, scale, wSide, wHeld, pushing); return; }
-  const s = Math.sin(wPhase), hop = Math.abs(Math.cos(wPhase)), look = wLean, p = wPush, m = calm();
+  const s = Math.sin(wPhase), look = wLean, p = wPush, m = calm(), n = wRun, u = n * (1 - p), hop = Math.abs(Math.cos(wPhase)), fly = hop * hop * u * 7; // fly: both feet off the road
   if (held) { ctx.strokeStyle = L.key; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + wSide * 18 * scale, y - 8 * scale); ctx.lineTo(lerp(x, heldBy.x, 0.7), lerp(y, heldBy.y, 0.7)); ctx.stroke(); }
   ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
-  ctx.fillStyle = L.key; ctx.beginPath(); for (let i = 0; i < 4; i++) { const q = 15 - i * 3; ctx.rect(-q + 3, 24 + i * 2.1, q * 2, 1.1); } ctx.fill(); // shadow as cut lines
+  ctx.fillStyle = L.key; ctx.beginPath(); for (let i = 0; i < 4; i++) { const q = 15 - i * 3 - fly * 0.4; ctx.rect(-q + 3, 24 + i * 2.1 + u * 3, q * 2, 1.1); } ctx.fill(); // shadow as cut lines
   if (p > 0.3) strokes(ctx, L.key, [[-24, 24, -40, 31, 0, 1.6 * p], [-20, 31, -33, 38, 0, 1.4 * p]]);
-  leg(ctx, L, -1, wPhase); leg(ctx, L, 1, wPhase + Math.PI);
+  ctx.translate(0, -fly);
+  const kick = s > 0 ? 1 : -1, back = u > 0.3 && Math.abs(s) > 0.15; // running, the foot that is up comes towards us, over the coat
+  for (const q of [-1, 1]) if (!(back && q === kick)) leg(ctx, L, q, wPhase + (q > 0 ? Math.PI : 0), u);
   // pushing: the whole body goes into the road, staff planted ahead, coat streaming behind
-  ctx.translate(s * 1.1 + p * 3, -2 - hop * 2.4 + p * 3); ctx.rotate(look * 0.17 + s * 0.03 + p * 0.3 + (focus < 30 ? Math.sin(t * 31) * 0.03 * m : 0)); ctx.scale(1, 1 - p * 0.08);
-  ctx.strokeStyle = L.key; ctx.lineWidth = 2.6 + p * 0.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(lerp(19, 17, p), lerp(-20 - s * 3, -33, p)); ctx.lineTo(lerp(23 + s * 1.5, 42, p), lerp(25 - Math.max(0, s) * 6, 13 + s * 2, p)); ctx.stroke();
-  if (p > 0.25) { const w = Math.sin(t * 17) * 3 * m, k = p; for (const [x0, y0, x1, y1, d] of [[-9, 4, -40, 17 + w, 9], [-6, 11, -31, 31 - w, 9]]) { const X = lerp(x0, x1, k), Y = lerp(y0, y1, k), o = new Path2D(); o.moveTo(x0 + 3, y0 - d); o.quadraticCurveTo((x0 + X) / 2, y0 - d + 3 + w, X, Y); o.quadraticCurveTo((x0 + X) / 2 + 5, (y0 + Y) / 2 + 7, x0 + 9, y0 + d); o.closePath(); line(ctx, L.key, o, 4); ctx.fillStyle = L.red; ctx.fill(o); lens(ctx, L.key, x0, y0, lerp(x0, X, 0.8), lerp(y0, Y, 0.8), 1.4, 2); } }
-  for (let q = -1; q < 2; q += 2) { const hy = -4 - q * s * 3.6, g = q > 0 ? p : 0; arm(ctx, L, q * 10, -19, lerp(q * 17, 20, g), lerp(hy - 5, -18, g)); }
+  // running: chest down, elbows out, staff carried level, coat and hat cords blown back towards us
+  ctx.translate(s * (1.1 + u * 1.6) + p * 3, -2 - hop * 2.4 * (1 - u) + p * 3 + u * 2); ctx.rotate(look * 0.17 + s * (0.03 + u * 0.09) + p * 0.3 + u * 0.2 + (focus < 30 ? Math.sin(t * 31) * 0.03 * m : 0)); ctx.scale(1 + u * 0.04, 1 - p * 0.08 - u * 0.1);
+  const hand = [lerp(19, 17, p), lerp(-20 - s * 3, -33, p)], foot = [lerp(23 + s * 1.5, 42, p), lerp(25 - Math.max(0, s) * 6, 13 + s * 2, p)], ry = -9 + s * 5;
+  ctx.strokeStyle = L.key; ctx.lineWidth = 2.6 + p * 0.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(lerp(hand[0], 37, u), lerp(hand[1], ry - 13, u)); ctx.lineTo(lerp(foot[0], -31, u), lerp(foot[1], ry + 9, u)); ctx.stroke();
+  const tail = (x0, y0, x1, y1, d, k, w) => { const X = lerp(x0, x1, k), Y = lerp(y0, y1, k), o = new Path2D(); o.moveTo(x0 + 3, y0 - d); o.quadraticCurveTo((x0 + X) / 2, y0 - d + 3 + w, X, Y); o.quadraticCurveTo((x0 + X) / 2 + 5, (y0 + Y) / 2 + 7, x0 + 9, y0 + d); o.closePath(); line(ctx, L.key, o, 4); ctx.fillStyle = L.red; ctx.fill(o); lens(ctx, L.key, x0, y0, lerp(x0, X, 0.8), lerp(y0, Y, 0.8), 1.4, 2); };
+  if (p > 0.25) { const w = Math.sin(t * 17) * 3 * m; tail(-9, 4, -40, 17 + w, 9, p, w); tail(-6, 11, -31, 31 - w, 9, p, w); }
+  if (u > 0.12) { const w = Math.sin(t * 16) * 3 * m; tail(-9, 2, -45, 10 + w, 8, u, w); tail(-7, 9, -37, 25 - w, 9, u, w); }
+  for (let q = -1; q < 2; q += 2) {
+    const hy = -4 - q * s * 3.6, g = q > 0 ? p : 0;
+    if (u > 0.3) { const ex = q * lerp(17, 24, u), ey = lerp(hy - 5, -9 + q * s * 3, u), fx = q * lerp(17, 17, u), fy = lerp(hy - 4, ry + (q > 0 ? -6 : 4) - q * s * 2, u); arm(ctx, L, q * 10, -19, ex, ey); arm(ctx, L, ex, ey, fx, fy); } else arm(ctx, L, q * 10, -19, lerp(q * 17, 20, g), lerp(hy - 5, -18, g));
+  }
   put(ctx, backSprite(L), 0, 3);
   if (Math.abs(look) > 0.18) face(ctx, L, Math.sign(look), Math.min(1, (Math.abs(look) - 0.18) * 2)); else { ctx.fillStyle = L.key; ctx.beginPath(); ctx.ellipse(0, -27, 7.6, 7.6, 0, 0, TAU); ctx.fill(); }
-  ctx.translate(look * 4 + p * 3, -35 - s * 0.5 + p * 4); ctx.rotate(look * 0.16 + p * 0.1); put(ctx, hatSprite(L), 0, 0); ctx.restore();
+  if (back) { // sole up
+    const k = Math.abs(s) * u, X = kick * 9 - 2, Y = lerp(24, 9, k); ctx.lineCap = 'round'; ctx.strokeStyle = L.key; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(kick * 8, 19); ctx.lineTo(X, Y + 5); ctx.stroke(); ctx.strokeStyle = L.paper; ctx.lineWidth = 5; ctx.stroke();
+    ctx.fillStyle = L.key; ctx.beginPath(); ctx.ellipse(X, Y, 6.6, 8.6, kick * 0.2, 0, TAU); ctx.fill(); ctx.fillStyle = L.gold; ctx.beginPath(); ctx.ellipse(X, Y, 4, 6, kick * 0.2, 0, TAU); ctx.fill(); strokes(ctx, L.key, [[X - 3.6, Y - 1, X + 3.6, Y - 1.4, 0, 1]]);
+  }
+  if (n > 0.12) for (const q of [0, 1]) { // hat cords: two thin ribbons in the same wind
+    const w = Math.sin(t * 13 + q * 1.9) * 4 * m, l = n * (q ? 34 : 44), x0 = -10, y0 = -29 + q * 3, X = x0 - l, Y = y0 + (q ? 13 : 3) * n + w, o = new Path2D(); o.moveTo(x0, y0 - 2); o.bezierCurveTo(x0 - l * 0.35, y0 - 7 - w, x0 - l * 0.6, y0 + 8 + w, X, Y); o.bezierCurveTo(x0 - l * 0.6, y0 + 11.5 + w, x0 - l * 0.35, y0 - 2 - w, x0, y0 + 2); o.closePath(); line(ctx, L.key, o, 3); ctx.fillStyle = L.paper; ctx.fill(o);
+  }
+  ctx.translate(look * 4 + p * 3, -35 - s * 0.5 + p * 4 + u * 2); ctx.rotate(look * 0.16 + p * 0.1 - s * u * 0.08); put(ctx, hatSprite(L), 0, 0); ctx.restore();
 }
 function labelIdea(ctx, x, y, t, shape, size, theme, move, pull, state, alpha, scale) {
   const L = lbl(place), cold = state === 'cold', gold = state === 'gold', parked = state === 'parked', touch = state === 'caught', m = calm(); let k = (ideaRadius(size) / 27) * scale, rot = 0, sx = 1, sy = 1, dy = 0;
