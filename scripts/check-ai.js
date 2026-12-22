@@ -157,7 +157,7 @@ await test('each provider is called in order, with the right body', async () => 
   const { result, attempts } = await askProviders(msgs, take, { env: ENV, rest: new Map(), fetch: async (url, init) => { seen.push([url, JSON.parse(init.body), init.headers]); return http('no', 500); } });
   assert.equal(result, null);
   assert.deepEqual(attempts.map((a) => a.model), PROVIDERS.map((p) => p.label));
-  assert.deepEqual(seen.map(([, b]) => b.model ?? 'gemini'), ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b', 'gemini', 'nvidia/nemotron-3.5-super-vl:free']);
+  assert.deepEqual(seen.map(([, b]) => b.model ?? 'gemini'), ['qwen/qwen3.8-27b', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'gemini', 'nvidia/nemotron-3.5-super-vl:free']);
   assert.ok(seen.every(([url]) => !url.includes('fake')), 'no key in a URL');
 });
 await test('a missing key skips that provider', async () => {
