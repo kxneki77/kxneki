@@ -53,7 +53,7 @@ export function createView(canvas) {
       v.left = { x: m, y: m, w: side, h: h - 2 * m };
       v.play = { x: m + side, y: m, w: w - 2 * m - side, h: h - 2 * m };
     } else {
-      const pic = Math.round(v.menu === 'end' ? Math.max(h * 0.36, h - 2 * m - Math.max(445, h * 0.56)) : Math.max(h * 0.25, h - 2 * m - Math.max(530, h * 0.6)));
+      const pic = Math.round(v.menu === 'end' ? Math.max(h * (h < 600 ? 0.26 : 0.36), h - 2 * m - Math.max(445, h * 0.56)) : Math.max(h * (h < 600 ? 0.17 : 0.25), h - 2 * m - Math.max(530, h * 0.6)));
       v.play = { x: m, y: m, w: w - 2 * m, h: pic };
       v.top = { x: m, y: m + pic, w: w - 2 * m, h: h - 2 * m - pic };
     }

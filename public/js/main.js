@@ -80,6 +80,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) letGo
 const setTouch = () => { if (!view.touch) { view.touch = true; document.body.classList.add('touch'); chrome(); } };
 if (matchMedia('(pointer: coarse)').matches) setTouch();
 addEventListener('pointerdown', (e) => { sound.unlock(); if (e.pointerType === 'touch') setTouch(); }, true);
+addEventListener('pointerup', () => sound.unlock(), true); // sound comes back after a call or a locked screen
 addEventListener('contextmenu', (e) => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
 for (const type of ['touchmove', 'gesturestart', 'dblclick']) {
   document.addEventListener(type, (e) => { if (!e.target.closest('.card')) e.preventDefault(); }, { passive: false });
@@ -557,14 +558,14 @@ function endCard() {
     return;
   }
   if (G.mode === 'month') {
-    const last = G.day === 7, next = () => start('month', { day: G.day + 1 });
+    const done = store.get('month', []), last = done.length === 7, to = G.day < 7 ? G.day + 1 : Math.max(1, STAGES.findIndex((_, n) => !done.includes(n + 1)) + 1), next = () => start('month', { day: to });
     primary = won ? (last ? showTitle : next) : again;
     card(
       el('h2', won ? 'huge' : '', won ? (last ? 'All seven days' : 'You kept walking') : lostLine),
       el('p', 'read', won ? `On ${STAGES[G.day - 1]} 2026, a new idea beat me. It did not beat you.` : `Same as me on ${STAGES[G.day - 1]}. ${why}`),
       points(num(s.score), 'points'),
       el('p', 'soft', madeByAI(G.set) ? 'The date is real. The ideas are made up by AI.' : 'The date is real.'),
-      button('big', won ? (last ? 'Now walk your own' : `Go to ${STAGES[G.day]}`) : 'Try this day again', primary), extras);
+      button('big', won ? (last ? 'Now walk your own' : `Go to ${STAGES[to - 1]}`) : 'Try this day again', primary), extras);
     return;
   }
   primary = again;
