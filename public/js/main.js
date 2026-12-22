@@ -6,7 +6,7 @@ import * as sound from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 const REAL = 4;
-const FIRST_WAIT = 6000, NEXT_WAIT = 13000, LATE = 14000;
+const FIRST_WAIT = 6000, NEXT_WAIT = 13000, LATE = 14000, PATIENCE = 4000;
 const STAGES = ['27 Sep', '6 Oct', '11 Oct', '12 Oct', '13 Oct', '17 Oct', '23 Oct'];
 const MONTH_TASK = 'Talk to a customer';
 const EXAMPLES = ['Email my professor', 'Call the dentist', 'Write my essay'];
@@ -66,7 +66,9 @@ addEventListener('keydown', (e) => {
     if (!e.repeat) press(e.key);
     return;
   }
-  if ((e.key === 'Enter' || e.key === ' ' || e.key.toLowerCase() === 'r') && !e.repeat && e.target.tagName !== 'BUTTON' && primary && performance.now() - shownAt > 250) {
+  // on an end card the playing keys go again too; the short wait is for a key still going down as it lands
+  const key = e.key.toLowerCase(), go = G.screen === 'end' && ['k', 'x', 'r'].includes(key);
+  if ((go || ((key === 'enter' || key === ' ') && e.target.tagName !== 'BUTTON')) && !e.repeat && primary && performance.now() - shownAt > 350) {
     e.preventDefault(); primary();
   }
 });
@@ -106,24 +108,26 @@ for (const key of ['x', 'k']) {
 }
 
 /* ---------- the clock ---------- */
-const SOUND_FOR = { caught: 'caught', park: 'park', split: 'park', full: 'jarFull', cold: 'cold', gold: 'gold', push: 'push', tell: 'wave', win: 'win', lose: 'lose', nothing: 'tap', line: 'tap' };
+const SOUND_FOR = { caught: 'caught', park: 'park', split: 'tap', slip: 'slip', pass: 'pass', full: 'jarFull', cold: 'cold', gold: 'gold', push: 'push', tell: 'wave', win: 'win', lose: 'lose', nothing: 'tap', line: 'tap' };
 
 function tick() {
   const s = G.sim;
   if (s.over) {
-    if (++G.overTicks === 55) endDay();
+    if (++G.overTicks === (s.over === 'won' ? 55 : 40)) endDay();
     return;
   }
   s.step(readInput());
   for (const e of s.events) {
     view.onEvent(e, s);
-    if (SOUND_FOR[e.type]) sound.play(SOUND_FOR[e.type]);
+    if (SOUND_FOR[e.type]) sound.play(SOUND_FOR[e.type], { streak: s.streak, close: e.close });
     if (e.type === 'caught') hold = 0.06;
     if (e.type === 'park') hold = 0.04;
     if (e.type === 'boss') sound.music?.('neki');
     if (e.type === 'park' || e.type === 'split') learn('x');
   }
   s.events.length = 0;
+  if (s.pushing) G.pushed += DT;
+  if (!s.onPath) G.off += DT;
 }
 
 function frame(now) {
@@ -159,7 +163,7 @@ function noises() {
   if (view.stride - strideMark > 24) { strideMark = view.stride; foot = !foot; sound.play('step', { alt: foot, pushing: s.pushing }); }
 }
 
-/* ---------- teaching: each control is shown the first time it is useful ---------- */
+/* ---------- teaching: three moments, each once: the goal, X, K ---------- */
 let teachClock = 0;
 // Slow motion is a moment, not a state: one spell for each control in a day. Once begun it runs
 // out by the clock, whatever the player does; the prompt stays after it.
@@ -168,26 +172,19 @@ let spells = {};
 function slowed(what, rate) { spells[what] ??= 0; return spells[what] < SPELL ? rate : 1; }
 function learn(what) { if (!learned[what]) { learned[what] = true; store.set('learned', learned); teachClock = 0; } }
 function teach(dt) {
-  const s = G.sim, t = view.touch;
+  const s = G.sim;
   let prompt = null, want = 1, pad = '';
   for (const k in spells) spells[k] += dt;
-  if (!s.over && G.day === 1) {
-    const near = target(s), off = s.x - 200;
-    if (!learned.steer && (held.left || held.right || held.drag) && Math.abs(off) < 30) { teachClock += dt; if (teachClock > 0.25) learn('steer'); }
-    if ((!learned.x || (s.touching && !s.usedX)) && s.time > 1.3 && near && s.jar.length < 3) {
-      prompt = { key: 'X', text: 'Park it' }; pad = 'x';
-      want = slowed('x', 0.12);
-    } else if (learned.x && !learned.k && (s.y > 420 || Math.abs(s.px) > 40)) {
-      prompt = { key: 'K', text: 'Hold to push' }; pad = 'k';
-      if (s.pushing) { teachClock += dt; if (teachClock > 0.7) learn('k'); } else want = slowed('k', 0.3);
-    } else if (!learned.steer && Math.abs(s.px) > 12 && Math.abs(off) > 8) {
-      prompt = { key: t ? '' : off > 0 ? '←' : '→', text: t ? 'Drag to steer back' : 'Steer back' };
-    } else if (!learned.cat && s.boss.on) {
-      prompt = { key: 'K', text: 'Go while the paw is up' }; pad = 'k';
-      teachClock += dt; if (teachClock > 5) learn('cat');
+  if (!s.over) {
+    const near = target(s), gap = near ? Math.hypot(near.x - s.x, near.y - s.y) : 1e9;
+    if (!learned.x) {
+      if (near && s.jar.length < 3 && (gap < 105 || s.touching)) { prompt = { key: 'X', text: 'Park it before it grabs you' }; pad = 'x'; want = slowed('x', 0.12); }
+    } else if (!learned.k && (s.pushing || s.touching || s.boss.on || Math.abs(s.px) > 40)) {
+      prompt = { key: 'K', text: 'Hold K to push' }; pad = 'k';
+      if (s.pushing) { teachClock += dt; if (teachClock > 0.6) learn('k'); } else want = slowed('k', 0.3);
     }
   }
-  view.prompt = prompt;
+  view.prompt = prompt; view.key = pad === 'x';
   slow += (want - slow) * Math.min(1, dt * 14);
   $('pad-x').classList.toggle('teach', pad === 'x');
   $('pad-k').classList.toggle('teach', pad === 'k');
@@ -243,12 +240,16 @@ function play(set, day) {
   G.set = set; G.day = day; G.overTicks = 0; G.screen = 'play';
   G.sim = createDay({ set, day });
   if (!frozen) letGo();
+  G.pushed = 0; G.off = 0;
   acc = 0; slow = 1; hold = 0; teachClock = 0; spells = {}; strideMark = 0; parkNow = false;
+  view.score = G.score;
   view.reset(G.sim);
+  view.goal = learned.goal ? '' : 'Reach the door before sunset.'; learn('goal');
+  view.best = G.mode === 'yours' ? store.get('top', 0) : 0;
   const [, effect] = PLACES[set.place];
   view.banner = { title: set.door, text: effect ? `${effect}.` : '' };
   view.bet = bet(set, day);
-  view.day = day; view.days = G.days; view.score = G.score;
+  view.day = day; view.days = G.days;
   render();
   if (frozen) paint(0);
 }
@@ -257,7 +258,8 @@ async function nextDay() {
   const ticket = G.ticket, day = G.day + 1;
   if (!G.next) return;
   if (!G.next.set) showLoading();
-  const set = await G.next.promise;
+  // someone who wants to walk on is not kept waiting for the cat
+  const set = G.next.set || await Promise.race([G.next.promise, new Promise((r) => { setTimeout(() => r(savedDay('yours', G.task, day)), PATIENCE); })]);
   if (ticket === G.ticket) play(set, day);
 }
 function again() {
@@ -277,6 +279,7 @@ function endDay() {
   const s = G.sim, won = s.over === 'won', history = s.history(), ticket = G.ticket;
   if (G.day === 1) G.first = G.set;
   G.score += s.score;
+  if (G.mode === 'yours') { G.top = store.get('top', 0); store.set('top', Math.max(G.top, G.score)); }
   if (won) G.days++;
   if (G.mode === 'yours') {
     if (won) {
@@ -376,7 +379,7 @@ function titleCard() {
   name.setAttribute('aria-label', 'kxneki');
   card(
     name,
-    el('p', 'lead', 'Walk to the thing you keep avoiding. New ideas will try to drag you off the path.'),
+    el('p', 'lead', 'Reach the door before sunset, and park every idea that tries to grab you.'),
     el('div', 'field', label, input),
     chips,
     button('big', 'Start walking', go, best ? `Your best: ${plural(best, 'day')}` : ''),
@@ -442,12 +445,6 @@ function showRead(set) {
   if (b) b.textContent = `Walk day ${G.day + 1}: ${PLACES[set.place][0].toLowerCase()}`;
 }
 
-function daysChart() {
-  const top = Math.max(REAL, G.days, 1);
-  const row = (name, n) => { const bar = el('i'); bar.style.width = `${(n / top) * 100}%`; return el('div', '', name, bar, String(n)); };
-  return el('div', 'days', row('You', G.days), row('Chaital', REAL));
-}
-
 function shareText() {
   const s = G.sim, won = s.over === 'won', url = location.origin;
   const thing = s.by ? ` I started “${s.by.name}” instead.` : '';
@@ -467,19 +464,39 @@ async function copyShare(b) {
   setTimeout(() => { b.textContent = 'Share'; }, 1600);
 }
 
+const num = (n) => Math.round(n).toLocaleString('en-US');
+const seconds = (n) => { const r = Math.max(1, Math.round(n)); return `${r} second${r === 1 ? '' : 's'}`; };
+function winNote(s) {
+  const best = G.top && G.score > G.top ? 'New best' : G.top ? `Best ${num(G.top)}` : '';
+  return [G.day > 1 ? `points today, ${num(G.score)} in all` : 'points', best].filter(Boolean).join('. ') + '.';
+}
+// Why this walk ended and what to do about it. Every line is read off the run.
+function lesson(s) {
+  if (s.over === 'sunset') {
+    if (s.held > 3) return `Ideas held you for ${seconds(s.held)}. Park them with X.`;
+    if (G.off > 2) return `You were off the path for ${seconds(G.off)}. It is slower there.`;
+    if (G.pushed < 0.5) return 'The sun went down first. Hold K to go faster.';
+    return 'The sun went down first. Ideas parked in a row make you faster.';
+  }
+  if (!s.touching) return 'The paw was down. Push with K when it lifts.';
+  const ms = s.touching.touchMs / 1000;
+  if (s.jar.length >= 3) return 'Your drawer was full. Steer clear until something goes cold.';
+  if (!s.usedX) return `It held on for ${seconds(ms)}. Press X to park it.`;
+  if (ms < 1 && G.pushed > 2) return 'Pushing with K had used up your focus. Push in short bursts.';
+  return `It held on for ${seconds(ms)}. Press X sooner.`;
+}
 function endCard() {
-  const s = G.sim, won = s.over === 'won', by = s.by && s.by.name, { cold, gold } = s.stats;
+  const s = G.sim, won = s.over === 'won', by = s.by && s.by.name;
   const extras = el('div', 'row', button('plain', 'Share', copyShare), G.mode === 'month' ? button('plain', 'All days', () => { G.screen = 'month'; render(); }) : button('plain', 'Menu', showTitle));
   const task = lower(G.task);
   const lostLine = by ? `You didn't ${task}. You started “${by}”.` : `You didn't ${task}. The sun went down first.`;
   const lostToday = G.set.task ? lostLine : `The door stayed shut. ${by ? `You started “${by}”.` : 'The sun went down first.'}`;
-  const why = s.over === 'sunset' ? 'You ran out of day before the door.' : 'It held on until your focus was gone.';
-  const parked = cold + gold ? `${plural(cold, 'parked idea')} went cold` : 'nothing parked';
+  const why = lesson(s);
   const points = (n, note) => el('p', 'points', el('b', '', String(n)), el('span', '', note));
 
   if (G.mode === 'yours' && won) {
     primary = nextDay;
-    card(el('h2', 'huge', `Day ${G.day} done`), readBlock(), fileBlock(), points(G.score, `points, ${parked}`), button('big', `Walk day ${G.day + 1}`, nextDay));
+    card(el('h2', 'huge', `Day ${G.day} done`), readBlock(), fileBlock(), points(num(s.score), winNote(s)), button('big', `Walk day ${G.day + 1}`, nextDay));
     if (G.next.set) showRead(G.next.set);
     return;
   }
@@ -504,9 +521,16 @@ function endCard() {
     return;
   }
   const beat = G.days > REAL ? 'You beat my real number.' : G.days === REAL ? 'Exactly my real number.' : `My real number is ${REAL}.`;
+  const short = G.top - G.score, best = !G.top ? '' : short < 0 ? `New best: ${num(G.score)} points` : short ? `${num(short)} point${short === 1 ? '' : 's'} short of your best` : 'Level with your best';
   const changed = el('p', 'soft changed', 'The cat has changed the road for you.');
   changed.id = 'changed'; changed.style.visibility = G.retry?.after ? '' : 'hidden';
-  card(el('h2', '', lostLine), el('p', 'read', `You lasted ${plural(G.days, 'day')}. ${beat}`), daysChart(), changed, button('big', 'Start again', again), extras);
+  card(
+    el('h2', '', lostLine),
+    el('p', 'far', el('b', '', `${Math.min(99, Math.floor((s.y / s.length) * 100))}%`), ' of the way to the door'),
+    best ? el('p', 'gap', best) : null,
+    el('p', 'why', lesson(s)),
+    G.days ? el('p', 'soft lasted', `You lasted ${plural(G.days, 'day')}. ${beat}`) : null,
+    changed, button('big', 'Go again', again), extras);
 }
 
 /* ---------- page buttons and start-up ---------- */
@@ -527,7 +551,7 @@ window.__kx = {
       ideas: on ? s.ideas.map((i) => ({ name: i.name, move: i.move, pull: i.pull, x: i.x, y: i.y, state: i.state, touching: i.touching, force: i.force, worth: i.worth })) : [],
       boss: on ? { on: s.boss.on, x: s.boss.x, y: s.boss.y, wave: s.boss.wave, tell: s.boss.tell, line: s.boss.line, name: s.boss.name } : null,
       source: G.set ? G.set.source : null, model: G.set ? G.set.model : null, place: G.set ? G.set.place : null,
-      score: G.score + (playing() ? s.score : 0), over: on ? s.over : null, by: on && s.by ? s.by.name : null,
+      score: G.score + (playing() ? s.score : 0), mult: on ? s.mult || 1 : null, streak: on ? s.streak || 0 : null, over: on ? s.over : null, by: on && s.by ? s.by.name : null,
     };
   },
   start: (mode, options) => start(mode, options),

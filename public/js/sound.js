@@ -65,7 +65,10 @@ const VOICE = {
   step(t, o) { wood(t, (o.alt ? 310 : 270) * (o.pushing ? 1.12 : 1), o.pushing ? 0.2 : 0.12, 0.035); },
   pull(t, o) { tension(Math.min(1, Math.max(0, o.progress ?? 0)), 0.05 + 0.16 * Math.min(1, o.force ?? 0.5)); },
   caught(t) { knock(t, 148, 0.95); knock(t + 0.055, 118, 0.4); },
-  park(t) { hiss(t, 0.17, 'bandpass', 620, 1.1, 0.5, 1050, 0.03); hiss(t, 0.15, 'lowpass', 240, 0.7, 0.4, 340, 0.03); wood(t + 0.19, 330, 0.62, 0.05); knock(t + 0.2, 190, 0.4); wood(t + 0.245, 410, 0.26, 0.035); },
+  // each clean park in a row is one note higher
+  park(t, o) { const n = PENTA[Math.min(5, Math.max(0, (o.streak || 1) - 1))]; wood(t + 0.02, n, 0.6, 0.2); wood(t + 0.02, n * 2, 0.22, 0.12); if (o.close) { wood(t + 0.1, n * 1.5, 0.5, 0.16); wood(t + 0.18, n * 2, 0.5, 0.22); } hiss(t, 0.17, 'bandpass', 620, 1.1, 0.5, 1050, 0.03); hiss(t, 0.15, 'lowpass', 240, 0.7, 0.4, 340, 0.03); wood(t + 0.19, 330, 0.62, 0.05); knock(t + 0.2, 190, 0.4); wood(t + 0.245, 410, 0.26, 0.035); },
+  slip(t) { hiss(t, 0.16, 'bandpass', 2400, 0.7, 0.34, 700, 0.01); osc('triangle', 196, t + 0.03, 0.4, env(t + 0.03, 0.5, 0.004, 0.36), 82, 0.34); drum(t + 0.08, 52, 0.6, 0.4); },
+  pass(t) { wood(t, 880, 0.09, 0.03); },
   jarFull(t) { wood(t, 240, 0.45, 0.05); wood(t + 0.06, 225, 0.4, 0.05); wood(t + 0.12, 240, 0.32, 0.05); },
   cold(t) { paper(t, 0.2, 0.16); knock(t + 0.12, 132, 0.4); },
   gold(t) { [0, 2, 3, 5].forEach((n, i) => bell(t + i * 0.075, PENTA[n] * 2, 0.17, 0.9)); drum(t, 70, 0.4, 0.3); },
