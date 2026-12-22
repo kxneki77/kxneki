@@ -31,7 +31,7 @@ The AI is not a chat box. It designs the level you are about to walk.
 
 ### Keeping it reliable
 
-- **Models:** `gpt-oss-120b` on Groq first, then two more Groq models, then Gemini. OpenRouter is a further fallback when its key is set.
+- **Models:** `qwen3.8-27b` on Groq first, because it wrote the funniest cat, then `gpt-oss-120b` and `gpt-oss-20b`, then Gemini. OpenRouter is a further fallback when its key is set.
 - **Every reply is checked.** It must fit a JSON schema. Code then repairs what it can (lengths, repeated shapes, leaked game words) and rejects sets that are too thin, and the next model gets a turn.
 - **If every provider fails, you still play.** The game uses a saved or hand-written set and says so on screen: `live AI`, `saved AI` or `built-in set`.
 - **Same question, one call.** Sets are cached, the daily task is generated once for everyone, and live calls are limited per visitor.
