@@ -256,7 +256,7 @@ async function start(mode, { task, set, day } = {}) {
 function play(set, day) {
   G.set = set; G.day = day; G.overTicks = 0; G.screen = 'play';
   // on the first walk ever the first idea waits a little further on, so the goal and steering come first
-  G.sim = createDay({ set: learned.x || day > 1 ? set : later(set), day });
+  G.sim = createDay({ set: learned.x || day > 1 ? set : later(set), day: G.mode === 'month' ? Math.min(day, 3) : day }); // any day of the month can be opened first, so none is a wall
   if (!frozen) letGo();
   G.pushed = 0; G.off = 0; G.steered = 0; G.climb = 0; G.trodAt = -9; G.steerFor = 6; G.pushFor = 7; G.goalFor = learned.goal ? 0 : 2.2;
   acc = 0; slow = 1; hold = 0; teachClock = 0; spells = {}; strideMark = 0; parkNow = false;
