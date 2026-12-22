@@ -76,6 +76,17 @@ await test('text is cleaned and cut at a word', () => {
   assert.ok(fit('x'.repeat(100), 26).length === 26);
   assert.equal(cleanText('कृपया लिखें'), 'कृपया लिखें');
 });
+await test('objects fit their names, and no line on screen is cut in the middle', () => {
+  const raw = reply(); raw.ideas[1] = { ...raw.ideas[1], name: 'Get a new chair', shape: 'fish' }; raw.ideas[3] = { ...raw.ideas[3], name: 'Redesign course website', shape: 'fruit' };
+  const { set } = repairSet(raw, { task: 'x' }); valid(set);
+  const shape = (name) => set.ideas.find((i) => i.name === name).shape;
+  assert.equal(shape('Get a new chair'), 'box'); assert.ok(['kite', 'rocket'].includes(shape('Redesign course website')));
+  const cut = reply(); cut.ideas[0] = { ...cut.ideas[0], name: 'Buy a fancy font', pitch: 'Shiny letters will magically inspire the whole project into life by tonight' };
+  cut.boss = { ...cut.boss, pitch: 'Formatting citations feels like winning a tiny golden trophy every day' };
+  const out = repairSet(cut, { task: 'x' }).set;
+  assert.ok(!out.ideas.some((i) => i.name === 'Buy a fancy font')); assert.ok(!/tiny$/.test(out.boss.pitch));
+});
+
 await test('seven different shapes, no labels and no exclamation marks', () => {
   const raw = reply({ read: 'You sorted the folders. Nice orbit.' });
   raw.ideas.forEach((i) => { i.shape = 'box'; i.pitch = 'Go now! It is fun!'; });

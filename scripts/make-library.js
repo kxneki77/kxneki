@@ -53,7 +53,7 @@ function writeSaved() {
   for (let stage = 1; stage <= 7; stage++) keep(setKey('month', MONTH_TASK, stage), { place: placeFor('month', stage) });
   const count = Object.keys(real).length;
   writeFileSync(SAVED, `${JSON.stringify({
-    about: count ? 'Sets written by the live AI in this game. Claude then edited the names, pitches, bets and cat lines by hand. Strengths and timings are unchanged.' : 'PLACEHOLDER for shape only, not AI output.',
+    about: count ? 'The live AI in this game wrote the first version of these sets: their strengths, moves and timings are its own. Claude then rewrote the words, objects and theme labels.' : 'PLACEHOLDER for shape only, not AI output.',
     placeholder: !count,
     general: setKey('yours', GENERAL, 1).slice(0, -2),
     sets: count ? real : { placeholder: repairSet({}, { model: 'placeholder' }).set },

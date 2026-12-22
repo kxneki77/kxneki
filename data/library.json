@@ -2,7 +2,7 @@
  "sets": {
   "yours:call dentist:2": {
    "source": "saved",
-   "model": "gpt-oss-120b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "CALL THE DENTIST",
    "read": "You researched floss brands and never called the dentist.",
@@ -27,7 +27,7 @@
      "move": "chase",
      "pull": 1,
      "size": 1,
-     "shape": "phone",
+     "shape": "lantern",
      "worth": false,
      "at": 0.17,
      "side": "right"
@@ -47,11 +47,11 @@
     {
      "name": "Ring and say one line",
      "pitch": "Say: I need a check-up. They do the rest.",
-     "theme": "tools",
+     "theme": "comfort",
      "move": "wait",
      "pull": 3,
      "size": 2,
-     "shape": "gem",
+     "shape": "phone",
      "worth": true,
      "at": 0.41,
      "side": "left"
@@ -75,7 +75,7 @@
      "move": "orbit",
      "pull": 2,
      "size": 2,
-     "shape": "lantern",
+     "shape": "gem",
      "worth": false,
      "at": 0.63,
      "side": "left"
@@ -83,7 +83,7 @@
     {
      "name": "Draw a map of my mouth",
      "pitch": "The dentist will want directions.",
-     "theme": "tools",
+     "theme": "newness",
      "move": "orbit",
      "pull": 2,
      "size": 2,
@@ -107,7 +107,7 @@
   },
   "yours:write essay:2": {
    "source": "saved",
-   "model": "gpt-oss-120b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "WRITE MY ESSAY",
    "read": "You proofread old paper and never wrote my essay; you chased a cat typo.",
@@ -116,7 +116,7 @@
     {
      "name": "Reread my best old essay",
      "pitch": "I was brilliant in March. What happened?",
-     "theme": "comfort",
+     "theme": "fame",
      "move": "wait",
      "pull": 1,
      "size": 1,
@@ -132,7 +132,7 @@
      "move": "orbit",
      "pull": 1,
      "size": 1,
-     "shape": "book",
+     "shape": "box",
      "worth": false,
      "at": 0.17,
      "side": "right"
@@ -144,7 +144,7 @@
      "move": "chase",
      "pull": 2,
      "size": 2,
-     "shape": "bird",
+     "shape": "lantern",
      "worth": false,
      "at": 0.27,
      "side": "right"
@@ -152,11 +152,11 @@
     {
      "name": "Give it a dramatic title",
      "pitch": "Something with a colon. They love a colon.",
-     "theme": "newness",
+     "theme": "fame",
      "move": "zigzag",
      "pull": 2,
      "size": 2,
-     "shape": "rocket",
+     "shape": "kite",
      "worth": false,
      "at": 0.41,
      "side": "left"
@@ -168,7 +168,7 @@
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "box",
+     "shape": "book",
      "worth": true,
      "at": 0.5,
      "side": "right"
@@ -180,7 +180,7 @@
      "move": "chase",
      "pull": 2,
      "size": 2,
-     "shape": "lantern",
+     "shape": "bird",
      "worth": false,
      "at": 0.63,
      "side": "left"
@@ -192,7 +192,7 @@
      "move": "chase",
      "pull": 2,
      "size": 2,
-     "shape": "fruit",
+     "shape": "rocket",
      "worth": false,
      "at": 0.74,
      "side": "left"
@@ -212,7 +212,7 @@
   },
   "yours:start thing keep putting off:2": {
    "source": "saved",
-   "model": "gpt-oss-120b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "START THE THING",
    "read": "You designed a logo for it and never started the thing, Comic Sans included.",
@@ -225,7 +225,7 @@
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "box",
+     "shape": "lantern",
      "worth": false,
      "at": 0.06,
      "side": "left"
@@ -233,7 +233,7 @@
     {
      "name": "Pin up a vision board",
      "pitch": "Nine pictures of people who have started.",
-     "theme": "tools",
+     "theme": "newness",
      "move": "orbit",
      "pull": 1,
      "size": 1,
@@ -245,7 +245,7 @@
     {
      "name": "Buy a serious pen",
      "pitch": "The old one has a history of not starting.",
-     "theme": "newness",
+     "theme": "tools",
      "move": "zigzag",
      "pull": 2,
      "size": 2,
@@ -257,11 +257,11 @@
     {
      "name": "Do the first two minutes",
      "pitch": "Set a timer. You may stop when it rings.",
-     "theme": "tools",
+     "theme": "comfort",
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "book",
+     "shape": "box",
      "worth": true,
      "at": 0.41,
      "side": "left"
@@ -269,7 +269,7 @@
     {
      "name": "Watch others do it",
      "pitch": "They make it look easy. I will watch one more.",
-     "theme": "newness",
+     "theme": "people",
      "move": "zigzag",
      "pull": 2,
      "size": 2,
@@ -317,7 +317,7 @@
   },
   "yours:email professor:3": {
    "source": "saved",
-   "model": "gpt-oss-120b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "EMAIL MY PROFESSOR",
    "read": "You attended professor's cosplay, wearing a fake lab coat.",
@@ -330,7 +330,7 @@
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "gem",
+     "shape": "box",
      "worth": false,
      "at": 0.06,
      "side": "left"
@@ -342,7 +342,7 @@
      "move": "zigzag",
      "pull": 2,
      "size": 2,
-     "shape": "fruit",
+     "shape": "gem",
      "worth": false,
      "at": 0.14,
      "side": "left"
@@ -350,7 +350,7 @@
     {
      "name": "Read their entire thesis",
      "pitch": "Page 4 of 300. Soon I can mention page 4.",
-     "theme": "tools",
+     "theme": "fame",
      "move": "orbit",
      "pull": 1,
      "size": 1,
@@ -362,7 +362,7 @@
     {
      "name": "Draw them a diagram",
      "pitch": "It shows me, the email, and the gap between us.",
-     "theme": "comfort",
+     "theme": "tools",
      "move": "sneak",
      "pull": 1,
      "size": 1,
@@ -422,7 +422,7 @@
   },
   "yours:call dentist:3": {
    "source": "saved",
-   "model": "gpt-oss-120b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "CALL THE DENTIST",
    "read": "You organized your dental folder and never called the dentist.",
@@ -435,7 +435,7 @@
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "gem",
+     "shape": "fruit",
      "worth": false,
      "at": 0.06,
      "side": "left"
@@ -471,7 +471,7 @@
      "move": "sneak",
      "pull": 1,
      "size": 1,
-     "shape": "fruit",
+     "shape": "fish",
      "worth": false,
      "at": 0.41,
      "side": "left"
@@ -479,7 +479,7 @@
     {
      "name": "Dial before you sit down",
      "pitch": "Standing up, it is a two-minute call.",
-     "theme": "tools",
+     "theme": "comfort",
      "move": "wait",
      "pull": 1,
      "size": 1,
@@ -491,11 +491,11 @@
     {
      "name": "Rehearse the phone call",
      "pitch": "Hello, it is me, the mouth.",
-     "theme": "tools",
+     "theme": "comfort",
      "move": "split",
      "pull": 2,
      "size": 2,
-     "shape": "lantern",
+     "shape": "book",
      "worth": false,
      "at": 0.63,
      "side": "left"
@@ -503,7 +503,7 @@
     {
      "name": "Build a tooth robot",
      "pitch": "It polishes. It hums. It never asks about floss.",
-     "theme": "newness",
+     "theme": "tools",
      "move": "split",
      "pull": 2,
      "size": 2,
@@ -527,9 +527,9 @@
   },
   "yours:start thing keep putting off:3": {
    "source": "saved",
-   "model": "gpt-oss-120b",
+   "model": "claude-opus-5-6",
    "ok": true,
-   "door": "START THE PROJECT",
+   "door": "START THE THING",
    "read": "You bought a fancy font and never started the project with glittery license.",
    "place": "market",
    "ideas": [
@@ -540,7 +540,7 @@
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "gem",
+     "shape": "box",
      "worth": false,
      "at": 0.06,
      "side": "left"
@@ -552,7 +552,7 @@
      "move": "chase",
      "pull": 1,
      "size": 1,
-     "shape": "box",
+     "shape": "rocket",
      "worth": false,
      "at": 0.17,
      "side": "right"
@@ -564,7 +564,7 @@
      "move": "sneak",
      "pull": 1,
      "size": 1,
-     "shape": "bird",
+     "shape": "book",
      "worth": false,
      "at": 0.27,
      "side": "right"
@@ -572,11 +572,11 @@
     {
      "name": "Open it and look",
      "pitch": "One minute of looking. Then change one thing.",
-     "theme": "tools",
+     "theme": "comfort",
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "phone",
+     "shape": "lantern",
      "worth": true,
      "at": 0.41,
      "side": "left"
@@ -588,7 +588,7 @@
      "move": "zigzag",
      "pull": 2,
      "size": 2,
-     "shape": "rocket",
+     "shape": "kite",
      "worth": false,
      "at": 0.5,
      "side": "right"
@@ -600,7 +600,7 @@
      "move": "zigzag",
      "pull": 2,
      "size": 2,
-     "shape": "fruit",
+     "shape": "gem",
      "worth": false,
      "at": 0.63,
      "side": "left"
@@ -612,7 +612,7 @@
      "move": "split",
      "pull": 1,
      "size": 1,
-     "shape": "lantern",
+     "shape": "bird",
      "worth": false,
      "at": 0.74,
      "side": "left"
@@ -632,7 +632,7 @@
   },
   "yours:call dentist:4": {
    "source": "saved",
-   "model": "gpt-oss-120b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "CALL THE DENTIST",
    "read": "You designed a template and never called the dentist.",
@@ -645,7 +645,7 @@
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "gem",
+     "shape": "fish",
      "worth": false,
      "at": 0.06,
      "side": "left"
@@ -657,7 +657,7 @@
      "move": "orbit",
      "pull": 1,
      "size": 1,
-     "shape": "box",
+     "shape": "lantern",
      "worth": false,
      "at": 0.17,
      "side": "right"
@@ -669,7 +669,7 @@
      "move": "zigzag",
      "pull": 2,
      "size": 2,
-     "shape": "rocket",
+     "shape": "gem",
      "worth": false,
      "at": 0.27,
      "side": "right"
@@ -677,11 +677,11 @@
     {
      "name": "Record a braver ringtone",
      "pitch": "I would answer the dentist to a trumpet.",
-     "theme": "tools",
+     "theme": "newness",
      "move": "chase",
      "pull": 1,
      "size": 1,
-     "shape": "phone",
+     "shape": "bird",
      "worth": false,
      "at": 0.41,
      "side": "left"
@@ -689,7 +689,7 @@
     {
      "name": "Write my molar's memoir",
      "pitch": "Chapter one: The Toffee.",
-     "theme": "tools",
+     "theme": "fame",
      "move": "split",
      "pull": 2,
      "size": 2,
@@ -701,11 +701,11 @@
     {
      "name": "Ask for any free slot",
      "pitch": "Say any day works. Then it is booked.",
-     "theme": "tools",
+     "theme": "comfort",
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "lantern",
+     "shape": "phone",
      "worth": true,
      "at": 0.63,
      "side": "left"
@@ -713,7 +713,7 @@
     {
      "name": "Plan a waiting room outfit",
      "pitch": "Something that says I floss.",
-     "theme": "comfort",
+     "theme": "fame",
      "move": "split",
      "pull": 1,
      "size": 1,
@@ -737,7 +737,7 @@
   },
   "yours:write essay:4": {
    "source": "saved",
-   "model": "qwen3.8-27b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "WRITE MY ESSAY",
    "read": "You filmed a mock interview and never wrote a word.",
@@ -762,7 +762,7 @@
      "move": "orbit",
      "pull": 2,
      "size": 2,
-     "shape": "box",
+     "shape": "kite",
      "worth": false,
      "at": 0.17,
      "side": "right"
@@ -770,11 +770,11 @@
     {
      "name": "Type one true thing",
      "pitch": "Say the point like you would say it to a friend.",
-     "theme": "tools",
+     "theme": "comfort",
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "phone",
+     "shape": "book",
      "worth": true,
      "at": 0.27,
      "side": "right"
@@ -786,7 +786,7 @@
      "move": "sneak",
      "pull": 1,
      "size": 1,
-     "shape": "book",
+     "shape": "gem",
      "worth": false,
      "at": 0.41,
      "side": "left"
@@ -798,7 +798,7 @@
      "move": "split",
      "pull": 3,
      "size": 2,
-     "shape": "kite",
+     "shape": "rocket",
      "worth": false,
      "at": 0.5,
      "side": "right"
@@ -822,7 +822,7 @@
      "move": "orbit",
      "pull": 2,
      "size": 2,
-     "shape": "fruit",
+     "shape": "box",
      "worth": false,
      "at": 0.74,
      "side": "left"
@@ -842,7 +842,7 @@
   },
   "yours:start thing keep putting off:4": {
    "source": "saved",
-   "model": "gpt-oss-120b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "START THE THING",
    "read": "You explored a shiny plugin and never started the thing, and it kept humming.",
@@ -855,7 +855,7 @@
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "gem",
+     "shape": "book",
      "worth": false,
      "at": 0.06,
      "side": "left"
@@ -867,7 +867,7 @@
      "move": "chase",
      "pull": 1,
      "size": 1,
-     "shape": "box",
+     "shape": "lantern",
      "worth": false,
      "at": 0.17,
      "side": "right"
@@ -875,7 +875,7 @@
     {
      "name": "Finish one tiny corner",
      "pitch": "Pick the smallest bit. Finish only that.",
-     "theme": "tools",
+     "theme": "comfort",
      "move": "wait",
      "pull": 1,
      "size": 1,
@@ -903,7 +903,7 @@
      "move": "split",
      "pull": 2,
      "size": 2,
-     "shape": "rocket",
+     "shape": "gem",
      "worth": false,
      "at": 0.5,
      "side": "right"
@@ -915,7 +915,7 @@
      "move": "zigzag",
      "pull": 2,
      "size": 2,
-     "shape": "fruit",
+     "shape": "box",
      "worth": false,
      "at": 0.63,
      "side": "left"
@@ -927,7 +927,7 @@
      "move": "zigzag",
      "pull": 2,
      "size": 2,
-     "shape": "lantern",
+     "shape": "rocket",
      "worth": false,
      "at": 0.74,
      "side": "left"
@@ -947,7 +947,7 @@
   },
   "yours:clear out wardrobe:1": {
    "source": "saved",
-   "model": "gpt-oss-120b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "CLEAR OUT WARDROBE",
    "read": "You will try on everything once and keep it all.",
@@ -960,7 +960,7 @@
      "move": "wait",
      "pull": 2,
      "size": 2,
-     "shape": "box",
+     "shape": "gem",
      "worth": false,
      "at": 0.06,
      "side": "left"
@@ -972,7 +972,7 @@
      "move": "chase",
      "pull": 1,
      "size": 1,
-     "shape": "kite",
+     "shape": "bird",
      "worth": false,
      "at": 0.17,
      "side": "right"
@@ -984,7 +984,7 @@
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "fish",
+     "shape": "box",
      "worth": true,
      "at": 0.27,
      "side": "right"
@@ -996,7 +996,7 @@
      "move": "orbit",
      "pull": 3,
      "size": 2,
-     "shape": "book",
+     "shape": "fish",
      "worth": false,
      "at": 0.41,
      "side": "left"
@@ -1032,7 +1032,7 @@
      "move": "split",
      "pull": 3,
      "size": 2,
-     "shape": "bird",
+     "shape": "kite",
      "worth": false,
      "at": 0.74,
      "side": "left"
@@ -1052,7 +1052,7 @@
   },
   "yours:email professor:1": {
    "source": "saved",
-   "model": "qwen3.8-27b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "EMAIL MY PROFESSOR",
    "read": "You will spend an hour choosing between Dear and Hi.",
@@ -1061,11 +1061,11 @@
     {
      "name": "Choose the greeting",
      "pitch": "Dear is a funeral. Hey is a crime.",
-     "theme": "tools",
+     "theme": "people",
      "move": "sneak",
      "pull": 2,
      "size": 2,
-     "shape": "box",
+     "shape": "phone",
      "worth": false,
      "at": 0.06,
      "side": "left"
@@ -1101,7 +1101,7 @@
      "move": "zigzag",
      "pull": 3,
      "size": 3,
-     "shape": "fruit",
+     "shape": "gem",
      "worth": false,
      "at": 0.41,
      "side": "left"
@@ -1125,7 +1125,7 @@
      "move": "sneak",
      "pull": 3,
      "size": 2,
-     "shape": "gem",
+     "shape": "box",
      "worth": false,
      "at": 0.63,
      "side": "left"
@@ -1157,7 +1157,7 @@
   },
   "yours:write essay:1": {
    "source": "saved",
-   "model": "qwen3.8-27b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "WRITE MY ESSAY",
    "read": "You will choose a font, then admire it until the deadline.",
@@ -1166,11 +1166,11 @@
     {
      "name": "Audition every font",
      "pitch": "This one makes me sound like I did the reading.",
-     "theme": "comfort",
+     "theme": "tools",
      "move": "sneak",
      "pull": 2,
      "size": 2,
-     "shape": "box",
+     "shape": "kite",
      "worth": false,
      "at": 0.06,
      "side": "left"
@@ -1182,7 +1182,7 @@
      "move": "chase",
      "pull": 2,
      "size": 2,
-     "shape": "phone",
+     "shape": "bird",
      "worth": false,
      "at": 0.17,
      "side": "right"
@@ -1218,7 +1218,7 @@
      "move": "zigzag",
      "pull": 3,
      "size": 2,
-     "shape": "kite",
+     "shape": "rocket",
      "worth": false,
      "at": 0.5,
      "side": "right"
@@ -1226,11 +1226,11 @@
     {
      "name": "Perfect the first line",
      "pitch": "Nobody reads line two until line one sings.",
-     "theme": "tools",
+     "theme": "fame",
      "move": "sneak",
      "pull": 3,
      "size": 2,
-     "shape": "rocket",
+     "shape": "gem",
      "worth": false,
      "at": 0.63,
      "side": "left"
@@ -1242,7 +1242,7 @@
      "move": "orbit",
      "pull": 3,
      "size": 2,
-     "shape": "bird",
+     "shape": "box",
      "worth": false,
      "at": 0.74,
      "side": "left"
@@ -1262,7 +1262,7 @@
   },
   "yours:start thing keep putting off:1": {
    "source": "saved",
-   "model": "qwen3.8-27b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "START THE THING",
    "read": "You will buy a lovely notebook for this and keep it blank.",
@@ -1275,7 +1275,7 @@
      "move": "sneak",
      "pull": 2,
      "size": 3,
-     "shape": "fish",
+     "shape": "box",
      "worth": false,
      "at": 0.06,
      "side": "left"
@@ -1287,7 +1287,7 @@
      "move": "orbit",
      "pull": 2,
      "size": 3,
-     "shape": "bird",
+     "shape": "fish",
      "worth": false,
      "at": 0.17,
      "side": "right"
@@ -1299,7 +1299,7 @@
      "move": "chase",
      "pull": 2,
      "size": 2,
-     "shape": "box",
+     "shape": "bird",
      "worth": false,
      "at": 0.27,
      "side": "right"
@@ -1307,11 +1307,11 @@
     {
      "name": "Make a bad first go",
      "pitch": "Small, ugly, two minutes. Then it exists.",
-     "theme": "newness",
+     "theme": "comfort",
      "move": "wait",
      "pull": 2,
      "size": 2,
-     "shape": "fruit",
+     "shape": "kite",
      "worth": true,
      "at": 0.41,
      "side": "left"
@@ -1367,7 +1367,7 @@
   },
   "month:talk customer:1": {
    "source": "saved",
-   "model": "qwen3.8-27b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "TALK TO CUSTOMER",
    "read": "You will name the company twice before you say hello once.",
@@ -1380,7 +1380,7 @@
      "move": "sneak",
      "pull": 2,
      "size": 2,
-     "shape": "box",
+     "shape": "lantern",
      "worth": false,
      "at": 0.06,
      "side": "left"
@@ -1400,11 +1400,11 @@
     {
      "name": "Buy nine web addresses",
      "pitch": "One is for the company. Eight are for the feeling.",
-     "theme": "money",
+     "theme": "newness",
      "move": "zigzag",
      "pull": 2,
      "size": 2,
-     "shape": "phone",
+     "shape": "box",
      "worth": false,
      "at": 0.27,
      "side": "right"
@@ -1412,11 +1412,11 @@
     {
      "name": "Name our shade of blue",
      "pitch": "Not sky. Not sea. More like a confident Tuesday.",
-     "theme": "tools",
+     "theme": "newness",
      "move": "split",
      "pull": 3,
      "size": 3,
-     "shape": "bird",
+     "shape": "gem",
      "worth": false,
      "at": 0.41,
      "side": "left"
@@ -1428,7 +1428,7 @@
      "move": "chase",
      "pull": 3,
      "size": 3,
-     "shape": "gem",
+     "shape": "rocket",
      "worth": false,
      "at": 0.5,
      "side": "right"
@@ -1452,7 +1452,7 @@
      "move": "sneak",
      "pull": 3,
      "size": 2,
-     "shape": "rocket",
+     "shape": "fish",
      "worth": false,
      "at": 0.74,
      "side": "left"
@@ -1472,7 +1472,7 @@
   },
   "month:talk customer:4": {
    "source": "saved",
-   "model": "qwen3.8-27b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "TALK TO CUSTOMER",
    "read": "You will write a musical about customers before you meet one.",
@@ -1493,11 +1493,11 @@
     {
      "name": "Try on a director's scarf",
      "pitch": "I feel like someone who has meetings.",
-     "theme": "comfort",
+     "theme": "fame",
      "move": "sneak",
      "pull": 2,
      "size": 2,
-     "shape": "lantern",
+     "shape": "gem",
      "worth": false,
      "at": 0.17,
      "side": "right"
@@ -1509,7 +1509,7 @@
      "move": "split",
      "pull": 3,
      "size": 2,
-     "shape": "bird",
+     "shape": "book",
      "worth": false,
      "at": 0.27,
      "side": "right"
@@ -1521,7 +1521,7 @@
      "move": "zigzag",
      "pull": 4,
      "size": 3,
-     "shape": "fruit",
+     "shape": "bird",
      "worth": false,
      "at": 0.41,
      "side": "left"
@@ -1529,11 +1529,11 @@
     {
      "name": "Shoot the trailer",
      "pitch": "Coming this summer: a product, possibly.",
-     "theme": "newness",
+     "theme": "fame",
      "move": "orbit",
      "pull": 4,
      "size": 3,
-     "shape": "rocket",
+     "shape": "lantern",
      "worth": false,
      "at": 0.5,
      "side": "right"
@@ -1545,7 +1545,7 @@
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "book",
+     "shape": "phone",
      "worth": true,
      "at": 0.63,
      "side": "left"
@@ -1557,7 +1557,7 @@
      "move": "chase",
      "pull": 5,
      "size": 3,
-     "shape": "gem",
+     "shape": "box",
      "worth": false,
      "at": 0.74,
      "side": "left"
@@ -1577,7 +1577,7 @@
   },
   "month:talk customer:5": {
    "source": "saved",
-   "model": "qwen3.8-27b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "TALK TO CUSTOMER",
    "read": "You will rent a castle for customers you have not met.",
@@ -1590,7 +1590,7 @@
      "move": "sneak",
      "pull": 4,
      "size": 3,
-     "shape": "box",
+     "shape": "lantern",
      "worth": false,
      "at": 0.06,
      "side": "left"
@@ -1602,7 +1602,7 @@
      "move": "orbit",
      "pull": 3,
      "size": 2,
-     "shape": "kite",
+     "shape": "fish",
      "worth": false,
      "at": 0.17,
      "side": "right"
@@ -1638,7 +1638,7 @@
      "move": "zigzag",
      "pull": 4,
      "size": 3,
-     "shape": "lantern",
+     "shape": "kite",
      "worth": false,
      "at": 0.5,
      "side": "right"
@@ -1646,7 +1646,7 @@
     {
      "name": "Test the office croissants",
      "pitch": "The third one will tell me if we are ready.",
-     "theme": "tools",
+     "theme": "comfort",
      "move": "sneak",
      "pull": 3,
      "size": 2,
@@ -1658,11 +1658,11 @@
     {
      "name": "Order a meeting throne",
      "pitch": "I will sit there and wait for customers.",
-     "theme": "newness",
+     "theme": "comfort",
      "move": "orbit",
      "pull": 4,
      "size": 3,
-     "shape": "book",
+     "shape": "box",
      "worth": false,
      "at": 0.74,
      "side": "left"
@@ -1682,7 +1682,7 @@
   },
   "month:talk customer:7": {
    "source": "saved",
-   "model": "qwen3.8-27b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "TALK TO CUSTOMER",
    "read": "You will unveil your own statue to a crowd of no customers.",
@@ -1695,7 +1695,7 @@
      "move": "orbit",
      "pull": 4,
      "size": 3,
-     "shape": "fish",
+     "shape": "gem",
      "worth": false,
      "at": 0.06,
      "side": "left"
@@ -1703,11 +1703,11 @@
     {
      "name": "Rehearse my award speech",
      "pitch": "I thank my customers, if any are here tonight.",
-     "theme": "comfort",
+     "theme": "fame",
      "move": "sneak",
      "pull": 3,
      "size": 2,
-     "shape": "box",
+     "shape": "lantern",
      "worth": false,
      "at": 0.17,
      "side": "right"
@@ -1719,7 +1719,7 @@
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "rocket",
+     "shape": "phone",
      "worth": true,
      "at": 0.27,
      "side": "right"
@@ -1739,7 +1739,7 @@
     {
      "name": "Begin the autobiography",
      "pitch": "Chapter nine: the customer I nearly rang.",
-     "theme": "newness",
+     "theme": "fame",
      "move": "zigzag",
      "pull": 5,
      "size": 3,
@@ -1751,11 +1751,11 @@
     {
      "name": "Bury a time capsule",
      "pitch": "Future people can talk to the customers.",
-     "theme": "tools",
+     "theme": "newness",
      "move": "split",
      "pull": 4,
      "size": 3,
-     "shape": "lantern",
+     "shape": "box",
      "worth": false,
      "at": 0.63,
      "side": "left"
@@ -1767,7 +1767,7 @@
      "move": "orbit",
      "pull": 5,
      "size": 3,
-     "shape": "phone",
+     "shape": "rocket",
      "worth": false,
      "at": 0.74,
      "side": "left"
@@ -1787,7 +1787,7 @@
   },
   "month:talk customer:2": {
    "source": "saved",
-   "model": "qwen3.8-27b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "TALK TO CUSTOMER",
    "read": "You will own forty mugs before you own one customer.",
@@ -1800,7 +1800,7 @@
      "move": "zigzag",
      "pull": 3,
      "size": 2,
-     "shape": "fruit",
+     "shape": "lantern",
      "worth": false,
      "at": 0.06,
      "side": "left"
@@ -1808,7 +1808,7 @@
     {
      "name": "Order tiny hats",
      "pitch": "For whom? Exactly. A gap in the market.",
-     "theme": "tools",
+     "theme": "money",
      "move": "sneak",
      "pull": 3,
      "size": 3,
@@ -1824,7 +1824,7 @@
      "move": "orbit",
      "pull": 3,
      "size": 2,
-     "shape": "bird",
+     "shape": "box",
      "worth": false,
      "at": 0.27,
      "side": "right"
@@ -1836,7 +1836,7 @@
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "box",
+     "shape": "bird",
      "worth": true,
      "at": 0.41,
      "side": "left"
@@ -1848,7 +1848,7 @@
      "move": "chase",
      "pull": 2,
      "size": 2,
-     "shape": "fish",
+     "shape": "phone",
      "worth": false,
      "at": 0.5,
      "side": "right"
@@ -1856,7 +1856,7 @@
     {
      "name": "Make a company flag",
      "pitch": "If it flaps, we are real.",
-     "theme": "newness",
+     "theme": "fame",
      "move": "split",
      "pull": 3,
      "size": 3,
@@ -1872,7 +1872,7 @@
      "move": "wait",
      "pull": 3,
      "size": 3,
-     "shape": "lantern",
+     "shape": "fruit",
      "worth": false,
      "at": 0.74,
      "side": "left"
@@ -1892,7 +1892,7 @@
   },
   "month:talk customer:3": {
    "source": "saved",
-   "model": "qwen3.8-27b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "TALK TO CUSTOMER",
    "read": "You will build a robot to say hello, then teach it to wave.",
@@ -1905,7 +1905,7 @@
      "move": "zigzag",
      "pull": 3,
      "size": 2,
-     "shape": "kite",
+     "shape": "rocket",
      "worth": false,
      "at": 0.06,
      "side": "left"
@@ -1937,7 +1937,7 @@
     {
      "name": "Write the robot's manners",
      "pitch": "Page one: bow. Page two: ask about their weather.",
-     "theme": "comfort",
+     "theme": "tools",
      "move": "orbit",
      "pull": 3,
      "size": 2,
@@ -1953,7 +1953,7 @@
      "move": "zigzag",
      "pull": 3,
      "size": 3,
-     "shape": "rocket",
+     "shape": "fruit",
      "worth": false,
      "at": 0.5,
      "side": "right"
@@ -1973,11 +1973,11 @@
     {
      "name": "Patent the doorbell hat",
      "pitch": "Ding. Somebody wants to talk to my head.",
-     "theme": "fame",
+     "theme": "newness",
      "move": "orbit",
      "pull": 4,
      "size": 3,
-     "shape": "fruit",
+     "shape": "kite",
      "worth": false,
      "at": 0.74,
      "side": "left"
@@ -1997,7 +1997,7 @@
   },
   "month:talk customer:6": {
    "source": "saved",
-   "model": "qwen3.8-27b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "TALK TO CUSTOMER",
    "read": "You will open a bakery for dogs, because dogs ask nothing.",
@@ -2006,7 +2006,7 @@
     {
      "name": "Write a menu for dogs",
      "pitch": "Starter: stick. Main: stick. Customers adore it.",
-     "theme": "comfort",
+     "theme": "newness",
      "move": "sneak",
      "pull": 2,
      "size": 2,
@@ -2018,7 +2018,7 @@
     {
      "name": "Fit out a goat cafe",
      "pitch": "The goats have already eaten the lease.",
-     "theme": "tools",
+     "theme": "newness",
      "move": "orbit",
      "pull": 3,
      "size": 2,
@@ -2046,7 +2046,7 @@
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "fish",
+     "shape": "phone",
      "worth": true,
      "at": 0.41,
      "side": "left"
@@ -2058,7 +2058,7 @@
      "move": "orbit",
      "pull": 4,
      "size": 3,
-     "shape": "phone",
+     "shape": "fish",
      "worth": false,
      "at": 0.5,
      "side": "right"
@@ -2070,7 +2070,7 @@
      "move": "zigzag",
      "pull": 3,
      "size": 2,
-     "shape": "kite",
+     "shape": "fruit",
      "worth": false,
      "at": 0.63,
      "side": "left"
@@ -2102,7 +2102,7 @@
   },
   "yours:write essay:3": {
    "source": "saved",
-   "model": "qwen3.8-27b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "WRITE MY ESSAY",
    "read": "You recorded a vlog draft and never wrote the essay.",
@@ -2127,7 +2127,7 @@
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "box",
+     "shape": "lantern",
      "worth": false,
      "at": 0.17,
      "side": "right"
@@ -2139,7 +2139,7 @@
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "lantern",
+     "shape": "book",
      "worth": true,
      "at": 0.27,
      "side": "right"
@@ -2151,7 +2151,7 @@
      "move": "sneak",
      "pull": 1,
      "size": 1,
-     "shape": "book",
+     "shape": "gem",
      "worth": false,
      "at": 0.41,
      "side": "left"
@@ -2171,11 +2171,11 @@
     {
      "name": "Invite a famous author",
      "pitch": "They can sit quietly while I begin.",
-     "theme": "fame",
+     "theme": "people",
      "move": "chase",
      "pull": 4,
      "size": 3,
-     "shape": "fruit",
+     "shape": "phone",
      "worth": false,
      "at": 0.63,
      "side": "left"
@@ -2183,7 +2183,7 @@
     {
      "name": "Make the margins elegant",
      "pitch": "A wide margin says I had thoughts out there.",
-     "theme": "tools",
+     "theme": "fame",
      "move": "sneak",
      "pull": 1,
      "size": 1,
@@ -2207,7 +2207,7 @@
   },
   "yours:email professor:2": {
    "source": "saved",
-   "model": "qwen3.8-27b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "EMAIL MY PROF",
    "read": "You redesigned the course website and never emailed my professor.",
@@ -2216,11 +2216,11 @@
     {
      "name": "Upgrade my signature",
      "pitch": "Four lines of titles. One of them is Student.",
-     "theme": "comfort",
+     "theme": "fame",
      "move": "sneak",
      "pull": 2,
      "size": 2,
-     "shape": "box",
+     "shape": "gem",
      "worth": false,
      "at": 0.06,
      "side": "left"
@@ -2240,11 +2240,11 @@
     {
      "name": "Learn what to call them",
      "pitch": "Doctor? Professor? Your Majesty?",
-     "theme": "comfort",
+     "theme": "people",
      "move": "orbit",
      "pull": 2,
      "size": 2,
-     "shape": "fish",
+     "shape": "bird",
      "worth": false,
      "at": 0.27,
      "side": "right"
@@ -2312,7 +2312,7 @@
   },
   "yours:email professor:4": {
    "source": "saved",
-   "model": "qwen3.8-27b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "EMAIL MY PROFESSOR",
    "read": "You started a mentorship blog and never sent the email.",
@@ -2325,7 +2325,7 @@
      "move": "sneak",
      "pull": 2,
      "size": 2,
-     "shape": "box",
+     "shape": "gem",
      "worth": false,
      "at": 0.06,
      "side": "left"
@@ -2349,7 +2349,7 @@
      "move": "wait",
      "pull": 1,
      "size": 1,
-     "shape": "fish",
+     "shape": "phone",
      "worth": true,
      "at": 0.22,
      "side": "right"
@@ -2361,7 +2361,7 @@
      "move": "orbit",
      "pull": 1,
      "size": 1,
-     "shape": "rocket",
+     "shape": "lantern",
      "worth": false,
      "at": 0.41,
      "side": "left"
@@ -2373,7 +2373,7 @@
      "move": "zigzag",
      "pull": 3,
      "size": 2,
-     "shape": "fruit",
+     "shape": "rocket",
      "worth": false,
      "at": 0.5,
      "side": "right"
@@ -2417,7 +2417,7 @@
   },
   "yours:call dentist:1": {
    "source": "saved",
-   "model": "qwen3.8-27b",
+   "model": "claude-opus-5-6",
    "ok": true,
    "door": "CALL THE DENTIST",
    "read": "You will floss for one week and call that a cure.",
@@ -2430,7 +2430,7 @@
      "move": "sneak",
      "pull": 2,
      "size": 3,
-     "shape": "phone",
+     "shape": "gem",
      "worth": false,
      "at": 0.06,
      "side": "left"
@@ -2442,7 +2442,7 @@
      "move": "orbit",
      "pull": 2,
      "size": 2,
-     "shape": "box",
+     "shape": "book",
      "worth": false,
      "at": 0.17,
      "side": "right"
@@ -2454,7 +2454,7 @@
      "move": "wait",
      "pull": 2,
      "size": 2,
-     "shape": "lantern",
+     "shape": "phone",
      "worth": true,
      "at": 0.27,
      "side": "right"
@@ -2462,11 +2462,11 @@
     {
      "name": "Find a dentist with a spa",
      "pitch": "I would open wide for a hot towel.",
-     "theme": "newness",
+     "theme": "comfort",
      "move": "zigzag",
      "pull": 2,
      "size": 3,
-     "shape": "rocket",
+     "shape": "lantern",
      "worth": false,
      "at": 0.41,
      "side": "left"
@@ -2486,11 +2486,11 @@
     {
      "name": "Practise my brushing",
      "pitch": "They will judge me. I want to be judged well.",
-     "theme": "fame",
+     "theme": "people",
      "move": "orbit",
      "pull": 3,
      "size": 2,
-     "shape": "fruit",
+     "shape": "kite",
      "worth": false,
      "at": 0.63,
      "side": "left"
@@ -2502,7 +2502,7 @@
      "move": "sneak",
      "pull": 3,
      "size": 3,
-     "shape": "kite",
+     "shape": "box",
      "worth": false,
      "at": 0.74,
      "side": "left"
