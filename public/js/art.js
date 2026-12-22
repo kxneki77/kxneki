@@ -439,7 +439,7 @@ function slotArt(c, L, q, x, y, w, h, t, sc) { // one compartment of the drawer
 }
 const FONTS = new Map(); function panelFont(fs) { fs = Math.round(fs); let f = FONTS.get(fs); if (!f) FONTS.set(fs, (f = `${fs}px ${FF}`)); return f; }
 const SLOTS = { slots: [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }] };
-export function drawPanel(c, { side, x, y, w, h, place: pl = 'lane', day = 1, light = 1, secondsLeft = 0, focus = 100, score = 0, jar, drawerOpen = 1, t = 0 }) {
+export function drawPanel(c, { side, x, y, w, h, place: pl = 'lane', day = 1, light = 1, secondsLeft = 0, focus = 100, jar, drawerOpen = 1, t = 0 }) {
   const L = lbl(pl), sc = dprOf(c), secs = DAYS[clamp(Math.ceil(secondsLeft), 0, 199)], D = DAYS[clamp(day | 0, 0, 199)], open = clamp(+drawerOpen || 0, 0, 1);
   if (side === 'left') {
     const u = w / 100, art = panelArt('dayL' + D + pl, w, h, sc, (g) => { letters(g, 'DAY', w / 2, 30 * u, 23 * u, L.paper); let f = 104 * u; g.font = `${f}px ${FF}`; f = Math.min(f, f * 80 * u / g.measureText(D).width); letters(g, D, w / 2 - 2 * u, 34 * u + 52 * u + f * 0.32, f, L.paper, L.key, 0.06); });
@@ -451,7 +451,7 @@ export function drawPanel(c, { side, x, y, w, h, place: pl = 'lane', day = 1, li
     c.save(); c.beginPath(); c.rect(x, by + sleeve * 0.5, w, h); c.clip(); put(c, trayArt, bx, ty); for (let i = 0; i < 3; i++) slotArt(c, L, jar && jar[i], bx + 6 * u, ty + 8 * u + i * slot, bw - 12 * u, slot - 3 * u, t, sc); c.restore(); for (let i = 0; i < 3; i++) { SLOTS.slots[i].x = bx + 6 * u + (bw - 12 * u) * 0.31; SLOTS.slots[i].y = ty + 8 * u + (i + 0.47) * slot; }
     const box = panelArt('sleeve' + pl, w, sleeve + 6 * u, sc, (g) => { const o = cut(5 * u, 0, w - 5 * u, 1 * u, w - 6 * u, sleeve, 6 * u, sleeve - 1 * u); g.fillStyle = L.key; g.fill(o); const i = notched(9 * u, 4 * u, w - 18 * u, sleeve - 8 * u, 5 * u); ink(g, L.gold, i, 0, 0, 0.8); letters(g, 'PARK IT', w / 2, 23 * u, 15 * u, L.key); g.fillStyle = L.red; g.beginPath(); g.arc(w / 2, 48 * u, 18 * u, 0, TAU); g.fill(); g.save(); g.beginPath(); g.rect(9 * u, 26 * u, w - 18 * u, sleeve - 30 * u); g.clip(); g.translate(w / 2 - 1 * u, sleeve + 13 * u); g.scale(0.34 * u, 0.34 * u); onLabel(() => wholeCat(g, false), LBL.indexOf(L)); g.restore(); });
     put(c, box, x, by);
-    const end = y + h, fy = ty + tray + 6 * u; if (end - fy > 50 * u) { c.fillStyle = L.paper; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; if (end - fy > 68 * u) { c.font = panelFont(12 * u); c.fillText('Focus', x + w / 2, end - 59 * u); } match(c, L, x + 10 * u, end - 35 * u, 78 * u, 8 * u, focus / 100, t, false); c.fillStyle = L.paper; c.font = panelFont(17 * u); c.textAlign = 'center'; c.fillText(String(Math.round(score)), x + w / 2, end - 8 * u); }
+    const end = y + h, fy = ty + tray + 6 * u; if (end - fy > 50 * u) { c.fillStyle = L.paper; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; if (end - fy > 68 * u) { c.font = panelFont(12 * u); c.fillText('Focus', x + w / 2, end - 44 * u); } match(c, L, x + 10 * u, end - 20 * u, 78 * u, 8 * u, focus / 100, t, false); }
   } else { // the phone strip
     const a = h * 0.92, g0 = h * 0.08, bw = w - a * 1.62 - g0 * 4, art = panelArt('dayT' + D + pl, a, h, sc, (g) => { letters(g, 'DAY', a * 0.42, h * 0.25, h * 0.17, L.paper); letters(g, D, a * 0.41, h * 0.88, D.length > 1 ? h * 0.48 : h * 0.72, L.paper, L.key, 0.06); });
     put(c, art, x, y); sunWindow(c, L, x + a * 0.84, y + g0, a * 0.7, h * 0.84, light, sc);
