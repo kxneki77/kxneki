@@ -218,7 +218,7 @@ const ask = (mode, task, day, history, ms) => askDay({ mode, task, day, history:
 async function start(mode, { task, set, day } = {}) {
   const ticket = ++G.ticket;
   G.mode = mode;
-  G.task = (mode === 'month' ? MONTH_TASK : task || (mode === 'today' ? 'the thing you are avoiding' : EXAMPLES[0])).trim().slice(0, 60);
+  G.task = (mode === 'month' ? MONTH_TASK : (task || '').trim().length > 1 ? task : (mode === 'today' ? 'the thing you are avoiding' : EXAMPLES[0])).trim().slice(0, 60);
   G.days = 0; G.score = 0; G.next = null; G.retry = null; G.late = null;
   const first = mode === 'month' ? day || 1 : 1;
   if (set) return play(clean(set) || savedDay(mode, G.task, first), first);
