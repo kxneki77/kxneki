@@ -4,11 +4,11 @@ export const DT = 1 / 60;
 export const RULES = {
   length: 1900, centre: 200, dayTime: 50, walk: 46, offPath: 0.4, steer: 170,
   half: 112, halfStep: 4, halfMin: 84,
-  focus: 100, refill: 6, drain: 25, drainDay: 2, drainMax: 39, drainFirst: 8, gentle: 4, stuck: 0.4,
+  focus: 100, refill: 6, drain: 32, drainDay: 2, drainMax: 39, drainOne: 16, drainFirst: 8, gentle: 10, stuck: 0.4,
   pullRange: 170, pullForce: 26, pullCap: 150, rampTo: 1.8, dayGrowth: 0.04,
   kSpeed: 1.8, kPull: 0.5, kCost: 17, kFloor: 5,
   parkRange: 130, parkEvery: 0.5, jar: 3, cool: 14,
-  bossFrom: 0.8, catReach: 50, playerR: 10,
+  bossFrom: 0.8, catReach: 50, catDrain: 7, catDay: 21, playerR: 10,
   cold: 50, gold: 300, win: 500, perSecond: 10,
 };
 const R = RULES;
@@ -251,7 +251,8 @@ function step(s, input) {
   s.x = clamp(s.x + (s.vx + dragX) * DT, 22, 378);
 
   // under the paw the cat itself has hold of you
-  const inPaw = !touch && b.on && !!b.wave && Math.abs(s.x - b.x) < R.catReach, drain = Math.min(R.drainMax, R.drain + R.drainDay * (s.day - 1));
+  // (on day 1 its first seat only drags, and after that it drains slowly)
+  const inPaw = !touch && b.on && !!b.wave && (s.day > 1 || b.spot > 0) && Math.abs(s.x - b.x) < R.catReach, drain = s.day === 1 ? R.drainOne : Math.min(R.drainMax, R.drain + R.drainDay * (s.day - 2));
   b.holds = inPaw;
   let v = s.walk * (s.onPath ? 1 : R.offPath) * (push ? R.kSpeed : 1);
   if (touch) v *= push ? 0.8 : R.stuck; // it has hold of you
@@ -259,11 +260,11 @@ function step(s, input) {
   s.vy = Math.max(v * 0.35, v + dragY);
   s.y = Math.min(s.length, s.y + s.vy * DT);
 
-  // on day 1 an idea is gentle for its first seconds, until you have used X once
+  // on day 1 an idea is gentle until you have used X once, but it tightens if you never do
   if (touch) {
     s.held += DT;
-    s.focus -= (s.day === 1 && !s.usedX && s.held < R.gentle ? R.drainFirst : drain) * DT;
-  } else if (inPaw) s.focus -= drain * DT;
+    s.focus -= (s.day === 1 && !s.usedX ? Math.min(drain, R.drainFirst + Math.max(0, s.held - R.gentle) * 6) : drain) * DT;
+  } else if (inPaw) s.focus -= Math.min(drain, R.catDrain + R.catDay * (s.day - 1)) * DT;
   if (push) s.focus = Math.max(Math.min(s.focus, R.kFloor), s.focus - R.kCost * DT);
   else if (!touch && !inPaw && s.onPath && !(b.on && b.wave)) s.focus += R.refill * DT;
   s.focus = clamp(s.focus, 0, R.focus);

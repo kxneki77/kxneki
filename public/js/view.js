@@ -5,7 +5,7 @@ import { target } from './sim.js';
 const C = art.PAL;
 const SHOW = `"${art.FONT}", "Arial Black", Impact, sans-serif`;
 const TEXT = '"Avenir Next", "Segoe UI", system-ui, sans-serif';
-const FX = { caught: 'caught', free: 'hit', park: 'park', split: 'park', cold: 'cold', gold: 'gold', push: 'push', lose: 'lose' };
+const FX = { push: 'push' }; // nothing is ever printed over the walker
 const CAT = 0.95; // the cat is the star
 const ease = (k) => 1 - (1 - k) ** 3;
 const unit = (k) => Math.max(0, Math.min(1, k));
@@ -21,6 +21,7 @@ export function createView(canvas) {
     const w = v.w = Math.max(200, window.innerWidth), h = v.h = Math.max(200, window.innerHeight);
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     v.wide = w > h * 1.25;
+    v.slots = null;
     if (v.menu) menuLayout(w, h);
     else if (v.wide) {
       const m = Math.round(Math.max(10, Math.min(20, h * 0.022))), side = Math.round((w * 0.355) / 2 - m);
@@ -49,10 +50,11 @@ export function createView(canvas) {
       v.left = { x: m, y: m, w: side, h: h - 2 * m };
       v.play = { x: m + side, y: m, w: w - 2 * m - side, h: h - 2 * m };
     } else {
-      const pic = Math.round(Math.max(h * 0.27, h - 2 * m - Math.max(445, h * 0.56)));
+      const pic = Math.round(v.menu === 'end' ? Math.max(h * 0.36, h - 2 * m - Math.max(445, h * 0.56)) : Math.max(h * 0.25, h - 2 * m - Math.max(530, h * 0.6)));
       v.play = { x: m, y: m, w: w - 2 * m, h: pic };
       v.top = { x: m, y: m + pic, w: w - 2 * m, h: h - 2 * m - pic };
     }
+    if (v.menu === 'end') { v.S = Math.min(v.play.w / 290, v.play.h / 290); v.horizon = 0.8; return; }
     v.S = Math.min(v.play.w / 300, v.play.h / 250); v.horizon = 0.77;
   }
   v.setMenu = (on) => { if (on !== v.menu) { v.menu = on; v.resize(); } };
@@ -189,16 +191,21 @@ export function createView(canvas) {
     if (v.shake > 0) c.translate(Math.sin(t * 71) * v.shake * 0.5, Math.cos(t * 83) * v.shake * 0.5);
     c.scale(S, S);
     art.drawWorld(c, { w: W, h: H, camY, t, scale: dpr * S, place: s.place, progress: s.y / s.length, light, pathX: W / 2, pathHalf: s.half });
-    const ahead = hz ? FAR : H * v.horizon + 20, nearEnd = s.length < v.cam + ahead;
-    // while the real sign is not in full view, the door's name hangs at the top instead
-    const gate = at(200, s.length + 14), signTop = gate.y - 212 * S * gate.z, pinY = play.y + 34;
-    const pinned = hud && b.on && !s.over && (signTop < play.y + 6 || gate.z < 0.6);
-    if (nearEnd) put(200, s.length + 14, () => {
+    // the door stands where the road ends, in sight from the first step, and grows all the way
+    const gate = v.see(200, hz ? Math.min(s.length + 14, v.cam + FAR) : s.length + 14), far = unit((s.length - v.cam - FAR) / (s.length - FAR));
+    if (hz) gate.z = far > 0 ? 0.42 - 0.1 * far : 0.42 + 0.58 * unit((gate.z - 0.26) / 0.74);
+    const signTop = play.y + (gate.y - 212 * gate.z) * S, gateX = play.x + gate.x * S, pinY = play.y + 34;
+    const pinned = hud && !hz && b.on && !s.over && signTop < play.y + 6;
+    const door = () => {
+      if (!hz && s.length > v.cam + H * v.horizon + 20) return;
+      c.save(); c.translate(gate.x, gate.y); c.scale(gate.z, gate.z);
       art.drawDoor(c, { x: 0, y: 0, t, label: pinned ? '' : s.set.door, open: v.open });
       doorLight(0, 0, v.open);
-    });
+      c.restore();
+    };
     const me = v.see(s.x, s.y);
     if (night) art.drawLantern(c, { w: W, h: H, x: me.x, y: me.y, r: 130, t });
+    door();
 
     const tgt = target(s), sight = hz ? FAR - 6 : H * (v.horizon - 0.17);
     const shown = s.ideas.filter((i) => (i.state === 'waiting' || i.state === 'awake') && i.y < v.cam + sight && i.y > v.cam - H * 0.4).sort((p, q) => q.y - p.y);
@@ -216,11 +223,10 @@ export function createView(canvas) {
     });
     // far to near
     for (const i of shown) if (i.y >= s.y) idea(i);
-    if (b.y - 40 >= s.y - 15) cat();
-    if (!(s.over === 'won' && v.open > 0.85)) walker(s, me.x, me.y + 15, rope);
-    if (b.y - 40 < s.y - 15) cat();
+    cat();
     for (const i of shown) if (i.y < s.y) idea(i);
     for (const f of v.fx) put(f.x, f.y, () => art.drawFx(c, { kind: f.kind, x: 0, y: 0, age: f.age }));
+    if (!(s.over === 'won' && v.open > 0.85)) walker(s, me.x, me.y + 15, rope); // last, so nothing covers it
     if (v.flash > 0) { c.globalAlpha = v.flash; c.fillStyle = v.flashColor; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
     c.restore();
 
@@ -229,12 +235,9 @@ export function createView(canvas) {
       v.blocks = [{ l: wx - 24 * S, r: wx + 24 * S, t: wy - 40 * S, b: wy + 34 * S }];
       if (b.on) { const { x: kx, y: ky, z } = at(b.x, b.y - 40), k = CAT / 0.72 * z; v.blocks.push({ l: kx - 62 * S * k, r: kx + 96 * S * k, t: ky - 128 * S * k, b: ky + 6 * S }); }
       if (pinned) slip(s.set.door, play.x + play.w / 2, pinY, { size: size + 4, max: 340, fixed: true });
-      else if (b.on) v.blocks.push({ l: gate.x - 92 * S * gate.z, r: gate.x + 92 * S * gate.z, t: signTop, b: signTop + 80 * S * gate.z });
+      else v.blocks.push({ l: gateX - 92 * S * gate.z, r: gateX + 92 * S * gate.z, t: signTop, b: signTop + 80 * S * gate.z });
       // most important first: each text moves off the ones before it
-      if (v.banner && !s.over && s.time < 3.2) {
-        const { y: by, h: bh } = slip(v.banner.title, play.x + play.w / 2, play.y + play.h * 0.27, { size: size + 8, tone: 'dark', max: 420 });
-        if (v.banner.text) slip(v.banner.text, play.x + play.w / 2, by + bh / 2 + 20, { size, font: TEXT, weight: 600, max: 340 });
-      }
+      if (v.banner && v.banner.text && !s.over && s.time < 3.2) slip(v.banner.text, play.x + play.w / 2, play.y + play.h * 0.12, { size, max: 340 });
       if (v.prompt && !s.over) prompt(v.prompt, wx, wy);
       // only the two nearest ideas carry their names
       const near = shown.filter((i) => i.reveal > 0.5 && at(i.x, i.y).z > 0.4 && !(night && Math.hypot(i.x - s.x, i.y - s.y) > 190))
@@ -243,9 +246,10 @@ export function createView(canvas) {
       if (b.on && v.bubble && !s.over) { const p = at(b.x, b.y - 40); slip(v.bubble.text, p.x, p.y - 122 * S * p.z * (CAT / 0.72), { size, max: 230, above: true }); }
       for (const q of v.words) slip(q.text, at(q.x, q.y).x, at(q.x, q.y).y, { size, tone: q.tone, max: 280, alpha: Math.min(1, (1.1 - q.age) * 6) });
     }
+    if (v.menu) return frameOnly(s.place);
     label(s, light, hud);
     if (hud && v.flying) {
-      const f = v.flying, k = f.age, to = v.slots[f.slot] || v.slots[0];
+      const f = v.flying, k = f.age, to = (v.slots || drawer())[f.slot];
       // up and over, then straight down into the drawer
       const px = f.x + (to.x - f.x) * ease(k), py = f.y + (to.y - f.y) * k * k - Math.sin(k * Math.PI) * 70, z = S * (f.z + (0.65 - f.z) * k);
       c.save(); c.translate(px, py); c.scale(z, z);
@@ -254,8 +258,10 @@ export function createView(canvas) {
     }
   };
 
+  // where the drawer is, for a panel that does not say
+  const drawer = () => [0, 1, 2].map((n) => (v.right ? { x: v.right.x + v.right.w * 0.38, y: v.right.y + v.right.w * (1.05 + n * 0.47) } : { x: v.top.x + v.top.w * (0.62 + n * 0.13), y: v.top.y + v.top.h * 0.32 }));
+
   // The frame and the panels around the picture.
-  v.slots = [{ x: 0, y: 0 }];
   function label(s, light, hud) {
     const { w, h, play, left, right, top, t } = v, place = s.place;
     if (art.drawFrame) art.drawFrame(c, { w, h, play, left, right, top, place, t });
@@ -292,7 +298,7 @@ export function createView(canvas) {
 
   // The cat, big and still. One paw moves: two waves, then a rest.
   v.drawMenu = () => {
-    const { play, S, t, w, h } = v, W = play.w / S, H = play.h / S, beat = t % 4.2;
+    const { play, S, t } = v, W = play.w / S, H = play.h / S, beat = t % 4.2;
     const paw = beat < 2 ? (1 - Math.cos(beat * Math.PI * 2)) / 2 : 0, z = Math.min(H * 0.8 / 170, W * 0.8 / 190);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.save(); c.beginPath(); c.rect(play.x, play.y, play.w, play.h); c.clip(); c.translate(play.x, play.y); c.scale(S, S);
@@ -300,21 +306,25 @@ export function createView(canvas) {
     c.translate(W / 2 - 14 * z, H * 0.985); c.scale(z, z);
     art.drawCat(c, { x: 0, y: 0, t, paw, waving: false, scale: 1 });
     c.restore();
-    if (art.drawFrame) art.drawFrame(c, { w, h, play, left: v.left, right: null, top: v.top, place: 'lane', t });
-    else { c.fillStyle = C.red; c.beginPath(); c.rect(0, 0, w, h); c.rect(play.x, play.y, play.w, play.h); c.fill('evenodd'); }
+    frameOnly('lane');
   };
+  function frameOnly(place) {
+    const { w, h, play, left, top, t } = v;
+    if (art.drawFrame) art.drawFrame(c, { w, h, play, left, right: null, top, place, t });
+    else { c.fillStyle = C.red; c.beginPath(); c.rect(0, 0, w, h); c.rect(play.x, play.y, play.w, play.h); c.fill('evenodd'); }
+  }
 
   // Teaching prompt under the walker: a key and what it does.
   function prompt(p, x, y) {
-    let by = y + 38 * v.S + 20;
+    let by = y + 44 * v.S + 24;
     c.save();
     c.font = `20px ${SHOW}`;
     const kw = p.key ? 44 : 0, w = c.measureText(p.text).width + kw + 28, { play } = v;
     // on a sideways phone the thumb buttons fill the bottom corners: stay between them
     const low = v.touch && v.wide, edge = low ? 116 : 12;
     x = Math.max(play.x + w / 2 + edge, Math.min(play.x + play.w - w / 2 - edge, x));
-    by = Math.min(by, play.y + play.h - 36);
-    if (low) by = play.y + play.h - 30; else [x, by] = clear(x, by, w, 48);
+    by = Math.min(by, play.y + play.h - 30);
+    if (low) by = play.y + play.h - 30; else [x, by] = clear(x, by, w, 46);
     v.blocks.push({ l: x - w / 2, r: x + w / 2, t: by - 24, b: by + 24 });
     c.fillStyle = C.key; c.fillRect(x - w / 2, by - 24, w, 48);
     c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = C.light;

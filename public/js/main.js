@@ -118,8 +118,9 @@ function tick() {
   for (const e of s.events) {
     view.onEvent(e, s);
     if (SOUND_FOR[e.type]) sound.play(SOUND_FOR[e.type]);
-    if (e.type === 'caught') hold = 0.08;
+    if (e.type === 'caught') hold = 0.06;
     if (e.type === 'park') hold = 0.04;
+    if (e.type === 'boss') sound.music?.('neki');
     if (e.type === 'park' || e.type === 'split') learn('x');
   }
   s.events.length = 0;
@@ -145,7 +146,7 @@ function frame(now) {
 function paint(dt) {
   const s = shownSim();
   view.advance(s, dt, hold > 0 ? 0 : slow);
-  if (view.menu) return view.drawMenu();
+  if (view.menu === 'title') return view.drawMenu();
   view.draw(s, playing() || G.screen === 'end' ? {} : { hud: false, labels: false });
 }
 const shownSim = () => (G.sim && (playing() || G.screen === 'end') ? G.sim : demo);
@@ -196,12 +197,15 @@ function savedDay(mode, task, day) {
   if (sets && typeof sets === 'object') {
     const all = Object.entries(sets).filter(([, v]) => v && Array.isArray(v.ideas));
     const words = task.toLowerCase().split(/\W+/).filter((w) => w.length > 3);
-    let top = -1;
+    let top = -1, knows = false;
     all.forEach(([key, v], n) => {
       const k = key.toLowerCase();
+      if (words.some((w) => k.includes(w))) knows = true;
       const score = (k.startsWith(mode) ? 10 : 0) + words.filter((w) => k.includes(w)).length * 3 + (k.endsWith(`:${day}`) ? 2 : 0) + ((n + day) % 7) / 10;
       if (score > top) { top = score; found = v; }
     });
+    // nothing in the library is about this task: use the set written to fit any task
+    if (mode === 'yours' && !knows) found = sets[`${savedFile.general}:${(day - 1) % 4 + 1}`] || found;
   }
   const set = clean(found) || clean(BUILT_IN);
   set.source = 'saved';
@@ -331,8 +335,10 @@ function chrome() {
 
 function render() {
   chrome();
-  view.setMenu(!playing() && G.screen !== 'end');
-  document.body.classList.toggle('menu', view.menu);
+  view.setMenu(playing() ? '' : G.screen === 'end' ? 'end' : 'title');
+  document.body.classList.toggle('menu', !!view.menu);
+  document.body.classList.toggle('ended', G.screen === 'end');
+  sound.music?.(playing() ? 'road' : G.screen === 'end' ? '' : 'title');
   primary = null;
   if (playing()) { $('screen').replaceChildren(); document.activeElement?.blur?.(); return; }
   view.prompt = null; view.banner = null;
@@ -348,16 +354,18 @@ function titleCard() {
   const chips = el('div', 'chips', ...EXAMPLES.map((t) => button('', t, () => { input.value = t; go(); })));
   const streak = streakNow(), done = store.get('month', []).length, best = store.get('best', 0);
   primary = go;
+  const part = (cls, big, small) => el('span', cls, el('b', '', big), el('small', '', small));
+  const name = el('h1', '', part('key', 'K', 'keep going'), part('key', 'X', 'park it'), part('', 'neki', 'the cat that waves you away'));
+  name.setAttribute('aria-label', 'kxneki');
   card(
-    el('h1', '', 'kxneki'),
-    el('p', '', 'Walk to the thing you keep avoiding. New ideas will try to drag you off the path.'),
+    name,
+    el('p', 'lead', 'Walk to the thing you keep avoiding. New ideas will try to drag you off the path.'),
     el('div', 'field', label, input),
     chips,
-    button('big', 'Start walking', go),
+    button('big', 'Start walking', go, best ? `Your best: ${plural(best, 'day')}` : ''),
     el('div', 'row',
       button('plain', 'Today', () => start('today'), streak ? `${plural(streak, 'day')} in a row` : 'One day, everyone'),
       button('plain', 'My month', () => { G.screen = 'month'; render(); }, done ? `${done} of 7 done` : '7 real days')),
-    el('p', 'soft', `K keeps you going. X parks the idea. Neki is the cat that waves you away.${best ? ` Your best: ${plural(best, 'day')}.` : ''}`),
   );
 }
 
@@ -388,7 +396,7 @@ function readBlock() {
   return el('p', 'read', el('small', '', 'One moment'), el('span', '', 'The cat is thinking about you…'));
 }
 function showRead(set) {
-  const box = document.querySelector('.read span:last-child');
+  const box = document.querySelector('.read span');
   if (box) { box.textContent = set.read; box.previousSibling.textContent = readByAI(set) ? 'What the cat learned' : 'What happened'; }
   const b = document.querySelector('.card .big');
   if (b) b.textContent = `Walk day ${G.day + 1}: ${PLACES[set.place][0].toLowerCase()}`;
@@ -423,14 +431,15 @@ function endCard() {
   const s = G.sim, won = s.over === 'won', by = s.by && s.by.name, { cold, gold } = s.stats;
   const extras = el('div', 'row', button('plain', 'Share', copyShare), G.mode === 'month' ? button('plain', 'All days', () => { G.screen = 'month'; render(); }) : button('plain', 'Menu', showTitle));
   const task = lower(G.task);
-  const parked = cold + gold ? `${plural(cold, 'parked idea')} went cold${gold ? `, ${gold} ${gold === 1 ? 'was' : 'were'} still good` : ''}.` : 'You parked nothing.';
   const lostLine = by ? `You didn't ${task}. You started “${by}”.` : `You didn't ${task}. The sun went down first.`;
   const lostToday = G.set.task ? lostLine : `The door stayed shut. ${by ? `You started “${by}”.` : 'The sun went down first.'}`;
   const why = s.over === 'sunset' ? 'You ran out of day before the door.' : 'It held on until your focus was gone.';
+  const parked = cold + gold ? `${plural(cold, 'parked idea')} went cold` : 'nothing parked';
+  const points = (n, note) => el('p', 'points', el('b', '', String(n)), el('span', '', note));
 
   if (G.mode === 'yours' && won) {
     primary = nextDay;
-    card(el('h2', '', `Day ${G.day} done. You reached the door.`), el('p', 'soft', `${parked} ${G.score} points.`), readBlock(), button('big', `Walk day ${G.day + 1}`, nextDay));
+    card(el('h2', 'huge', `Day ${G.day} done`), readBlock(), points(G.score, `points, ${parked}`), button('big', `Walk day ${G.day + 1}`, nextDay));
     if (G.next.set) showRead(G.next.set);
     return;
   }
@@ -438,8 +447,8 @@ function endCard() {
     const last = G.day === 7, next = () => start('month', { day: G.day + 1 });
     primary = won ? (last ? showTitle : next) : again;
     card(
-      el('h2', '', won ? (last ? 'You finished the month I could not.' : 'You kept walking.') : lostLine),
-      el('p', '', won ? `On ${STAGES[G.day - 1]} 2026, a new idea beat me. It did not beat you.` : `Same as me on ${STAGES[G.day - 1]}. ${why}`),
+      el('h2', won ? 'huge' : '', won ? (last ? 'All seven days' : 'You kept walking') : lostLine),
+      el('p', 'read', won ? `On ${STAGES[G.day - 1]} 2026, a new idea beat me. It did not beat you.` : `Same as me on ${STAGES[G.day - 1]}. ${why}`),
       el('p', 'soft', madeByAI(G.set) ? 'The date is real. The ideas are made up by AI.' : 'The date is real.'),
       button('big', won ? (last ? 'Now walk your own' : `Go to ${STAGES[G.day]}`) : 'Try this day again', primary), extras);
     return;
@@ -448,14 +457,14 @@ function endCard() {
   if (G.mode === 'today') {
     const t = store.get('today', {});
     card(
-      el('h2', '', won ? 'You reached today\'s door.' : lostToday),
-      el('p', '', won ? `${parked} ${s.score} points. Best today: ${t.top}.` : why),
-      el('p', 'read', el('small', '', 'Your streak'), plural(t.streak, 'day'), el('small', '', `Best ${t.best}. A new door opens at midnight, India time.`)),
+      el('h2', won ? 'huge' : '', won ? 'Today is done' : lostToday),
+      points(s.score, `points, best today ${t.top}`),
+      el('p', 'read', `${plural(t.streak, 'day')} in a row`, el('small', '', 'A new door opens at midnight, India time.')),
       button('big', 'Walk it again', again), extras);
     return;
   }
   const beat = G.days > REAL ? 'You beat my real number.' : G.days === REAL ? 'Exactly my real number.' : `My real number is ${REAL}.`;
-  card(el('h2', '', lostLine), el('p', 'soft', `${why} ${G.score} points.`), el('p', '', `You lasted ${plural(G.days, 'day')}. ${beat}`), daysChart(), button('big', 'Start again', again), extras);
+  card(el('h2', '', lostLine), el('p', 'read', `You lasted ${plural(G.days, 'day')}. ${beat}`), daysChart(), button('big', 'Start again', again), extras);
 }
 
 /* ---------- page buttons and start-up ---------- */

@@ -23,9 +23,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 .wide .corner { top: auto; right: calc(100vw - var(--play-x) - var(--play-w) + 14px); bottom: calc(18px + 10px); }
 /* thumbs need the bottom corners, so on a touch screen the signs move up */
 .wide .corner:has(~ #pads:not([hidden])), .wide:has(#pads:not([hidden])) .corner { bottom: auto; top: calc(var(--play-y) + 8px); }
-.small { width: 36px; height: 36px; padding: 8px; background: var(--paper); }
-.small svg { display: block; width: 20px; height: 20px; fill: var(--ink); }
-.small:hover svg { fill: var(--red); }
+.small { width: 36px; height: 36px; padding: 8px; background: var(--ink); border-radius: 0; }
+.small svg { display: block; width: 20px; height: 20px; fill: var(--paper); }
+.small:hover svg { fill: var(--gold); }
 .small .off, .small[aria-pressed="false"] .on { display: none; }
 .small[aria-pressed="false"] .off { display: inline; }
 body.playing .tag { display: none; }
@@ -55,7 +55,13 @@ body.playing .tag { display: none; }
 .in { min-height: 0; overflow-y: auto; touch-action: pan-y; padding: 34px 32px 30px; display: grid; gap: 16px; align-content: safe center; }
 @keyframes put { from { transform: scale(1.05); } }
 
-h1 { font: 400 92px/.9 var(--show); letter-spacing: -.02em; }
+/* the name teaches the keys: K, X, and the cat */
+h1 { display: flex; font: 400 calc(var(--form-w) * .205)/.9 var(--show); letter-spacing: -.02em; }
+h1 span { display: grid; gap: .1em; align-content: start; }
+h1 b { font-weight: 400; }
+h1 .key b { color: var(--gold); }
+h1 small { font: 400 18px/1.15 var(--show); letter-spacing: 0; max-width: 11ch; }
+h1 .key small { max-width: 5ch; }
 h2 { font: 400 32px/1.12 var(--show); text-wrap: balance; overflow-wrap: anywhere; }
 .card p { text-wrap: pretty; overflow-wrap: anywhere; }
 .soft { color: var(--soft); font-size: 15px; }
@@ -86,14 +92,25 @@ h2 { font: 400 32px/1.12 var(--show); text-wrap: balance; overflow-wrap: anywher
 .stages span { font: 600 15px/1.2 var(--font); }
 .stages .done { color: var(--gold); }
 
-/* on a wide screen the card sits low, so the door's name stays readable above it */
-.wide:not(.menu) .screen { align-items: end; padding-bottom: 22px; }
+.menu.wide .corner { bottom: auto; top: calc(var(--play-y) + 8px); }
 
 /* menus: the words are printed straight on the red panel, the cat has the picture */
 .menu .screen { left: var(--form-x); top: var(--form-y); width: var(--form-w); height: var(--form-h); padding: 0; }
 .menu .card { width: 100%; height: 100%; color: var(--paper); animation: none; }
 .menu .card::before, .menu .card::after { display: none; }
-.menu .in { padding: 28px clamp(24px, 9%, 52px); gap: 18px; }
+.menu .in { padding: 40px clamp(24px, 9%, 56px); gap: clamp(20px, 3.6vh, 34px); }
+.menu .card { font-size: 20px; }
+.menu .soft, .menu .read small, .menu .chips button, .menu .plain small { font-size: 18px; }
+.menu .big { min-height: 76px; font-size: 26px; }
+.menu .big small { display: block; font: 600 16px/1.3 var(--font); }
+.ended .in { gap: 30px; }
+.ended h2 { font-size: clamp(30px, calc(var(--form-w) * .072), 44px); }
+.ended h2.huge { font-size: calc(var(--form-w) * .15); line-height: .95; }
+.ended .read { font-size: 28px; min-height: 0; }
+.points { display: flex; align-items: baseline; gap: 12px; }
+.points b { flex: none; overflow-wrap: normal; font: 400 64px/1 var(--show); color: var(--gold); }
+.menu .days i { background: var(--gold); }
+.menu .days div + div i { background: var(--paper); }
 .menu .soft, .menu .read small { color: var(--paper); }
 .menu .big { background: var(--gold); color: var(--ink); }
 .menu .big:hover { background: var(--paper); }
@@ -103,12 +120,17 @@ h2 { font: 400 32px/1.12 var(--show); text-wrap: balance; overflow-wrap: anywher
 @media (max-width: 480px), (max-height: 640px) {
   .in { padding: 24px 22px 22px; gap: 12px; }
   .menu .in { padding: 14px 22px; gap: 11px; }
-  h1 { font-size: 58px; } h2 { font-size: 25px; } .read { font-size: 20px; min-height: 76px; }
+  h1 small { font-size: 14px; }
+  .menu .card { font-size: 16px; }
+  .menu .soft, .menu .read small, .menu .chips button, .menu .plain small { font-size: 14px; }
+  .menu .big { min-height: 54px; font-size: 20px; }
+  .ended .in { gap: 16px; } .ended .read { font-size: 20px; } .points b { font-size: 42px; }
+  .ended h2 { font-size: 25px; } h2 { font-size: 25px; } .read { font-size: 20px; min-height: 76px; }
   .big { font-size: 19px; padding: 12px; min-height: 52px; }
   .field label { font-size: 17px; } .field input { padding: 10px 12px; font-size: 17px; }
   .chips { gap: 0 14px; } .chips button { font-size: 14px; }
   .soft { font-size: 14px; } .stages button { min-height: 40px; padding: 6px 0; font-size: 16px; }
 }
-@media (max-width: 480px) and (max-height: 740px) { .menu .field ~ .soft { display: none; } }
-@media (max-height: 480px) { .menu .chips, .menu .field ~ .soft { display: none; } .menu .in { padding: 10px 22px; gap: 8px; } h1 { font-size: 44px; } }
+@media (max-width: 480px) and (max-height: 740px) { .menu .chips { display: none; } }
+@media (max-height: 480px) { .menu .chips { display: none; } .menu .in { padding: 10px 22px; gap: 8px; } h1 { font-size: 60px; } h1 small { display: none; } .menu .big { min-height: 48px; } .ended .in { gap: 10px; } }
 @media (prefers-reduced-motion: reduce) { .card, .days i { animation: none; } }
